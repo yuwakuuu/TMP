@@ -288,7 +288,7 @@ html.is-entered .hero__offers{animation-delay:.45s}
 @keyframes marq{to{transform:translateX(-50%)}}
 
 /* ---------- section scaffolding ---------- */
-.mission,.svc,.work,.case,.pricing,.process,.play,.story,.crew,.faq,.contact{padding-block:clamp(88px,12vw,168px)}
+.mission,.svc,.work,.case,.pricing,.pay,.process,.play,.story,.crew,.faq,.contact{padding-block:clamp(88px,12vw,168px)}
 .sec-head{display:grid;gap:18px;margin-bottom:clamp(40px,6vw,72px);max-width:940px}
 .sec-head h2,.case h2,.story h2,.faq h2,.contact h2,.play h2{font-size:var(--step-4);font-weight:840;font-stretch:108%;letter-spacing:-.04em;line-height:.98}
 .sec-lead{font-size:var(--step-1);color:var(--muted);max-width:52ch;line-height:1.5}
@@ -552,6 +552,15 @@ label.pick.has-focus{outline:3px solid var(--teal);outline-offset:2px}
 .est__receipt li span:last-child{color:var(--paper);font-weight:600}
 .est__receipt .is-empty{justify-content:flex-start}
 .est__note{font-size:.8125rem;color:var(--muted)}
+
+/* ---------- pay online: the monthly plans open their Stripe Payment Link (CONFIG.STRIPE); custom work is quoted, then invoiced ---------- */
+.pay{background:var(--ink-2);border-block:1px solid var(--line)}
+.chip--lock svg{width:15px;height:15px;flex:none}
+.plan--pay{gap:14px;padding:24px 22px;background:radial-gradient(260px circle at var(--mx) var(--my),rgba(255,255,255,.05),transparent 70%),var(--ink)}
+.plan--pay .plan__price{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+.plan--pay .plan__num{font-size:clamp(2.4rem,3vw,2.9rem)}
+.pay__desc{font-size:.9375rem;line-height:1.45;color:var(--muted)}
+.plan--manage{background:radial-gradient(260px circle at var(--mx) var(--my),rgba(255,255,255,.04),transparent 70%);border-style:dashed;border-color:var(--line-2)}
 
 /* ---------- process ---------- */
 .steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:end}
@@ -850,6 +859,8 @@ html.is-locked .tob{display:none}
 .loader__pct,.hero__offers b,.svc__price b,.cf__count,.save__total,.plan__num,.pick__price,.stepper output,.odo,.step__n,.play__stats dd,.game__live,.pledge__num,.num{font-family:var(--font-num)}
 
 /* ---------- responsive ---------- */
+/* with the Pay link the nav has seven links; a little less padding keeps them fitting on narrow desktops */
+@media (max-width:1280px){.nav__links a{padding-inline:8px}}
 @media (max-width:1180px){
   .nav__links,.nav__name{display:none}
   .nav__links + .nav__actions{margin-left:auto}
@@ -988,6 +999,7 @@ html.is-locked .tob{display:none}
       <a href="#services">Services</a>
       <a href="#work">Work</a>
       <a href="#pricing">Pricing</a>
+      <a href="#pay">Pay</a>
       <a href="#play">Play</a>
       <a href="#story">Story</a>
       <a href="#sammy" class="nav__sam">#4SAMMY</a>
@@ -1013,6 +1025,7 @@ html.is-locked .tob{display:none}
     <a href="#lab"><span>3D &amp; motion</span></a>
     <a href="#work"><span>Work</span></a>
     <a href="#pricing"><span>Pricing</span></a>
+    <a href="#pay"><span>Pay online</span></a>
     <a href="#play"><span>Play</span></a>
     <a href="#story"><span>Our story</span></a>
     <a href="#sammy" class="menu__sam"><span>#4SAMMY</span></a>
@@ -1440,6 +1453,44 @@ html.is-locked .tob{display:none}
   </div>
 </section>
 
+<!-- PAY ONLINE: the monthly plans open their Stripe Payment Link in a new tab, and subscribers manage
+     their plan in Stripe's customer portal. The links go in STRIPE, in the CONFIG block at the top of
+     the page script (see README). Custom projects have no link: they're quoted, then invoiced. -->
+<section class="pay" id="pay" aria-labelledby="pay-title">
+  <div class="wrap">
+    <header class="sec-head">
+      <p class="chip chip--lock"><svg aria-hidden="true"><use href="#i-lock"/></svg>Secure checkout by Stripe</p>
+      <h2 id="pay-title" data-reveal="rise">Pay online in a few taps<span class="dot">.</span></h2>
+      <p class="sec-lead">Start a monthly plan right here. Custom projects are quoted first: once you approve, we email you a Stripe invoice and you pay from the link in it. Either way you pay with a card, Apple Pay or Google Pay on Stripe's secure pages, so your card details never touch our site.</p>
+    </header>
+    <div class="plans pay__grid">
+      <article class="plan plan--pay">
+        <h3 class="plan__name">Marketing</h3>
+        <p class="plan__price"><span class="plan__num">$129<sup>.99</sup></span><span class="plan__per">a month</span></p>
+        <p class="pay__desc">Google, Facebook and Instagram ads, run for you. Cancel any time.</p>
+        <a class="btn btn--ghost btn--block" href="#contact" data-pay="marketing"><span class="pay__go">Subscribe</span><span class="sr-only"> to marketing</span></a>
+      </article>
+      <article class="plan plan--pay">
+        <h3 class="plan__name">TMP<span class="plan__plus">+</span> <span class="sr-only">website membership</span></h3>
+        <p class="plan__price"><span class="plan__num">$79<sup>.99</sup></span><span class="plan__per">a month</span></p>
+        <p class="pay__desc">Domain, upkeep and 24/7 maintenance for your site. Cancel any time.</p>
+        <a class="btn btn--ghost btn--block" href="#contact" data-pay="tmpplus"><span class="pay__go">Subscribe</span><span class="sr-only"> to TMP+</span></a>
+      </article>
+      <article class="plan plan--pay">
+        <h3 class="plan__name">Custom projects</h3>
+        <p class="plan__price"><span class="plan__num">Quoted</span><span class="plan__per">then invoiced</span></p>
+        <p class="pay__desc">Websites, apps, games and systems. Once you approve your quote, we email you a Stripe invoice to pay from the link.</p>
+        <a class="btn btn--ghost btn--block" href="#contact">Get a quote</a>
+      </article>
+      <article class="plan plan--pay plan--manage">
+        <h3 class="plan__name">Already subscribed?</h3>
+        <p class="pay__desc">Sign in with your email to update your card, see past invoices or cancel.</p>
+        <a class="btn btn--ghost btn--block" href="#contact" data-pay="portal"><span class="pay__go">Manage my plan</span></a>
+      </article>
+    </div>
+  </div>
+</section>
+
 <!-- PROCESS -->
 <section class="process" id="process" aria-labelledby="process-title">
   <div class="wrap">
@@ -1563,6 +1614,7 @@ html.is-locked .tob{display:none}
       <details class="qa"><summary>What does &ldquo;starting at&rdquo; mean?</summary><div class="qa__a"><p>It's the price for a focused, well-built project. Bigger projects with more pages, features or connections cost more. You'll always get a clear quote before any work begins.</p></div></details>
       <details class="qa"><summary>What's included in marketing?</summary><div class="qa__a"><p>Starting at $129.99 a month, we run your ad campaigns on Google, Facebook, Instagram and anywhere else your customers spend time. We also set up your Google Business Profile and work to improve your chances of landing on Google's front page.</p></div></details>
       <details class="qa"><summary>What is TMP+?</summary><div class="qa__a"><p>TMP+ is our website membership. For $79.99 a month we cover your domain cost and upkeep, keep your site maintained 24/7, and make updates for free whenever you need them, within reason. It's optional. Your website is yours either way.</p></div></details>
+      <details class="qa"><summary>How do I pay, and can I cancel a monthly plan?</summary><div class="qa__a"><p>Custom projects are quoted first. Once you approve the quote, we email you a Stripe invoice and you pay from the link in it. Marketing and TMP+ are monthly plans you can start yourself in the <a href="#pay">Pay section</a>. They renew each month until you cancel, which you can do any time from the same section, and your plan runs to the end of the month you've paid for. Payments run on Stripe, so your card details never touch our site.</p></div></details>
       <details class="qa"><summary>Can you replace software I already pay for?</summary><div class="qa__a"><p>Often, yes. We built Total Quality Management a desktop app that replaced QuickBooks and saves them $2,000 a year. Tell us what you use and what it costs, and we'll tell you if a custom system makes sense.</p></div></details>
       <details class="qa"><summary>I already have a website. Can you help?</summary><div class="qa__a"><p>Yes. We can redesign it, rebuild it or improve what's there, and help more customers find it.</p></div></details>
       <details class="qa"><summary>How long does a project take?</summary><div class="qa__a"><p>It depends on the scope. You'll get a clear timeline with your quote, before anything starts.</p></div></details>
@@ -1660,7 +1712,7 @@ html.is-locked .tob{display:none}
       </div>
       <div>
         <h3 class="foot__h">Company</h3>
-        <a href="#story">Our story</a><a href="#play">Play</a><a href="#faq">FAQ</a><a href="#contact">Contact</a>
+        <a href="#story">Our story</a><a href="#play">Play</a><a href="#faq">FAQ</a><a href="#pay">Pay online</a><a href="#contact" data-pay="portal">Manage subscription</a><a href="#contact">Contact</a>
       </div>
     </nav>
     <div class="foot__bottom">
@@ -1744,11 +1796,22 @@ html.is-locked .tob{display:none}
    Settings you may want to change
    ================================================================ */
 const CONFIG = {
-  // Inbox that receives project requests from the contact form (sent through FormSubmit, see README). Carried over from the old site.
+  // Inbox for project requests: the contact form, the price builder and TOB open the visitor's email app addressed here. Carried over from the old site.
   contactEmail: 'info@tmpbizz.com',
   // Shared count of flowers left for Sammy (free public counter, the same one the old site used).
   flowerApi: 'https://abacus.jasoncameron.dev',
   flowerCounter: 'yuwakuuu-tmp/sammy-flowers',
+  // Stripe links for the Pay section (#pay): a Payment Link per monthly plan, and the customer portal
+  // login where subscribers update their card, see invoices or cancel. `python scripts/stripe_links.py`
+  // makes them in Stripe and writes them here (see README.md); test_ links only take Stripe's test
+  // cards, so run it with the live key before going live. The links are public, so they're safe here;
+  // never put a Stripe secret key (sk_...) in this page. A button whose link is empty emails the team
+  // instead. Custom projects have no link: they're quoted, then billed with scripts/stripe_invoice.py.
+  STRIPE: {
+    marketing: 'https://buy.stripe.com/test_14A7sE9Z17Sb6FW79RdAk04',  // Marketing, $129.99 a month (https://buy.stripe.com/...)
+    tmpplus: 'https://buy.stripe.com/test_fZufZa1sv7Sb0hycubdAk05',    // TMP+ membership, $79.99 a month
+    portal: 'https://billing.stripe.com/p/login/test_9B63co3AD3BVd4kcubdAk00',     // customer portal login (https://billing.stripe.com/p/login/...)
+  },
 };
 
 /* ================================================================
@@ -2617,8 +2680,9 @@ function Odo(root) {
 }
 
 /* ================================================================
-   Contact form: sends the request to the inbox through FormSubmit. If that
-   fails, the email is ready to open or copy instead.
+   Contact form: opens the visitor's email app with the request, addressed
+   to the inbox. If no app opens, the email is ready to open or copy instead.
+   (send() below is the old FormSubmit sender; nothing calls it now.)
    ================================================================ */
 const Contact = (() => {
   const form = $('#contact-form');
@@ -2770,6 +2834,37 @@ const Contact = (() => {
     toast('Opening your email');
   });
   sync();
+})();
+
+/* ================================================================
+   Pay online: each Subscribe button opens its plan's Stripe Payment Link
+   (CONFIG.STRIPE) in a new tab, and "Manage my plan" the customer portal.
+   Until a link is filled in, its button emails the team instead, so no
+   button is ever a dead end. Custom projects are invoiced, so no link.
+   ================================================================ */
+(() => {
+  const STRIPE = CONFIG.STRIPE || {};
+  const PLAN = {
+    marketing: `Marketing (${money(PRICES.marketing)} a month)`,
+    tmpplus: `TMP+ membership (${money(PRICES.member)} a month)`,
+  };
+  $$('[data-pay]').forEach((a) => {
+    const key = a.dataset.pay, url = String(STRIPE[key] || '').trim(), label = $('.pay__go', a);
+    if (/^https:\/\//.test(url)) {
+      a.href = url; a.target = '_blank'; a.rel = 'noopener';
+      a.insertAdjacentHTML('beforeend', '<span class="sr-only"> (opens Stripe in a new tab)</span>');
+      return;
+    }
+    if (url) console.warn(`CONFIG.STRIPE.${key} isn't an https:// link, so its button emails the team instead.`);
+    const portal = key === 'portal';
+    const subject = portal ? 'Manage my subscription' : `Subscribe: ${PLAN[key]}`;
+    const body = portal
+      ? "Hi TMP,\n\nI'd like to update my card, get an invoice or cancel my subscription.\n\nName:\nEmail I subscribed with:"
+      : `Hi TMP,\n\nPlease send me a secure link to subscribe to ${PLAN[key]}.\n\nName:\nBusiness:\nPhone:`;
+    a.href = `mailto:${CONFIG.contactEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    if (label) label.textContent = portal ? 'Manage by email' : 'Email to subscribe';
+    a.addEventListener('click', () => toast('Opening your email'));
+  });
 })();
 
 /* ================================================================
@@ -2927,6 +3022,7 @@ const Contact = (() => {
     marketing: "<p><b>Marketing</b> starts at $129.99 a month. We run your ads on Google, Facebook and Instagram, set up your Google Business Profile and work on getting you onto Google's front page.</p>",
     tmpplus: "<p><b>TMP+</b> is our website membership, $79.99 a month. We cover your domain cost and upkeep, keep your site maintained 24/7 and make updates for free, within reason. It's optional, and your website is yours either way.</p>",
     prices: '<p>Our starting prices:</p><p>Websites, apps and games from $499.99. Systems from $299.99 each. Marketing from $129.99 a month. TMP+ membership $79.99 a month.</p><p>You always get a clear quote before any work begins.</p>',
+    pay: '<p>Custom projects, like websites, apps, games and systems, are quoted first. Once you approve the quote, we email you a Stripe invoice and you pay from the link in it, with a card, Apple Pay or Google Pay.</p><p>Marketing and TMP+ are monthly plans you can start yourself in our <a href="#pay">Pay section</a>, and update or cancel there any time. Payments run on Stripe, so your card details never touch this site.</p>',
     sammy: '<p><b>#4SAMMY</b> is why we started. We lost our friend Sammy, and 5% of all our profits go to his family through <a href="https://gofund.me/80a9ea02c" target="_blank" rel="noopener">his GoFundMe</a>. <a href="#sammy">Read his story</a>.</p>',
     story: '<p>TMP is three friends from high school: Adrian, Aiden and Joe. We started in Mesa, Arizona, to honor our friend Sammy, and we help small local businesses get found online, bring in more leads and grow. <a href="#story">Our story</a>.</p>',
     crew: '<p><b>Adrian</b> is our founder. He has been making games since 4th grade, and he also does programming, audio engineering, content creation and social media. His music passed 500,000 plays on SoundCloud, and he has performed at concerts with artists like D&nbsp;Savage and Wifisfuneral. <b>Aiden</b> and <b>Joe</b> are co-owners, and their bios are coming soon. <a href="#crew">Meet the crew</a>.</p>',
@@ -2943,6 +3039,8 @@ const Contact = (() => {
   const RULES = [
     [/\b(thanks?|thank you|thx|ty|appreciate|cheers)\b/, 'thanks'],
     [/\b(sammy|4sammy|gofund|go fund|donat\w*|charity|give back|giving back)\b/, 'sammy'],
+    // paying (invoices too), before "membership" and "invoice" send it to TMP+ or systems
+    [/\b(how (do|can|could|would|will|should) (i|we) pay|pay(ing)? (online|now|by card|with (a )?card|(an?|my|the|our|your) (invoice|bill|deposit)|(by|via|through|with an?) invoice)|(send|sent|email|emailed|get|got|receive|received)( me| us)? (an? |the |my |our |your )?invoices?|(invoice|payment) links?|(credit|debit) cards?|apple pay|google pay|stripe|unsubscribe|cancel\w* (my |the |our )?(subscription|plan|membership|marketing|tmp)|manage (my |our |the )?(subscription|plan|membership|billing)|update (my |our |the )?(card|payment))\b/, 'pay'],
     [/(tmp\s*\+|\btmp plus\b|\bmembership\b|\bmember\b|\bmaintenance\b|\bmaintain\b|\bhosting\b|\bdomain\b|\bupkeep\b)/, 'tmpplus'],
     [/\b(booking system|booking software|scheduling|scheduler|online stores?|online shops?|e-?commerce|shopify|invoic\w*|quickbooks|software|dashboard\w*|crm|systems?)\b/, 'systems'],
     [/\b(book|booking|call me|a call|phone call|video call|meeting|meet|appointment|consult\w*|talk to|speak (to|with)|zoom|facetime)\b/, 'BOOK'],
@@ -2963,6 +3061,7 @@ const Contact = (() => {
     [/\b(adrian|aiden|joe|founders?|co-?owners?|crew|your team|the team|tmp team|team behind|who runs|who started)\b/, 'crew'],
     [/\b(about (you|tmp|the company)|story|mesa|arizona|where are you|located|location)\b/, 'story'],
     [/\b(kinds? of business\w*|industr\w*|restaurants?|salons?|contractors?|plumb\w*|cleaning|pet|studios?)\b/, 'kinds'],
+    [/\b(pay|paying|payments?|checkout|billing|deposits?|subscriptions?|subscribe)\b/, 'pay'],
     [/\b(email|contact|phone number|reach you|get in touch)\b/, 'contact'],
     [/^(hi|hello|hey|howdy|yo|hiya|sup|good (morning|afternoon|evening))\b/, 'hello'],
   ];
@@ -2974,6 +3073,7 @@ const Contact = (() => {
     marketing: [['Get a quote', () => run(quote)], ['Book a free call', () => run(book)]],
     tmpplus: [['Get a quote', () => run(quote)], ['See prices', () => goTo('#pricing')]],
     prices: [['Get my quote', () => run(quote)], ['Open the price builder', () => goTo('#estimator')]],
+    pay: [['Take me there', () => goTo('#pay')], ['Get a quote', () => run(quote)]],
   };
   async function topic(key) {
     const t = T[key];
