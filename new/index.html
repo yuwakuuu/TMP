@@ -553,7 +553,7 @@ label.pick.has-focus{outline:3px solid var(--teal);outline-offset:2px}
 .est__receipt .is-empty{justify-content:flex-start}
 .est__note{font-size:.8125rem;color:var(--muted)}
 
-/* ---------- pay online: the monthly plans open their Stripe Payment Link (CONFIG.STRIPE); custom work is quoted, then invoiced ---------- */
+/* ---------- pay online: the TMP+ membership opens its Stripe Payment Link (CONFIG.STRIPE); custom work is quoted, then invoiced ---------- */
 .pay{background:var(--ink-2);border-block:1px solid var(--line)}
 .chip--lock svg{width:15px;height:15px;flex:none}
 .plan--pay{gap:14px;padding:24px 22px;background:radial-gradient(260px circle at var(--mx) var(--my),rgba(255,255,255,.05),transparent 70%),var(--ink)}
@@ -1453,7 +1453,7 @@ html.is-locked .tob{display:none}
   </div>
 </section>
 
-<!-- PAY ONLINE: the monthly plans open their Stripe Payment Link in a new tab, and subscribers manage
+<!-- PAY ONLINE: the TMP+ membership opens its Stripe Payment Link in a new tab, and subscribers manage
      their plan in Stripe's customer portal. The links go in STRIPE, in the CONFIG block at the top of
      the page script (see README). Custom projects have no link: they're quoted, then invoiced. -->
 <section class="pay" id="pay" aria-labelledby="pay-title">
@@ -1461,19 +1461,13 @@ html.is-locked .tob{display:none}
     <header class="sec-head">
       <p class="chip chip--lock"><svg aria-hidden="true"><use href="#i-lock"/></svg>Secure checkout by Stripe</p>
       <h2 id="pay-title" data-reveal="rise">Pay online in a few taps<span class="dot">.</span></h2>
-      <p class="sec-lead">Start a monthly plan right here. Custom projects are quoted first: once you approve, we email you a Stripe invoice and you pay from the link in it. Either way you pay with a card, Apple Pay or Google Pay on Stripe's secure pages, so your card details never touch our site.</p>
+      <p class="sec-lead">Start your TMP+ membership right here. Custom projects are quoted first: once you approve, we email you a Stripe invoice and you pay from the link in it. Either way you pay with a card, Apple Pay or Google Pay on Stripe's secure pages, so your card details never touch our site.</p>
     </header>
     <div class="plans pay__grid">
       <article class="plan plan--pay">
-        <h3 class="plan__name">Marketing</h3>
-        <p class="plan__price"><span class="plan__num">$129<sup>.99</sup></span><span class="plan__per">a month</span></p>
-        <p class="pay__desc">Google Business Profile setup and local SEO, done for you. Cancel any time.</p>
-        <a class="btn btn--ghost btn--block" href="#contact" data-pay="marketing"><span class="pay__go">Subscribe</span><span class="sr-only"> to marketing</span></a>
-      </article>
-      <article class="plan plan--pay">
         <h3 class="plan__name">TMP<span class="plan__plus">+</span> <span class="sr-only">website membership</span></h3>
-        <p class="plan__price"><span class="plan__num">$79<sup>.99</sup></span><span class="plan__per">a month</span></p>
-        <p class="pay__desc">Domain, upkeep and 24/7 maintenance for your site. Cancel any time.</p>
+        <p class="plan__price"><span class="plan__num">$149<sup>.99</sup></span><span class="plan__per">a month</span></p>
+        <p class="pay__desc">Google Business Profile management and SEO, plus your site's domain, upkeep and 24/7 maintenance. Cancel any time.</p>
         <a class="btn btn--ghost btn--block" href="#contact" data-pay="tmpplus"><span class="pay__go">Subscribe</span><span class="sr-only"> to TMP+</span></a>
       </article>
       <article class="plan plan--pay">
@@ -1614,7 +1608,7 @@ html.is-locked .tob{display:none}
       <details class="qa"><summary>What does &ldquo;starting at&rdquo; mean?</summary><div class="qa__a"><p>It's the price for a focused, well-built project. Bigger projects with more pages, features or connections cost more. You'll always get a clear quote before any work begins.</p></div></details>
       <details class="qa"><summary>What's included in marketing?</summary><div class="qa__a"><p>Starting at $129.99 a month, we run your ad campaigns on Google, Facebook, Instagram and anywhere else your customers spend time. We also set up your Google Business Profile and work to improve your chances of landing on Google's front page.</p></div></details>
       <details class="qa"><summary>What is TMP+?</summary><div class="qa__a"><p>TMP+ is our website membership. For $79.99 a month we cover your domain cost and upkeep, keep your site maintained 24/7, and make updates for free whenever you need them, within reason. It's optional. Your website is yours either way.</p></div></details>
-      <details class="qa"><summary>How do I pay, and can I cancel a monthly plan?</summary><div class="qa__a"><p>Custom projects are quoted first. Once you approve the quote, we email you a Stripe invoice and you pay from the link in it. Marketing and TMP+ are monthly plans you can start yourself in the <a href="#pay">Pay section</a>. They renew each month until you cancel, which you can do any time from the same section, and your plan runs to the end of the month you've paid for. Payments run on Stripe, so your card details never touch our site.</p></div></details>
+      <details class="qa"><summary>How do I pay, and can I cancel a monthly plan?</summary><div class="qa__a"><p>Custom projects are quoted first. Once you approve the quote, we email you a Stripe invoice and you pay from the link in it. TMP+ is a monthly plan you can start yourself in the <a href="#pay">Pay section</a>. It renews each month until you cancel, which you can do any time from the same section, and your plan runs to the end of the month you've paid for. Payments run on Stripe, so your card details never touch our site.</p></div></details>
       <details class="qa"><summary>Can you replace software I already pay for?</summary><div class="qa__a"><p>Often, yes. We built Total Quality Management a desktop app that replaced QuickBooks and saves them $2,000 a year. Tell us what you use and what it costs, and we'll tell you if a custom system makes sense.</p></div></details>
       <details class="qa"><summary>I already have a website. Can you help?</summary><div class="qa__a"><p>Yes. We can redesign it, rebuild it or improve what's there, and help more customers find it.</p></div></details>
       <details class="qa"><summary>How long does a project take?</summary><div class="qa__a"><p>It depends on the scope. You'll get a clear timeline with your quote, before anything starts.</p></div></details>
@@ -1801,15 +1795,14 @@ const CONFIG = {
   // Shared count of flowers left for Sammy (free public counter, the same one the old site used).
   flowerApi: 'https://abacus.jasoncameron.dev',
   flowerCounter: 'yuwakuuu-tmp/sammy-flowers',
-  // Stripe links for the Pay section (#pay): a Payment Link per monthly plan, and the customer portal
+  // Stripe links for the Pay section (#pay): the TMP+ membership's Payment Link, and the customer portal
   // login where subscribers update their card, see invoices or cancel. `python scripts/stripe_links.py`
   // makes them in Stripe and writes them here (see README.md); test_ links only take Stripe's test
   // cards, so run it with the live key before going live. The links are public, so they're safe here;
   // never put a Stripe secret key (sk_...) in this page. A button whose link is empty emails the team
   // instead. Custom projects have no link: they're quoted, then billed with scripts/stripe_invoice.py.
   STRIPE: {
-    marketing: 'https://buy.stripe.com/test_14A7sE9Z17Sb6FW79RdAk04',  // Marketing, $129.99 a month (https://buy.stripe.com/...)
-    tmpplus: 'https://buy.stripe.com/test_fZufZa1sv7Sb0hycubdAk05',    // TMP+ membership, $79.99 a month
+    tmpplus: 'https://buy.stripe.com/test_fZufZa1sv7Sb0hycubdAk05',    // TMP+ membership, $149.99 a month (https://buy.stripe.com/...)
     portal: 'https://billing.stripe.com/p/login/test_9B63co3AD3BVd4kcubdAk00',     // customer portal login (https://billing.stripe.com/p/login/...)
   },
 };
@@ -2845,7 +2838,6 @@ const Contact = (() => {
 (() => {
   const STRIPE = CONFIG.STRIPE || {};
   const PLAN = {
-    marketing: `Marketing (${money(PRICES.marketing)} a month)`,
     tmpplus: `TMP+ membership (${money(PRICES.member)} a month)`,
   };
   $$('[data-pay]').forEach((a) => {
@@ -3022,7 +3014,7 @@ const Contact = (() => {
     marketing: "<p><b>Marketing</b> starts at $129.99 a month. We run your ads on Google, Facebook and Instagram, set up your Google Business Profile and work on getting you onto Google's front page.</p>",
     tmpplus: "<p><b>TMP+</b> is our website membership, $79.99 a month. We cover your domain cost and upkeep, keep your site maintained 24/7 and make updates for free, within reason. It's optional, and your website is yours either way.</p>",
     prices: '<p>Our starting prices:</p><p>Websites, apps and games from $499.99. Systems from $299.99 each. Marketing from $129.99 a month. TMP+ membership $79.99 a month.</p><p>You always get a clear quote before any work begins.</p>',
-    pay: '<p>Custom projects, like websites, apps, games and systems, are quoted first. Once you approve the quote, we email you a Stripe invoice and you pay from the link in it, with a card, Apple Pay or Google Pay.</p><p>Marketing and TMP+ are monthly plans you can start yourself in our <a href="#pay">Pay section</a>, and update or cancel there any time. Payments run on Stripe, so your card details never touch this site.</p>',
+    pay: '<p>Custom projects, like websites, apps, games and systems, are quoted first. Once you approve the quote, we email you a Stripe invoice and you pay from the link in it, with a card, Apple Pay or Google Pay.</p><p>TMP+ is a monthly plan you can start yourself in our <a href="#pay">Pay section</a>, and update or cancel there any time. Payments run on Stripe, so your card details never touch this site.</p>',
     sammy: '<p><b>#4SAMMY</b> is why we started. We lost our friend Sammy, and 5% of all our profits go to his family through <a href="https://gofund.me/80a9ea02c" target="_blank" rel="noopener">his GoFundMe</a>. <a href="#sammy">Read his story</a>.</p>',
     story: '<p>TMP is three friends from high school: Adrian, Aiden and Joe. We started in Mesa, Arizona, to honor our friend Sammy, and we help small local businesses get found online, bring in more leads and grow. <a href="#story">Our story</a>.</p>',
     crew: '<p><b>Adrian</b> is our founder. He has been making games since 4th grade, and he also does programming, audio engineering, content creation and social media. His music passed 500,000 plays on SoundCloud, and he has performed at concerts with artists like D&nbsp;Savage and Wifisfuneral. <b>Aiden</b> and <b>Joe</b> are co-owners, and their bios are coming soon. <a href="#crew">Meet the crew</a>.</p>',

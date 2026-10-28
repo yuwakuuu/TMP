@@ -6,10 +6,11 @@ It uses the secret key in .env: a test key (sk_test_...) makes test links, a liv
 live ones, so going live is this same command with the live key in .env. It is safe to run again:
 it finds what it made before (tagged metadata.tmp_key) and updates it to match this file.
 
-  - Marketing and TMP+ (PLANS below): a product, a monthly price and a Payment Link each.
+  - The TMP+ membership (PLANS below): a product, a monthly price and a Payment Link.
   - The customer portal (update card, see invoices, cancel at the end of the month) and its login link.
-  - Any other Payment Link tagged tmp_key, such as the old one-time links for project work, is switched
-    off: custom projects are quoted and billed with scripts/stripe_invoice.py instead.
+  - Any other Payment Link tagged tmp_key is switched off: the old Marketing plan's (Google Business
+    Profile and SEO now come with TMP+) and the old one-time links for project work (custom projects are
+    quoted and billed with scripts/stripe_invoice.py instead).
 """
 import re
 import sys
@@ -23,10 +24,9 @@ PAGES = [ROOT / 'index.html', ROOT / 'new' / 'index.html']
 # Keep these in step with the Pay and Pricing cards and PRICES in the page script (cents, USD a month).
 # Changing an amount makes a new price and link (a link's price can't change) and switches the old link off.
 PLANS = {
-    'marketing': {'name': 'Marketing', 'amount': 12999,
-                  'description': 'Your Google Business Profile set up, plus local SEO and website SEO to help nearby customers find you on Google.'},
-    'tmpplus': {'name': 'TMP+ membership', 'amount': 7999,
-                'description': 'Your domain cost and upkeep covered, 24/7 maintenance and free updates, within reason.'},
+    'tmpplus': {'name': 'TMP+ membership', 'amount': 14999,
+                'description': 'Your Google Business Profile set up and managed, local SEO and website SEO, plus your '
+                               'domain cost and upkeep covered, 24/7 maintenance and free updates, within reason.'},
 }
 # Every plan link gets these settings, so links made earlier by hand or by another tool end up the same.
 LINK = {

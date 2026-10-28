@@ -39,15 +39,16 @@ This bundles three.js 0.169.0 and Motion 12.23.24 (both MIT) with only the parts
 
 Payments run on Stripe, so the site needs no server and never sees card details. There are two kinds:
 
-- **Monthly plans** (Marketing $129.99 and TMP+ $79.99 a month): the Subscribe buttons in the Pay section
-  (`#pay`) open a Stripe Payment Link in a new tab. Subscribers update their card, see their invoices or
-  cancel (the plan runs to the end of the month they've paid for) in Stripe's customer portal, behind
-  "Manage my plan" and the footer's "Manage subscription". They sign in with the email they paid with.
+- **Monthly plan** (TMP+ $149.99 a month, Google Business Profile and SEO included): the Subscribe button in
+  the Pay section (`#pay`) opens a Stripe Payment Link in a new tab. Subscribers update their card, see
+  their invoices or cancel (the plan runs to the end of the month they've paid for) in Stripe's customer
+  portal, behind "Manage my plan" and the footer's "Manage subscription". They sign in with the email they
+  paid with.
 - **Custom projects** (websites, apps, games, systems and anything else): there's no set price, so there's
   no link. Agree the quote, then bill it with a Stripe invoice (see below); the client pays from the link
   in the email Stripe sends them.
 
-The three links are in `STRIPE`, in the `CONFIG` block at the top of the script in `index.html` and
+The two links are in `STRIPE`, in the `CONFIG` block at the top of the script in `index.html` and
 `new/index.html`. A button whose link is empty emails the team instead. Both scripts below need Python 3
 (nothing to install) and read the secret key from `.env` in the project root. Keep `.env` out of git
 (list it in `.gitignore`) and never put the key in a page.
@@ -56,10 +57,10 @@ The three links are in `STRIPE`, in the `CONFIG` block at the top of the script 
 
 ### `python scripts/stripe_links.py`
 
-Creates or updates the Marketing and TMP+ products, their monthly prices and Payment Links, and the
-customer portal with its login link, then writes the three links into both pages. It's safe to run again:
-it finds what it made before (tagged `tmp_key`), changes only what differs, and switches off any other
-TMP payment link, such as the old one-time links for project work. If a plan's price changes, change it in
+Creates or updates the TMP+ product, its monthly price and Payment Link, and the customer portal with its
+login link, then writes the two links into both pages. It's safe to run again: it finds what it made
+before (tagged `tmp_key`), changes only what differs, and switches off any other TMP payment link, such as
+the old Marketing plan's or the old one-time links for project work. If a plan's price changes, change it in
 `PLANS` in the script, on the Pay and Pricing cards and in `PRICES` in the page script, then run it. A
 Payment Link's price can't change, so it makes a new link and switches the old one off.
 
