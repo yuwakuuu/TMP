@@ -24,7 +24,7 @@ PAGES = [ROOT / 'index.html', ROOT / 'new' / 'index.html']
 # Changing an amount makes a new price and link (a link's price can't change) and switches the old link off.
 PLANS = {
     'marketing': {'name': 'Marketing', 'amount': 12999,
-                  'description': 'Google, Facebook and Instagram ad campaigns, run for you, and your Google Business Profile set up.'},
+                  'description': 'Your Google Business Profile set up, plus local SEO and website SEO to help nearby customers find you on Google.'},
     'tmpplus': {'name': 'TMP+ membership', 'amount': 7999,
                 'description': 'Your domain cost and upkeep covered, 24/7 maintenance and free updates, within reason.'},
 }
