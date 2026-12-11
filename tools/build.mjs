@@ -1,6 +1,6 @@
 // Builds the minified files the page loads (dist/). Run `npm run build` after editing
 // styles.css, script.js, js/game.js or anything under js/.
-// Output names carry a content hash and index.html is updated to match.
+// Output names carry a content hash and index.html and old.html are updated to match.
 //   dist/styles.*.min.css  styles.css, minified
 //   dist/app.*.min.js      Motion + script.js + js/game.js + js/grass.js + js/respect.js + js/ambient.js + js/fx.js + js/film.js
 //   dist/3d/*.js         js/main3d.js and the 3D scenes with only the parts of three.js
@@ -51,13 +51,16 @@ const result = await build({
 
 const entry = Object.entries(result.metafile.outputs).find(([, o]) => o.entryPoint)[0].split('dist/3d/')[1];
 
-// point index.html at the new files
-let html = await read('index.html');
-html = html
-  .replace(/dist\/styles(\.[a-f0-9]+)?\.min\.css/g, 'dist/' + cssName)
-  .replace(/dist\/app(\.[a-f0-9]+)?\.min\.js/g, 'dist/' + appName)
-  .replace(/dist\/3d\/main3d(-[A-Z0-9]+)?\.js/g, 'dist/3d/' + entry);
-await writeFile(root + 'index.html', html);
+// point every page at the new files (old.html, the old site, loads them too: dist/ was just emptied)
+for (const page of ['index.html', 'old.html']) {
+  let html;
+  try { html = await read(page); } catch { continue; }
+  html = html
+    .replace(/dist\/styles(\.[a-f0-9]+)?\.min\.css/g, 'dist/' + cssName)
+    .replace(/dist\/app(\.[a-f0-9]+)?\.min\.js/g, 'dist/' + appName)
+    .replace(/dist\/3d\/main3d(-[A-Z0-9]+)?\.js/g, 'dist/3d/' + entry);
+  await writeFile(root + page, html);
+}
 
 for (const f of ['dist/' + cssName, 'dist/' + appName, 'dist/3d/' + entry]) {
   console.log(f, ((await readFile(root + f)).length / 1024).toFixed(1) + ' KB');
