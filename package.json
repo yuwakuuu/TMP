@@ -4,12 +4,15 @@
   "description": "The Marketing Partner website. Plain HTML/CSS/JS; `npm run build` makes the minified files the page loads.",
   "type": "module",
   "scripts": {
-    "build": "node tools/build.mjs"
+    "build": "node tools/build.mjs",
+    "stripe:setup": "node --env-file=.env tools/stripe/setup.mjs",
+    "stripe:invoice": "node --env-file=.env tools/stripe/invoice.mjs"
   },
   "devDependencies": {
     "esbuild": "0.24.0",
     "meshoptimizer": "^0.22.0",
     "motion": "12.23.24",
+    "stripe": "23.0.0",
     "three": "0.169.0"
   }
 }
