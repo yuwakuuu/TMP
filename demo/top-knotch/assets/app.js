@@ -54,7 +54,7 @@ let flying=false;
 function want(slug,hd,soon){
   let o=bmp.get(slug);
   if(!o){o={ok:0,lo:0,slug,im:null,go:0};bmp.set(slug,o);startSmall(o)}
-  if(!o.go){if(!flying){o.go=1;fetchBmp(photoUrl(slug),b=>{if(o.hd===2||bmp.get(slug)!==o)return drop(b);const old=o.im;o.im=b;o.w=b.width;o.h=b.height;o.ok=1;o.lo=0;drop(old);tidyPhotos();kick()},()=>{o.err=1;kick();if((tries[slug]=(tries[slug]||0)+1)<5)setTimeout(()=>{if(bmp.get(slug)===o)bmp.delete(slug);kick()},3000)},soon)}}
+  if(!o.go){if(!flying){o.go=1;fetchBmp(photoUrl(slug),b=>{if(o.hd===2||bmp.get(slug)!==o)return drop(b);const old=o.im;o.im=b;o.w=b.width;o.h=b.height;o.ok=1;o.lo=0;drop(old);tidyPhotos();kick()},()=>{o.err=1;kick();setTimeout(()=>{if(bmp.get(slug)===o)bmp.delete(slug);kick()},Math.min(20000,3000*(tries[slug]=(tries[slug]||0)+1)))},soon)}}
   else if(hd&&o.ok&&!o.lo&&!o.hd&&QUAL.hd&&!window.TK_DATA){o.hd=1;fetchBmp(photoUrl(slug,1),b=>{if(bmp.get(slug)!==o)return drop(b);const old=o.im;o.im=b;o.w=b.width;o.h=b.height;o.hd=2;drop(old);tidyPhotos();kick()},()=>{o.hd=3})}
   o.used=performance.now();return o;
 }
@@ -869,6 +869,7 @@ const snd=(()=>{let ac=null,on=false,nb,rg,last=0;
   const start=()=>{const A=window.AudioContext||window.webkitAudioContext;if(!A)return false;if(!ac){ac=new A();nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=ac.createBufferSource(),f=ac.createBiquadFilter();rg=ac.createGain();rg.gain.value=0;s.buffer=nb;s.loop=true;f.type='bandpass';f.frequency.value=900;f.Q.value=.6;s.connect(f);f.connect(rg);rg.connect(ac.destination);s.start()}ac.resume();return true};
   const burst=(f0,f1,len,vol,q=1)=>{const t=ac.currentTime,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;f.type='bandpass';f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+len);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+len);s.connect(f);f.connect(g);g.connect(ac.destination);s.start(t,Math.random()*.6,len+.02)};
   const tone=(f0,f1,len,vol)=>{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+len);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+len);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+len+.02)};
+  addEventListener('pointerup',()=>{if(on&&ac&&ac.state!=='running')ac.resume()},{passive:true}); /* iPhones put sound to sleep when you leave the page */
   return{get on(){return on},toggle(){on=!on;if(on&&!start())on=false;if(!on&&rg)rg.gain.value=0;return on},
     page(){if(on)burst(1900,520,.2,.16,.8)},tick(){if(!on||ac.currentTime-last<.034)return;last=ac.currentTime;tone(1500+Math.random()*500,420,.035,.07);burst(3200,1500,.03,.06,2)},thud(){if(on){tone(150,42,.26,.42);burst(420,120,.14,.22)}},click(){if(on)burst(2600,2400,.02,.14,3)},rub(v){if(on)rg.gain.setTargetAtTime(v?.05:0,ac.currentTime,.06)}}})();
 
@@ -960,7 +961,7 @@ function follow(s){
   const p=pageAt(s),d=p-at;at=p;
   if(Math.abs(d)>1.5){off=0;goal=p}
   else if(d){way=d>0?1:-1;off*=Math.exp(-Math.abs(d)/.35);const g=p+off;goal=way>0?Math.max(goal,g):Math.min(goal,g);if(Math.abs(goal-p)>1)goal=p+cl(goal-p,-1,1);off=goal-p}
-  else if(!touching&&!drag&&p>1&&performance.now()-lastMove>150){const k=Math.floor(p);goal=k+(p-k>(way>0?.36:.64)?1:0);off=goal-p}
+  else if(!touching&&!drag&&performance.now()-lastMove>150){const k=Math.floor(p);goal=p<1?p:k+(p-k>(way>0?.36:.64)?1:0);off=goal-p}
   return goal}
 /* pages ride on little springs, so a fast flick riffles several at once */
 function turnPages(s,dt){
@@ -976,10 +977,11 @@ function turnPages(s,dt){
 const curSpread=()=>{let k=-1;for(let j=0;j<NS;j++)if(turns[j]>.5)k=j;return k};
 function setHud(k){
   if(k===shown)return;if(shown>=0&&k>=0)snd.page();shown=k;const s=SPREADS[Math.max(0,k)],st=s.pair?String(s.st):'';
-  $('.hud-n').textContent=T('s_'+s.id);$('.hud-c').textContent=T('c_'+s.id+st);hud.setAttribute('data-st',st);$('.closer').disabled=!s.pair&&!/^g_/.test(s.id);
+  $('.hud-n').textContent=T('s_'+s.id);$('.hud-c').textContent=T('c_'+s.id+st);hud.setAttribute('data-st',st);$$('.hud-s button').forEach((b,i)=>b.setAttribute('aria-pressed',String(st===String(i))));$('.closer').disabled=!s.pair&&!/^g_/.test(s.id);
   $$('.hud [data-turn]').forEach(b=>{b.disabled=+b.getAttribute('data-turn')<0?k<=0:false});
 }
-const goSpread=(k,soft=true)=>{const y=byId.book.top+(S0+cl(k,0,NS-1)*ST)*H;if(k>=NS)return scrollTo2(byId.floors.top+byId.floors.h*.03,false);scrollTo2(y,soft)};
+let to=-1,toAt=-1e4;const nextFrom=()=>performance.now()-toAt<450?to:Math.max(0,curSpread()); /* quick taps count from the page that's on its way */
+const goSpread=(k,soft=true)=>{to=cl(k,0,NS-1);toAt=performance.now();const y=byId.book.top+(S0+cl(k,0,NS-1)*ST)*H;if(k>=NS)return scrollTo2(byId.floors.top+byId.floors.h*.03,false);scrollTo2(y,soft)};
 const scrollTo2=(y,soft)=>{try{window.scrollTo({top:y,left:0,behavior:soft?'smooth':'auto'})}catch(e){window.scrollTo(0,y)}};
 /* the last panel of the comic opens up and becomes the next room */
 function dive(v,s){
@@ -1007,7 +1009,7 @@ function bookStep(p,dt,d,raw){
   const[mv,air]=turnPages(s,dt);if(mv)more=true;const v=pose(s);v.px*=1-.035*air;
   tilt.x+=(tilt.tx-tilt.x)*Math.min(1,dt*7);tilt.y+=(tilt.ty-tilt.y)*Math.min(1,dt*7);if(Math.abs(tilt.tx-tilt.x)+Math.abs(tilt.ty-tilt.y)>.0008)more=true;
   const k=curSpread();if(k>=0)setHud(k);flying=air>.02&&Math.abs(vy)>1.1;if(B.prepare(Math.max(0,k),air>.02))more=true;flying=false;
-  if(s>HAND+.012){v.alpha=0;B.draw(v,turns,bend);if(r.art){r.art=0;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,art.width,art.height)}return more}
+  if(s>HAND+.012){v.alpha=0;B.draw(v,turns,bend);if(r.art){r.art=0;whole=false;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,art.width,art.height)}return more}
   const g=dive(v,s);B.draw(v,turns,bend);
   if(g||r.art){fit(art);c.setTransform(DP,0,0,DP,0,0);c.clearRect(0,0,W,H);r.art=0;if(g){r.art=1;c.save();c.globalAlpha=g.al;poly(c,g.q);c.clip();oakPlan(c,g.P,FULL(),g.g,g.lw);c.restore();if(PORT){c.save();c.globalAlpha=g.al;poly(c,g.q);c.lineWidth=3;c.strokeStyle='#fff';c.stroke();c.restore()}}}
   if(PORT)glc.style.opacity=g?1-smooth(seg(g.e,.5,.96)):1;
@@ -1016,8 +1018,8 @@ function bookStep(p,dt,d,raw){
 const getReady=k=>{for(let i=k;i<k+3;i++)spreadPhotos(SPREADS[i]).forEach(([a,b])=>want(slugOf(a,b),0,i>k))};
 /* swipe sideways, tap a side, or use the arrow keys */
 function grab(el){
-  el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button)return;const s=(window.pageYOffset-byId.book.top)/H;if(s<S0-.05||s>END+.06)return;drag={x:e.clientX,y:e.clientY,k:curSpread(),on:false,j:0,a:0,id:e.pointerId}});
-  el.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.on){if(Math.abs(dx)<9||Math.abs(dx)<Math.abs(dy)*1.2)return;drag.on=true;drag.f=dx<0;drag.j=drag.f?drag.k+1:drag.k;try{el.setPointerCapture(e.pointerId)}catch(_){}}const w=(PORT?W*.62:W*.3),q=cl((drag.f?-dx:dx)/w);drag.v=q-(drag.q||0);drag.q=q;drag.a=drag.f?q:1-q;ask()});
+  el.addEventListener('pointerdown',e=>{if(!e.isPrimary){drag=null;ask();return}if(e.pointerType==='mouse'&&e.button)return;const s=(window.pageYOffset-byId.book.top)/H;if(s<S0-.05||s>END+.06)return;drag={x:e.clientX,y:e.clientY,k:curSpread(),on:false,j:0,a:0,id:e.pointerId}});
+  el.addEventListener('pointermove',e=>{if(drag&&!e.buttons){drag=null;ask()}if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.on){if(Math.abs(dx)<9||Math.abs(dx)<Math.abs(dy)*1.2)return;drag.on=true;drag.f=dx<0;drag.j=drag.f?drag.k+1:drag.k;try{el.setPointerCapture(e.pointerId)}catch(_){}}const w=(PORT?W*.62:W*.3),q=cl((drag.f?-dx:dx)/w);drag.v=q-(drag.q||0);drag.q=q;drag.a=drag.f?q:1-q;ask()});
   const end=e=>{if(!drag)return;const g=drag;drag=null;if(g.on){const go=g.q>.32||g.v>.035,k=go?(g.f?g.k+1:g.k-1):g.k;lastMove=0;goSpread(Math.max(0,k),false)}else if(e.type==='pointerup'&&Math.abs(e.clientX-g.x)<8&&Math.abs(e.clientY-g.y)<8){const cx=PORT?W/2:W*.625;if(Math.abs(e.clientX-cx)<(PORT?W/2:W*.36))goSpread(Math.max(0,g.k+(e.clientX>cx?1:-1)))}ask()};
   el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
 }
@@ -1102,8 +1104,8 @@ ROOM.reviews={need:[],draw(c,r,p){
 let again=null,home=null;
 function setAgain(){
   const el=$('#again');if(!el)return;const st=$('.stage',el),mine=$('#book .stage'),txt=$('.again-t'),ct=coverText.cloneNode(true);ct.classList.add('ghost');ct.setAttribute('aria-hidden','true');$$('a',ct).forEach(a=>a.tabIndex=-1);$('.pin',el).appendChild(ct);
-  const r={id:'again',el,p:0,lp:-9};rooms.push(r);byId.again=r;home=()=>{if(art.parentNode!==mine){mine.appendChild(glc);mine.appendChild(art);byId.book.lp=-9;byId.book.art=1;kick()}}; /* art=1: the cover is still on it, wipe it first */
-  r.step=(p,dt,d,raw)=>{if(art.parentNode!==st){st.appendChild(glc);st.appendChild(art)}const s=cl(p),c=ac,q=pose(.55),B=getBook(),m=1-inOut(seg(s,.34,.97));
+  const r={id:'again',el,p:0,lp:-9};rooms.push(r);byId.again=r;home=()=>{if(art.parentNode!==mine){mine.appendChild(glc);mine.appendChild(art);byId.book.lp=-9;byId.book.art=1;whole=false;kick()}}; /* art=1: the cover is still on it, wipe it first */
+  r.step=(p,dt,d,raw)=>{if(art.parentNode!==st){st.appendChild(glc);st.appendChild(art);glc.style.opacity=1;whole=false}const s=cl(p),c=ac,q=pose(.55),B=getBook(),m=1-inOut(seg(s,.34,.97));
     for(let j=0;j<NS;j++)turns[j]=vel[j]=0;fit(art);c.setTransform(DP,0,0,DP,0,0);c.clearRect(0,0,W,H);if(!pageParts.back)buildPage(PORT?900:1100,T('cover_line'));
     txt.style.opacity=1-seg(s,.1,.24);const g=seg(s,.93,.99);ct.style.opacity=g;let more=false;
     if(m<1){B.size(1,1,1);drawMorph(c,A,DP,m,coverBox(q),coverState);coverState.t+=dt;more=true}
@@ -1153,26 +1155,29 @@ function setLang(l){
   lang=l;root.lang=l;document.title=T('title');$$('[data-i]').forEach(n=>{n.textContent=T(n.getAttribute('data-i'))});
   $$('[data-ia]').forEach(n=>{const a=n.getAttribute('data-ia').split(':');n.setAttribute(a[0],T(a[1]))});
   $$('.picks label').forEach((n,i)=>{$('span',n).textContent=T('pk')[i]});$$('[data-list]').forEach(u=>{T('sv').concat(T('sv_more')).forEach((t,i)=>{u.children[i].textContent=t})});T('revs').forEach((row,j)=>row.forEach((q,i)=>{const n=$$('.revs')[j].children[i];$('b',n).textContent=q[0];$('span',n).textContent=q[1];if(q.length>2)$('small',n).textContent=q[2]+', '+q[3]}));$$('[data-sms]').forEach(a=>{a.href=smsLink(T('msg_hi')+' '+T('msg_blank'))});
-  const o=$('.lang');o.lang=o.hreflang=l==='en'?'es':'en';writeMsg();const k=shown;shown=-9;if(LIVE){setHud(k);pageParts={};if(book){book.dropPages();book.setCover(T('cover_line'))}kick()}
+  const o=$('.lang');o.lang=o.hreflang=l==='en'?'es':'en';writeMsg();const k=shown;shown=-9;if(LIVE){setHud(k);pageParts={};if(book){book.dropPages();book.setCover(T('cover_line'))}place();kick()}
 }
 $('.lang').addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();setLang(lang==='en'?'es':'en');try{localStorage.tkLang=lang}catch(_){}});
 
 /* ---------- look closer: before and after under one slider ---------- */
-const look=$('#look'),pics=$('.look-pics');if(!look.showModal){look.showModal=()=>{look.setAttribute('open','');$('button',look).focus()};look.close=()=>{look.removeAttribute('open');look.dispatchEvent(new Event('close'))}}
+let lookY=0;const look=$('#look'),pics=$('.look-pics');if(!look.showModal){look.showModal=()=>{look.setAttribute('open','');$('button',look).focus()};look.close=()=>{look.removeAttribute('open');look.dispatchEvent(new Event('close'))}}
 const wipe=n=>{while(n.firstChild)n.removeChild(n.firstChild)};
 function openLook(k){
-  const s=SPREADS[Math.max(0,k)];if(!s.pair&&!/^g_/.test(s.id))return;wipe(pics);pics.classList.toggle('many',!s.pair||s.pair==='curb');pics.scrollTop=0;
+  const s=SPREADS[Math.max(0,k)];if(!s.pair&&!/^g_/.test(s.id))return;wipe(pics);pics.classList.toggle('many',!s.pair||s.pair==='curb');
   if(s.pair)(s.pair==='curb'?['curb','path']:[s.pair]).forEach(key=>pics.appendChild(compare(key)));
   else (/^g_floor/.test(s.id)?[s,...SPREADS.filter(o=>o!==s&&/^g_floor/.test(o.id))]:[s]).flatMap(spreadPanels).forEach(p=>{const i=new Image();i.alt=T('c_'+s.id);const m=meta(p.k),u=slugOf(p.k,1);i.width=m.w;i.height=m.h;i.onerror=()=>{i.onerror=null;i.src=BASE+'assets/jpg/'+u+'.jpg'};i.src=photoUrl(u,QUAL.hd&&m.hd&&!window.TK_DATA);pics.appendChild(i)});
-  $('.look-c').textContent=s.pair?T('look_slide'):T('c_'+s.id);look.showModal();root.classList.add('looking');
+  $('.look-c').textContent=s.pair?T('look_slide'):T('c_'+s.id);lookY=window.pageYOffset;look.showModal();pics.scrollTop=0;root.classList.add('looking');
 }
 function compare(key){
   const m=PH.pairs[key],b=m.rect,ar=(m.w*(b[2]-b[0]))/(m.h*(b[3]-b[1])),d=document.createElement('div');d.className='cmp';d.style.setProperty('--ar',ar.toFixed(4));d.style.setProperty('--x',50);
   const cv=canvas(10,10),i=document.createElement('input'),bar=document.createElement('i');i.type='range';i.min=0;i.max=100;i.step=.5;i.value=50;i.setAttribute('aria-label',T('look_slide'));const l0=document.createElement('b'),l1=document.createElement('b');l0.className='l0';l1.className='l1';l0.textContent=T('before');l1.textContent=T('after');[cv,i,bar,l0,l1].forEach(n=>d.appendChild(n));
   const paint=()=>{const w=Math.round(Math.min(2000,d.clientWidth*Math.min(window.devicePixelRatio||1,2.5)));if(!w)return;const h=Math.round(w/ar);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const c=cv.getContext('2d'),x=i.value/100*w,R={x:0,y:0,w,h};c.clearRect(0,0,w,h);const a=put(c,key,1,b,R,1);c.save();c.beginPath();c.rect(0,0,x,h);c.clip();const z=put(c,key,0,b,R,1);c.restore();d.style.setProperty('--x',i.value);if((!a||!z||[0,1].some(s=>want(slugOf(key,s)).lo))&&d.parentNode&&look.open!==false)setTimeout(paint,120)};
-  i.addEventListener('input',paint);d.paint=paint;requestAnimationFrame(paint);[400,1200,2600].forEach(t=>setTimeout(paint,t));return d;
+  i.addEventListener('input',paint);d.paint=paint;
+  if(window.PointerEvent){let x0=null,on=false;const go=e=>{const r=d.getBoundingClientRect();i.value=cl((e.clientX-r.left)/r.width)*100;paint()};i.style.pointerEvents='none';
+    d.addEventListener('pointerdown',e=>{if(e.button)return;x0=e.clientX;on=e.pointerType==='mouse';try{d.setPointerCapture(e.pointerId)}catch(_){}if(on)go(e)});d.addEventListener('pointermove',e=>{if(x0===null)return;if(on||Math.abs(e.clientX-x0)>3){on=true;go(e)}});
+    d.addEventListener('pointerup',e=>{if(x0!==null)go(e);x0=null});d.addEventListener('pointercancel',()=>{x0=null})}requestAnimationFrame(paint);[400,1200,2600].forEach(t=>setTimeout(paint,t));return d;
 }
-$('.look-bar button').addEventListener('click',()=>look.close());look.addEventListener('close',()=>{root.classList.remove('looking');wipe(pics)});look.addEventListener('click',e=>{if(e.target===pics)look.close()});
+$('.look-bar button').addEventListener('click',()=>look.close());look.addEventListener('close',()=>{root.classList.remove('looking');wipe(pics);if(LIVE&&Math.abs(window.pageYOffset-lookY)>1)window.scrollTo(0,lookY)}); /* some iPhones scroll the page behind an open window */look.addEventListener('click',e=>{if(e.target===pics)look.close()});
 
 /* the lettering font comes in without holding the page up */
 function withFont(f){const l=$('#gf'),go=()=>{if(document.fonts&&document.fonts.load)document.fonts.load('40px "Protest Strike"').then(a=>{if(a.length)f()},()=>{})};if(!l||l.media==='all')go();else l.addEventListener('load',()=>setTimeout(go,0))}
@@ -1188,9 +1193,11 @@ if(LIVE){
   addEventListener('scroll',()=>{lastMove=performance.now();ask();clearTimeout(settle.t);settle.t=setTimeout(settle,170)},{passive:true});
   addEventListener('touchstart',()=>{touching=true},{passive:true});['touchend','touchcancel'].forEach(n=>addEventListener(n,e=>{touching=!!(e.touches&&e.touches.length);lastMove=performance.now();ask();clearTimeout(settle.t);settle.t=setTimeout(settle,170)},{passive:true}));
   let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(measure,60)});addEventListener('orientationchange',()=>setTimeout(measure,250));addEventListener('load',()=>{place();ask()});
+  /* the page also changes length when the language does, or when its lettering lands late */
+  if(window.ResizeObserver)new ResizeObserver(()=>{place();ask()}).observe(document.body);else if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{place();ask()});
   if(matchMedia('(hover:hover) and (pointer:fine)').matches)addEventListener('pointermove',e=>{tilt.tx=(e.clientX/W-.5)*.16;tilt.ty=(e.clientY/H-.5)*.1;ask()},{passive:true});
-  $$('.hud [data-turn]').forEach(b=>b.addEventListener('click',()=>goSpread(Math.max(0,curSpread())+ +b.getAttribute('data-turn'))));$('.closer').addEventListener('click',()=>openLook(curSpread()));
-  addEventListener('keydown',e=>{if(e.key==='End'||e.key==='PageDown')endKey=performance.now();if(introAt){endIntro();return}if(look.open||/INPUT|TEXTAREA/.test(e.target.tagName))return;const s=(window.pageYOffset-byId.book.top)/H;if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&s>.5&&s<END+.1){e.preventDefault();goSpread(Math.max(0,curSpread()+(e.key==='ArrowRight'?1:-1)))}});
+  $$('.hud [data-turn]').forEach(b=>b.addEventListener('click',()=>goSpread(nextFrom()+ +b.getAttribute('data-turn'))));$$('.hud-s button').forEach((b,i)=>b.addEventListener('click',()=>{const k=curSpread(),s=SPREADS[k];if(s&&s.pair&&s.st!==i)goSpread(k+(i?1:-1))}));$('.closer').addEventListener('click',()=>openLook(curSpread()));
+  addEventListener('keydown',e=>{if(e.key==='End'||e.key==='PageDown')endKey=performance.now();if(introAt){endIntro();return}if(look.open||/INPUT|TEXTAREA/.test(e.target.tagName))return;const s=(window.pageYOffset-byId.book.top)/H;if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&s>.5&&s<END+.1){e.preventDefault();goSpread(Math.max(0,nextFrom()+(e.key==='ArrowRight'?1:-1)))}});
   $('#book .pin').addEventListener('click',tapMan);
   $('.skip-i').addEventListener('click',endIntro);['wheel','touchmove'].forEach(n=>addEventListener(n,()=>{if(introAt&&performance.now()-introAt>500)endIntro()},{passive:true}));
   $('.replay').addEventListener('click',()=>{home&&home();startIntro()});
@@ -1209,5 +1216,5 @@ if(LIVE){
 }
 function settle(){ask()}
 /* a phone set to Spanish starts in Spanish; whatever they pick last is remembered */
-(()=>{let l='';try{l=localStorage.tkLang}catch(e){}if(!l&&/^es\b/i.test(navigator.language||''))l='es';if(l==='es'&&lang==='en')setLang('es')})();
+(()=>{let l='';try{l=localStorage.tkLang}catch(e){}if(!l&&/^es\b/i.test(navigator.language||''))l='es';if((l==='es'||l==='en')&&l!==lang)setLang(l)})();
 })();
