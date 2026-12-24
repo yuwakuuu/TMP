@@ -52,6 +52,11 @@ a{color:inherit}button,input,textarea{font:inherit;color:inherit}
 .live #book{height:calc((1.6 + var(--len))*var(--lv))}
 .live #floors{margin-top:calc(-1.6*var(--lv));z-index:1}
 .live #floors.wait{visibility:hidden}
+/* the same section with the model house in it: as long as the walk, and the next room simply follows */
+.live #book[data-view=house]{height:calc((1 + var(--len))*var(--lv))}
+.live #book[data-view=house]~#floors{margin-top:0}
+.hb,.nohouse .nh{display:none!important}.live #book[data-view=house]~.hb{display:block!important}
+.stage .hs,[data-on=house] .gl{visibility:hidden}[data-on=house] .hs{visibility:visible}
 
 /* first screen */
 .cover-text{position:absolute;left:16px;right:16px;bottom:calc(var(--bar) + 16px + var(--safe));color:#fff;z-index:2}
@@ -73,8 +78,28 @@ a{color:inherit}button,input,textarea{font:inherit;color:inherit}
 .hud[data-st="0"] .st0{background:#fff;color:var(--ink)}.hud[data-st="1"] .st1{background:var(--amber);color:var(--ink)}.hud[data-st=""] .hud-s{visibility:hidden}
 .hud-b{position:absolute;left:16px;right:16px;bottom:calc(var(--bar) + 84px + var(--safe));bottom:calc(max(var(--bar),var(--safe)) + 84px)}
 .hud-c{display:flex;align-items:flex-end;font-weight:600;line-height:1.35;min-height:2.7em;text-wrap:pretty}
-.tight .hud-c{visibility:hidden}.tight .hud-n{font-size:1.65rem;font-size:min(1.65rem,6.9vw);white-space:nowrap}
+.tight #book:not([data-view=house]) .hud-c{visibility:hidden}.tight .hud-n{font-size:1.65rem;font-size:min(1.65rem,6.9vw);white-space:nowrap}
 .hud-nav{display:flex;gap:8px;margin-top:10px}.hud-nav .closer{flex:1}
+
+/* two ways to see his work: the switch beside the title, and what the house needs that the comic doesn't */
+.hud-t{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-gap:0 10px;gap:0 10px;align-items:start}.hud-s{grid-row:2;justify-self:start}.ways{grid-column:2;grid-row:1/3}
+.ways{display:inline-flex;align-items:center;min-width:46px;min-height:46px;padding:.3rem .65rem .3rem .55rem;background:var(--ink);color:#fff;border:0;border-radius:0;font:700 .9rem/1.08 var(--b);text-align:left;cursor:pointer;pointer-events:auto;touch-action:manipulation;margin-top:-7px}
+.ways span{max-width:4.4em;width:min-content}.ways svg,.closer svg{flex:none;width:25px;height:25px;fill:none;stroke:var(--amber);stroke-width:2.5;stroke-linejoin:round;margin-right:7px}.ways:active{transform:translateY(2px)}
+.ways .i-b,.closer svg,[data-view=house] .ways .i-h,.first .ways{display:none}[data-view=house] .ways .i-b,.closer[data-do=house] svg{display:block}.closer svg{stroke:currentColor;stroke-width:2.7;width:22px;height:22px}
+@media(hover:hover){.ways:hover{background:var(--amber);color:var(--ink)}.ways:hover svg{stroke:var(--ink)}}
+.map-b,.plan,.hint{display:none}[data-view=house] .map-b{display:inline-flex;padding:0}.map-b svg{width:32px;height:36px;stroke-width:1.05;stroke-linejoin:miter}.map-b[aria-expanded=true]{background:var(--amber);color:var(--ink)}.you{fill:var(--red);stroke:#fff}
+/* the plan: a drawing with a list of buttons lying on it, one for each room */
+[data-view=house] .plan.on{display:block}
+.plan{position:absolute;right:0;bottom:52px;width:100%;max-width:calc((var(--sv) - 190px - var(--safe))*.652 + 7px);padding:8px;background:var(--bpd);border:var(--ln) solid var(--ink);box-shadow:7px 7px 0 rgba(4,20,47,.55);pointer-events:auto;z-index:3}
+.plan div{position:relative;padding-top:153.3%}.plan svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;fill:none;stroke:#fff}.plan ol{list-style:none;padding:0}.plan .spot{pointer-events:none;z-index:2}
+.plan button{position:absolute;display:flex;align-items:flex-end;justify-content:center;padding:0 4px 9%;background:none 50%/calc(100% - 6px) calc(100% - 6px) no-repeat;border:0;border-radius:0;color:#fff;font:700 .84rem/1.05 var(--b);text-align:center;cursor:pointer;pointer-events:auto;touch-action:manipulation}
+.plan [data-room^=bed]{padding:0 5px 3% 8%;white-space:nowrap}.plan .low{align-items:center;padding:0 0 0 14%}.plan [data-room=hall]{align-items:center;padding:0;background-size:60% calc(100% - 6px);-webkit-writing-mode:vertical-rl;writing-mode:vertical-rl;transform:rotate(180deg);z-index:1}
+.plan [aria-current]{background-image:linear-gradient(var(--amber),var(--amber));color:var(--ink)}.plan button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+@media(hover:hover){.plan button:hover:not([aria-current]){background-image:linear-gradient(rgba(255,255,255,.22),rgba(255,255,255,.22))}}
+.hint{position:absolute;left:50%;top:calc(var(--sv) - 226px);transform:translateX(-50%);background:var(--ink);padding:.4rem .75rem;font-weight:600;font-size:.92rem;white-space:nowrap;opacity:0;transition:opacity .35s}[data-view=house] .hint.on{display:block}.hint.show{opacity:1}
+[data-view=house] .hud-n{font-size:1.45rem;font-size:clamp(1.3rem,6.2vw,1.75rem)}[data-view=house] .hud-t{top:68px;top:calc(68px + env(safe-area-inset-top,0px))}[data-view=house] .hud-s{margin-top:3px}[data-view=house] .hud-s button{font-size:.95rem;padding:.28rem .55rem}[data-view=house] .hud-c{min-height:2.7em}
+.hud-n.sm{font-size:1.3rem;font-size:clamp(1.2rem,5.9vw,1.6rem)}
+.closer.go{background:var(--amber)}
 
 /* captions, set like the narration boxes in a comic */
 .cap{position:absolute;left:14px;bottom:calc(var(--bar) + 86px + var(--safe));max-width:330px;max-width:min(330px,calc(100vw - 28px));background:#fff;color:var(--ink);border:var(--ln) solid var(--ink);padding:.6rem .85rem;font:600 1.0625rem/1.35 var(--b);z-index:2;-webkit-clip-path:inset(-9px 100% -9px -9px);clip-path:inset(-9px 100% -9px -9px);visibility:hidden;transition:-webkit-clip-path .18s ease-in,clip-path .18s ease-in,visibility 0s .18s}
@@ -115,6 +140,8 @@ a{color:inherit}button,input,textarea{font:inherit;color:inherit}
 .say p{font:500 1.2rem/1.42 var(--b);overflow-wrap:break-word;-webkit-user-select:text;user-select:text}
 .note{font-size:1rem;margin-top:.8rem;max-width:36em}.note:empty{display:none}#copied{font-weight:700}
 
+/* a folding phone, or half a screen: he stands on the right, so the words keep to the left */
+@media(min-width:560px) and (max-width:799px) and (min-height:481px) and (min-aspect-ratio:19/20){.cover-text{right:auto;max-width:53vw}}
 @media(max-width:799px){.est-r .act .btn{flex:1 1 100%}#lights .cap.big{max-width:7.4em}}
 /* footer */
 .foot{position:relative;background:var(--bpd);color:#fff;padding:3.4rem 16px 7rem;padding-bottom:calc(7rem + var(--safe));z-index:2}
@@ -137,7 +164,7 @@ dialog{position:fixed;left:0;top:0;right:0;bottom:0;border:0;padding:0;margin:0;
 .look-in{height:100%;display:flex;flex-direction:column}.look-pics{flex:1;min-height:0;overflow:auto;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;align-items:flex-start;padding:7px}.look-pics>*{flex:none;margin:7px;width:calc(100% - 14px);max-width:calc((100vh - 118px)*var(--ar));max-width:calc((var(--sv) - 118px)*var(--ar))}
 .look-pics figure{position:relative}.look-pics img{display:block;width:100%;height:auto}.look-pics figure b,.cmp b{position:absolute;top:0;left:0;font:400 1.15rem/1 var(--d);padding:.5rem .7rem;background:#fff;color:var(--ink)}.look-pics b.after{background:var(--amber)}
 .look-bar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;padding-bottom:calc(12px + var(--safe));border-top:1px solid #35507f}.look-bar .btn{border-color:#fff;margin-left:14px}
-.cmp{position:relative;touch-action:pan-y;cursor:ew-resize;overflow:hidden;background:#000}.cmp::before{content:"";display:block;padding-top:calc(100%/var(--ar))}
+.cmp{position:relative;touch-action:pan-y;touch-action:pan-y pinch-zoom;cursor:ew-resize;overflow:hidden;background:#000}.cmp::before{content:"";display:block;padding-top:calc(100%/var(--ar))}
 .cmp canvas{position:absolute;left:0;top:0;width:100%;height:100%}.cmp input{position:absolute;left:0;top:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;z-index:2}
 .cmp i{position:absolute;top:0;bottom:0;left:calc(var(--x)*1%);width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 0 2px var(--ink);pointer-events:none}.cmp i::after{content:"";position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-26px;background:var(--amber);border:3px solid var(--ink);border-radius:50%}
 .cmp b{transition:opacity .15s}.cmp .l1{left:auto;right:0;background:var(--amber)}.cmp.keys{outline:4px solid var(--amber)}
@@ -153,6 +180,7 @@ dialog{position:fixed;left:0;top:0;right:0;bottom:0;border:0;padding:0;margin:0;
 .still #book .pin{height:var(--sv);min-height:560px;background:linear-gradient(#3f96dc,#8fc6ef 62%,var(--bp) 62%,var(--bpd))}.still:not(.calm) #book .pin{background:var(--bp) url(cover.jpg) 50% 0/cover}.still .hud,.still .skip-i,.still .dock,.still .band,.still main>.room:not(#book):not(#reviews),.still .rl,.still .snd{display:none}
 .still #reviews .pin{padding:4rem 16px}.still .rev-t,.still .rev-in{position:static;display:block;max-width:1180px;margin:0 auto 1.4rem}.still #reviews canvas,.still #reviews .cap{display:none}.still .rev-s,.still .rev-q{padding:0;margin:0 0 1.6rem}.still .revs{width:auto;flex-wrap:wrap;padding:0}.still .revs li{margin:0 10px 10px 0;flex:1 1 226px}.still .revs+.revs{margin-top:0}
 
+@media(max-width:359px){.ways span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.ways{padding:.3rem;justify-content:center}.ways svg{margin:0}.hud-nav{gap:6px}.hud-nav .closer{padding-left:.4rem;padding-right:.4rem}[data-view=house] .hud-nav [data-turn]{flex:0 0 46px;padding-left:0;padding-right:0}}
 @media(min-width:800px) and (max-height:480px){.rev-in{bottom:14px}}
 @media(max-width:400px){.mark{display:flex;align-items:center;height:40px;padding:0 11px}.mark svg{height:20px;height:calc((100vw - 213px)/8.5)}}@media(max-width:379px){.cover-text .btn{font-size:.93rem}.rate{font-size:.95rem}.rate i{width:24px;height:24px}.rate b{font-size:1.55rem;margin:.1em .4rem 0 .35rem}}@media(max-width:345px){.rate{font-size:.84rem}.rate i{width:21px;height:21px}.rate b{font-size:1.4rem}.rev-n b{font-size:3.2rem}.mark{padding:0 8px}.mark svg{height:16px}.chip{padding:.3rem .55rem;font-size:.88rem}.top{padding-left:8px;padding-right:8px}}
 @media(min-width:800px){
@@ -160,8 +188,6 @@ dialog{position:fixed;left:0;top:0;right:0;bottom:0;border:0;padding:0;margin:0;
  .top{padding:16px 24px 0}.mark svg{height:26px}.menu{right:24px;top:68px}
  .dock{display:none}
  .cover-text{left:48px;right:auto;max-width:56vw;bottom:calc(var(--bar) + 32px)}.cover-text h1{font-size:2.6rem;font-size:clamp(2.1rem,3.3vw,3.1rem)}.facts{font-size:.95rem;gap:2px 20px}.cover-text .lead{display:block;margin-top:.7rem}.cover-text .btn{flex:0 0 auto;padding:.6rem 1.5rem;font-size:1.125rem}.cover-text .btn.go{flex-grow:0}
- .hud-t{left:48px;right:auto;width:25vw;top:auto;bottom:calc(var(--bar) + 52vh)}.hud-n{font-size:3rem;font-size:clamp(2.2rem,3.9vw,3.9rem)}.hud-s button{font-size:1.3rem}
- .hud-b{left:48px;right:auto;width:23vw;min-width:250px;bottom:auto;top:calc(48vh + 18px)}.hud-c{display:block;font-size:1.25rem;min-height:5.4em}
  .cap{left:48px;bottom:calc(var(--bar) + 48px);max-width:440px;font-size:1.25rem;padding:.8rem 1.1rem}.cap.big{font-size:3.6rem;font-size:clamp(3rem,5vw,4.6rem);max-width:11em;padding:1rem 1.3rem 1.1rem}
  .band{height:calc(var(--lv)*.52)}.band p{left:48px;font-size:1.3rem}
  .rate{min-height:52px;margin-top:9px;font-size:1.2rem}.rate i{width:40px;height:40px}.rate b{font-size:2.5rem;margin:.1em .8rem 0 .65rem}.est .rate i{width:32px;height:32px}.est .rate b{font-size:2rem}
@@ -173,10 +199,42 @@ dialog{position:fixed;left:0;top:0;right:0;bottom:0;border:0;padding:0;margin:0;
  .again-t{left:48px;right:auto;width:27vw;top:32vh}
  .job .two{grid-template-columns:1fr 1fr}.more{grid-template-columns:repeat(4,1fr)}.gallery{padding:6rem 48px}
 }
+/* the words beside the comic and the house: on a wide window only. An upright tablet is drawn like a large phone, so there they stand above and below, like on a phone */
+@media(min-width:800px) and (min-aspect-ratio:19/20){
+ .hud-t{left:48px;right:auto;width:25vw;top:auto;bottom:calc(var(--bar) + 52vh)}.hud-n{font-size:3rem;font-size:clamp(2.2rem,3.9vw,3.9rem)}.hud-s button{font-size:1.3rem}
+ .hud-b{left:48px;right:auto;width:23vw;min-width:250px;bottom:auto;top:calc(48vh + 18px)}.hud-c{display:block;font-size:1.25rem;min-height:5.4em}
+ .hud-t{display:flex;flex-direction:column;align-items:flex-start}.ways{order:-1;margin:0 0 14px;min-height:44px;font-size:1.05rem;padding:.35rem .95rem .35rem .7rem}.ways span{width:auto;max-width:none}.hud-n.sm{font-size:clamp(2rem,3.4vw,3.3rem)}
+ [data-view=house] .hud-t{top:auto;bottom:calc(var(--bar) + 62vh);width:30vw}[data-view=house] .hud-n{font-size:clamp(2rem,3.4vw,3.4rem)}[data-view=house] .hud-s{margin-top:10px}[data-view=house] .hud-s button{font-size:1.15rem}[data-view=house] .hud-b{top:calc(38vh + 14px)}[data-view=house] .hud-c{min-height:4.1em}
+ .plan [data-room^=bed]{justify-content:flex-end;padding-left:0}.plan div::before{content:"";position:absolute;left:-8px;right:-8px;top:-8px;bottom:-8px;background:var(--bp);opacity:.84}[data-view=house] .map-b{display:none}[data-view=house] .plan{display:block;position:static;width:auto;max-width:calc((62vh - 14px - 5.15rem - 56px - 46px)*.652);margin-top:16px;padding:0;background:none;border:0;box-shadow:none}.plan button{font-size:.8rem}
+ .hint{left:auto;right:4vw;top:auto;bottom:calc(var(--bar) + 5vh);transform:none;font-size:1rem}
+}
+@media(min-width:800px) and (max-aspect-ratio:19/20){.hud-t,[data-view=house] .hud-t{left:32px;right:32px;top:calc(92px + env(safe-area-inset-top,0px))}.hud-b{left:32px;right:32px;bottom:calc(var(--bar) + 32px + var(--safe))}.hud-c{font-size:1.25rem}.hud-n,[data-view=house] .hud-n{font-size:2.3rem}.ways{font-size:1rem}.ways span{width:auto;max-width:none}[data-view=house] .hud-s{margin-top:6px}.hud-s button,[data-view=house] .hud-s button{font-size:1.1rem;padding:.35rem .65rem}.plan button{font-size:1rem}.plan{bottom:60px;max-width:400px}.hint{top:auto;bottom:calc(var(--bar) + 190px)}}
 @media(min-width:800px) and (max-height:620px){.cover-text .lead,.cover-text .facts{display:none}}
+/* in a room without a before/after marker the sentence moves up to the title */
+@media(min-width:800px) and (min-height:481px) and (min-aspect-ratio:19/20){[data-view=house] .hud[data-st=""] .hud-c{position:relative;top:calc(-10px - 1.71rem - 2*var(--ln))}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media(min-width:800px){.still .revs{display:grid;grid-template-columns:repeat(3,1fr)}.still .revs li{width:auto;max-width:none}.still:not(.calm) #book .pin{background:var(--bp) url(cover-wide.jpg) 62% 0/cover}}
-/* a phone on its side */
+/* a low window on a laptop, or a tablet on its side: no room to draw the plan under the buttons, so it waits behind its own button and opens beside the words */
+@media(min-width:800px) and (min-height:481px) and (max-height:759px),(min-width:800px) and (min-height:481px) and (max-height:899px) and (pointer:coarse){[data-view=house] .hud-n{font-size:1.9rem}[data-view=house] .ways{margin-bottom:8px}[data-view=house] .map-b{display:inline-flex}[data-view=house] .hud-nav .closer{padding-left:.4rem;padding-right:.4rem}[data-view=house] .hud-nav [data-turn]{flex:0 0 46px;padding-left:0;padding-right:0}
+ [data-view=house] .plan{display:none;position:absolute;left:calc(100% + 16px);top:calc(62px - 38vh);bottom:auto;width:calc((var(--sv) - 122px)*.652 + 22px);max-width:none;margin:0;padding:8px;background:var(--bpd);border:var(--ln) solid var(--ink);box-shadow:7px 7px 0 rgba(4,20,47,.55)}[data-view=house] .plan.on{display:block}
+ .plan div::before{display:none}.plan [data-room^=bed]{justify-content:center;padding-left:8%}.plan button{font-size:.9rem}}
+@media(min-width:800px) and (max-width:1199px) and (min-height:481px) and (max-height:759px),(min-width:800px) and (max-width:1199px) and (min-height:481px) and (max-height:899px) and (pointer:coarse){[data-view=house] .hud-nav{flex-wrap:wrap}[data-view=house] .hud-nav .closer{order:5;flex:1 0 100%}.nogap [data-view=house] .hud-nav .closer{margin:8px 0 0}}
+/* a phone on its side: the words in a narrow column beside the model, and a list of rooms instead of the drawn plan */
+@media(max-height:480px) and (orientation:landscape){[data-view=house] .hud-t{left:16px;right:auto;width:31vw;top:56px;display:flex;flex-direction:column;align-items:flex-start;bottom:auto}[data-view=house] .hud-n{font-size:1.45rem}[data-view=house] .hud-s{margin-top:4px}
+ [data-view=house] .hud-b{left:16px;right:auto;width:31vw;min-width:0;top:auto;bottom:calc(var(--bar) + 12px + var(--safe))}[data-view=house] .hud-c{font-size:1rem;min-height:0;line-height:1.25}[data-view=house] .hud-nav{flex-wrap:wrap;margin-top:6px}[data-view=house] .hud-nav .closer{order:5;flex:1 0 100%}.nogap [data-view=house] .hud-nav .closer{margin:8px 0 0}[data-view=house] .map-b{display:inline-flex}[data-view=house] .plan{display:none;position:absolute;left:calc(100% + 12px);bottom:0;margin:0;padding:8px;width:calc(69vw - 60px);max-width:430px;background:var(--bpd);border:var(--ln) solid var(--ink)}
+ .plan div{padding:0}.plan div::before,.plan svg{display:none}.plan ol{display:grid;grid-template-columns:repeat(4,1fr);grid-gap:6px;gap:6px}.plan button,.plan .low,.plan [data-room=hall],.plan [data-room^=bed]{position:static;width:100%!important;height:46px!important;align-items:center;justify-content:center;padding:0 4px;background-size:100% 100%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5);font-size:.84rem;-webkit-writing-mode:horizontal-tb;writing-mode:horizontal-tb;transform:none}
+ [data-view=house] .plan.on{display:block}.hint{display:none!important}}
+@media(max-height:330px) and (orientation:landscape){[data-view=house] .hud-n{font-size:1.25rem}[data-view=house] .hud-s{margin-top:2px}[data-view=house] .hud-s button{font-size:.9rem;padding:.22rem .5rem}[data-view=house] .hud-c{font-size:.9rem;line-height:1.2}[data-view=house] .hud-nav{gap:6px}[data-view=house] .hud-nav .btn{min-height:44px}}
+@media(max-width:640px) and (max-height:330px) and (min-aspect-ratio:1/1){[data-view=house] .hud-c{display:none}}@media(max-height:290px) and (orientation:landscape){[data-view=house] .hud-nav .closer:not(.go){display:none}}
 @media(max-height:480px){.rev-q,.live .revs+.revs{display:none}.rev-in{top:56px;bottom:calc(var(--bar) + 74px + var(--safe))}.rev-n b{font-size:3rem}.five{width:180px}.revs li{min-height:92px;padding:.4rem .7rem}.revs i{height:14px;background-size:14px 14px;width:70px}.rate{min-height:32px;margin-top:2px}.rate i{width:22px;height:22px}.rate b{font-size:1.4rem}.top{padding-top:4px}.cover-text h1{font-size:1.6rem}.hud-nav .closer{padding-left:.4rem;padding-right:.4rem;white-space:nowrap}}
 @media(max-height:480px) and (orientation:landscape){.cover-text{right:auto;max-width:56vw}.cover-text h1{font-size:1.2rem}.cover-text .btn{flex:0 1 auto;min-height:48px;padding:.4rem .8rem;font-size:.95rem}.hud-t{right:auto;top:56px;bottom:auto;width:30vw}.hud-n{font-size:1.45rem}.hud-s{margin-top:6px}.hud-s button{font-size:1rem}.hud-b{right:auto;top:auto;bottom:calc(var(--bar) + 12px + var(--safe));width:31vw;min-width:0}.hud-c{min-height:0;font-size:1rem}.hud-nav .btn{min-width:42px;padding:0 .3rem;font-size:.88rem}.rev-in{bottom:calc(var(--bar) + 12px + var(--safe))}.again-t{right:auto;width:30vw;top:56px}.again-t b{font-size:1.45rem}.dock{display:none}.chip.num{display:inline-flex;background:var(--amber);color:var(--ink);font-weight:700}.cap{bottom:calc(var(--bar) + 16px + var(--safe));max-width:calc(33vw - 28px);font-size:1rem;padding:.5rem .7rem}.cap.big{font-size:2rem;max-width:none;padding:.6rem .8rem}#reviews .cap{max-width:440px}.rev-t{top:60px;font-size:1.7rem}}
 @media(min-width:800px) and (max-height:480px) and (orientation:landscape){.cap{max-width:calc(33vw - 62px)}}
+/* on a low screen, and on a phone held sideways, the words need all the room above the buttons, so the switch goes up beside the logo */
+@media(min-width:800px) and (min-height:481px) and (max-height:639px){#book .hud-t{top:16px;justify-content:flex-end}#book .ways{position:absolute;left:236px;top:0;margin:0;white-space:nowrap}}
+@media(max-height:480px) and (orientation:landscape){.ways,[data-view=house] .ways{position:absolute;grid-column:auto;grid-row:auto;left:224px;top:-50px;margin:0;min-height:44px;white-space:nowrap}.ways span{width:auto;max-width:none}.hud-n.sm{font-size:1.3rem}.closer[data-do=house] svg{display:none}}
+@media(min-width:800px) and (max-height:480px) and (orientation:landscape){[data-view=house] .hud-t,[data-view=house] .hud-b{left:48px;width:29vw}}
+@media(max-width:799px) and (max-height:480px) and (orientation:landscape){.ways,[data-view=house] .ways{padding:.3rem;justify-content:center}.ways svg{margin:0}.ways span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+/* the smallest phones, held sideways: a smaller logo leaves room for the switch, and the wide button gets what the arrows can spare */
+@media(max-width:619px) and (max-height:480px) and (orientation:landscape){.mark svg{height:18px}.ways,[data-view=house] .ways{left:180px}#book:not([data-view=house]) .hud-nav{gap:6px}#book:not([data-view=house]) .hud-nav .btn{min-width:36px;padding:0 .1rem;font-size:.82rem}}
+/* where the wide button is short of room, its little house stays away */
+@media(min-width:800px) and (max-width:1199px){.closer[data-do=house] svg{display:none}.hud-nav .closer{padding-left:.4rem;padding-right:.4rem}}

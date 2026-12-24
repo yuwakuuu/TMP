@@ -541,6 +541,8 @@ const oakLook=()=>[.5,.62],oakFrame=()=>fitIn(shape('oak1'),wallBox()),oakSpan=(
 function oakPlan(c,P,R,g,lw,L=_oak||(_oak=cells(OAK))){paper(c,R.x,R.y,R.w,R.h,g,P.x,P.y);c.save();c.beginPath();c.rect(R.x,R.y,R.w,R.h);c.clip();c.strokeStyle='#fff';c.lineWidth=lw;c.globalAlpha=.75;c.beginPath();L.forEach(s=>{if(s.v>=1)return;s.p.forEach((q,i)=>{const x=P.x+q[0]/1000*P.w,y=P.y+q[1]/1000*P.h;i?c.lineTo(x,y):c.moveTo(x,y)});c.closePath()});c.stroke();c.restore()}
 /* The rooms. Each one shows a job being done, and the scroll does the work. */
 let W=0,H=0,SH=0,DP=1,PORT=true; /* set by the engine */
+/* words above and below the picture, or beside it. Small windows that are nearly square, like a folding phone's, are short of width for the second */
+const upright=()=>W<800?SH>480||W<SH:W/SH<.95;
 const box=(x,y,w,h)=>({x,y,w,h}), lr=(a,b,t)=>box(mix(a.x,b.x,t),mix(a.y,b.y,t),mix(a.w,b.w,t),mix(a.h,b.h,t));
 const FULL=()=>box(0,0,W,H);
 /* a phone held sideways: framed photos hang right of the words and under the buttons */
@@ -897,7 +899,7 @@ const resized=()=>{clearTimeout(sizing);sizing=setTimeout(measure,60)},misfit=()
 function measure(){
   clearTimeout(sizing);sizing=0;bars();
   const w=root.clientWidth,h=plv.offsetHeight||innerHeight,s=psv.offsetHeight||innerHeight,now=performance.now(),spot=W&&!introAt&&(w!==W||h!==H&&!touching&&now-lastMove>300)?stay:null;
-  if(w!==W||h!==H||s!==SH){W=w;H=h;SH=Math.min(s,h);PORT=W/SH<.95;density();root.classList.toggle('short',PORT&&SH<600);A=layout(W,H,SH,words());redraw();rooms.forEach(r=>{r.lp=-9})}
+  if(w!==W||h!==H||s!==SH){W=w;H=h;SH=Math.min(s,h);PORT=upright();density();root.classList.toggle('short',PORT&&SH<600);A=layout(W,H,SH,words());redraw();rooms.forEach(r=>{r.lp=-9});}
   roomForBook();place();
   /* iPhones ignore a page that scrolls while they turn, so say it again a little later, unless a finger has taken over */
   if(spot){held=now+950;const go=()=>{if(performance.now()<held&&Math.abs(backTo(spot)-window.pageYOffset)>1)window.scrollTo(0,backTo(spot))};go();setTimeout(go,350);setTimeout(go,850)}
@@ -916,17 +918,17 @@ function beat(t){
   if(trial&&running&&++trial.n>50){if(trial.pace<42&&pace>trial.pace*.87){late=44;QUAL.dpr=trial.dpr;QUAL.bits=trial.bits;QUAL.hd=trial.hd;density();redraw()}trial=null;slow=0}
   if(slow>26&&!introAt&&!trial){slow=0;if(DP>1){if(late<40)trial={n:0,pace,dpr:QUAL.dpr,bits:QUAL.bits,hd:QUAL.hd};QUAL.dpr=DP=Math.max(1,DP*.78);QUAL.bits*=.7;QUAL.hd=false;redraw()}else if(!QUAL.low){QUAL.low=true;QUAL.bits=.4}}
   const y0=Y;Y=window.pageYOffset;if(performance.now()>held&&!misfit())stay=spotAt(Y);vy+=((Y-y0)/dt/H-vy)*.25;let more=false;
-  if(sheet)sheet.style.transform='translate3d(0,'+(-(Y*.32)%720)+'px,0)';
+  if(HS.hold)paperOff-=(Y-y0)*.32;if(sheet)sheet.style.transform='translate3d(0,'+-(((Y*.32+paperOff)%720+720)%720)+'px,0)';
   const d=dirty;dirty=false;
   for(const r of rooms){
     const near=Y>r.top-H*2.4&&Y<r.top+r.h+H*1.4,on=Y>r.top-H&&Y<r.top+r.h;
-    if(near&&!r.near&&ROOM[r.id])photosFor(r.id);if(on&&!r.on&&r.id!=='book'){const n=rooms[rooms.indexOf(r)+1];if(n&&ROOM[n.id]&&!QUAL.low)setTimeout(()=>photosFor(n.id),350)}if(!near&&r.near){if(r.cv){r.cv.width=r.cv.height=1;r.lp=-9}else if(r.id==='book'&&book&&TOUCH)book.freePages()}r.near=near;
+    if(near&&!r.near&&ROOM[r.id])photosFor(r.id);if(on&&!r.on&&r.id!=='book'){const n=rooms[rooms.indexOf(r)+1];if(n&&ROOM[n.id]&&!QUAL.low)setTimeout(()=>photosFor(n.id),350)}if(!near&&r.near){if(r.cv){r.cv.width=r.cv.height=1;r.lp=-9}else if(r.id==='book'){if(book&&TOUCH)book.freePages();restHouse(TOUCH)}}r.near=near;
     if(!on){if(r.on){r.on=false;r.off&&r.off()}continue}
     const raw=(Y-r.top)/Math.max(1,r.h-H);if(!r.on){r.on=true;r.p=raw;r.lp=-9}
     const e=raw-r.p;if(Math.abs(e)*(r.h-H)>.4){r.p+=e*(1-Math.exp(-dt*15));more=true}else r.p=raw;
     if(r.step(r.p,dt,d,raw))more=true;
   }
-  for(const b of bands){const on=Y>b.top-H&&Y<b.top+b.h;if(!on){if(b.cv.width>1&&Math.abs(Y-b.top)>H*3){b.cv.width=b.cv.height=1;drop(b.img);b.img=null}continue}
+  for(const b of bands){if(!b.h)continue;const on=Y>b.top-H&&Y<b.top+b.h;if(!on){if(b.cv.width>1&&Math.abs(Y-b.top)>H*3){b.cv.width=b.cv.height=1;drop(b.img);b.img=null}continue}
     const v=seg((Y+H-b.top)/(H+b.h),.12,.72);if(fit(b.cv,b.w,b.h)||d||b.v!==v||!b.img){b.v=v;drawBand(b,v)}}
   dockAndTop();if(d||t-tidied>400){tidied=t;tidyPhotos()}
   if(Math.abs(vy)>.01)more=true;else vy=0;
@@ -953,16 +955,17 @@ let glc=$('#book canvas.gl'),art=$('#book canvas.art'),ac=art&&art.getContext('2
 const hud=$('.hud'),coverText=$('.cover-text'),firstEl=$('#floors');
 const coverState={draw:1,col:1,t:0};
 /* On a phone the comic is as wide as the screen, as long as it fits between the words above and the words below. On a short screen the line below goes first, so the photos stay large. */
-const seatBook={w:0,y:0};
+const seatBook={w:0,x:0,y:0};
 function roomForBook(){
-  if(!PORT){root.classList.remove('tight');return}
+  if(view==='house')return;
+  if(!PORT){root.classList.remove('tight');const l=$('.hud-b').getBoundingClientRect().right+14;seatBook.w=Math.min(W*.355,SH*.78/1.5,(W-10-l)/2.06);seatBook.x=Math.max(W*.625,l+seatBook.w*1.03);return}
   const y0=$('#book .pin').getBoundingClientRect().top,q=n=>$(n).getBoundingClientRect().top-y0,a=q('.hud-t')+parseFloat(getComputedStyle($('.hud-n')).fontSize)+10+$('.hud-s').offsetHeight,b=q('.hud-b'),n=q('.hud-nav'),full=W*.488,w=Math.min(full,(b-a-14)/1.5),tight=w<W*.455,z=tight?n:b;
   root.classList.toggle('tight',tight);seatBook.w=tight?Math.min(full,(n-a-18)/1.5):w;const h=seatBook.w*.75+6;seatBook.y=tight?(a+n)/2:Math.max(a+h,Math.min(z-h,SH*.55-46));
 }
 /* open: how far the cover has really fallen open, so the comic moves over with it */
 function pose(s,open){
-  const ph=PORT?Math.min(SH*.62,W*1.17):SH*.76,pc=ph/1.5,po=PORT?seatBook.w:Math.min(W*.355,SH*.78/1.5),o=open==null?smooth(seg(s,.86,1.18)):open,show=smooth(seg(s,.55,.74))*(1-o),read=o*(1-smooth(seg(s,END+.02,END+.16)));
-  return{px:mix(pc*(1-.12*show),po,o),cx:.5*(1-o),x:mix(W/2,PORT?W/2:W*.625,o),y:mix(SH*.47,PORT?seatBook.y:SH*.51,o),rx:-.5*show-(PORT?.15:.22)*read+tilt.y,ry:.62*show+tilt.x,rz:-.09*show,float:.3*show,shadow:smooth(seg(s,.55,.72))*(1-seg(s,END+.2,END+.5)),alpha:1};
+  const ph=PORT?Math.min(SH*.62,W*1.17):SH*.76,pc=ph/1.5,po=seatBook.w,o=open==null?smooth(seg(s,.86,1.18)):open,show=smooth(seg(s,.55,.74))*(1-o),read=o*(1-smooth(seg(s,END+.02,END+.16)));
+  return{px:mix(pc*(1-.12*show),po,o),cx:.5*(1-o),x:mix(W/2,PORT?W/2:seatBook.x,o),y:mix(SH*.47,PORT?seatBook.y:SH*.51,o),rx:-.5*show-(PORT?.15:.22)*read+tilt.y,ry:.62*show+tilt.x,rz:-.09*show,float:.3*show,shadow:smooth(seg(s,.55,.72))*(1-seg(s,END+.2,END+.5)),alpha:1};
 }
 const coverBox=v=>{const q=v.px*4.4/(4.4-.0225);return box(v.x-q/2,v.y-q*.75,q,q*1.5)};
 /* off screen the comic lets its drawing surface go */
@@ -970,7 +973,7 @@ const restBook=()=>{if(book&&book.on){book.size(1,1,1);book.on=0}};
 let lost=0;
 function getBook(){if(book)return book;try{book=lost>2?null:makeBook(glc)}catch(e){book=null}if(!book){const n=glc.cloneNode(false);glc.parentNode.replaceChild(n,glc);glc=n;book=makeFlat(glc)}
   /* iPhones take the 3D drawing away while you're in another app: build it again when you're back, and go flat only if that keeps happening */
-  glc.addEventListener('webglcontextlost',e=>{e.preventDefault();if(e.target!==glc)return;lost++;const n=glc.cloneNode(false);glc.parentNode.replaceChild(n,glc);glc=n;book=null;kick()});grab(glc);book.setCover(T('cover_line'));return book}
+  glc.addEventListener('webglcontextlost',e=>{e.preventDefault();if(e.target!==glc)return;lost++;const n=glc.cloneNode(false);glc.parentNode.replaceChild(n,glc);glc=n;book=null;kick()});grab(glc);book.setCover(T('cover_line'));if(HS.can===null&&book.gl)HS.can=true;canHouse();if(!HS.load)quietly();return book}
 /* build the comic and print its first pages while the cover is on screen, so the first scroll is already smooth */
 function warm(){const go=()=>{if(!book&&!introAt){getBook();ask()}};if(!book)window.requestIdleCallback?requestIdleCallback(go,{timeout:1200}):setTimeout(go,300)}
 /* Where the scroll says the reader is, counted in pages: 3.4 means the fourth sheet is 40% turned. Between two turns a page lies still for a moment. */
@@ -985,8 +988,8 @@ function follow(s){
   else if(!touching&&!drag&&performance.now()-lastMove>150){const k=Math.floor(p);goal=k+(p-k>(way>0?.36:.64)?1:0);off=goal-p}
   return goal}
 /* pages ride on little springs, so a fast flick riffles several at once */
-function turnPages(s,dt){
-  const g=follow(s);let moving=!touching&&g!==Math.round(g),air=0,fast=0;for(let j=0;j<NS;j++)aim[j]=cl(g-j);
+function turnPages(s,dt,g=follow(s)){
+  let moving=!touching&&g!==Math.round(g),air=0,fast=0;for(let j=0;j<NS;j++)aim[j]=cl(g-j);
   if(drag&&drag.on){const j=drag.j;if(j>0&&j<NS){for(let i=0;i<NS;i++)aim[i]=i<j?1:0;aim[j]=drag.a}}
   const n=Math.max(1,Math.ceil(dt/.009)),h=dt/n;
   for(let j=0;j<NS;j++){const k=j?250:520,z=j?31:44;for(let i=0;i<n;i++){vel[j]+=((aim[j]-turns[j])*k-vel[j]*z)*h;turns[j]+=vel[j]*h}
@@ -996,12 +999,15 @@ function turnPages(s,dt){
   return[moving,air];
 }
 const curSpread=()=>{let k=-1;for(let j=0;j<NS;j++)if(turns[j]>.5)k=j;return k};
+const pressed=st=>$$('.hud-s button').forEach((b,i)=>b.setAttribute('aria-pressed',String(st===String(i))));
+/* on a phone the title shares its line with the switch, so a long one gets smaller until it fits */
+function fitTitle(n){n.style.fontSize=n.style.whiteSpace='';if(!PORT||!n.clientWidth)return;n.style.whiteSpace='nowrap';const w=n.scrollWidth,z=n.clientWidth;if(w<=z)return;const f=parseFloat(getComputedStyle(n).fontSize)*z/w*.985;n.style.fontSize=Math.max(f,17)+'px';if(f<17)n.style.whiteSpace=''}
 function setHud(k){
-  if(k===shown)return;if(shown>=0&&k>=0)snd.page();shown=k;const s=SPREADS[Math.max(0,k)],st=s.pair?String(s.st):'';
-  $('.hud-n').textContent=T('s_'+s.id);$('.hud-c').textContent=T('c_'+s.id+st);hud.setAttribute('data-st',st);$$('.hud-s button').forEach((b,i)=>b.setAttribute('aria-pressed',String(st===String(i))));$('.closer').disabled=!s.pair&&!/^g_/.test(s.id);
+  if(k===shown||view!=='book')return;if(shown>=0&&k>=0)snd.page();shown=k;const s=SPREADS[Math.max(0,k)],st=s.pair?String(s.st):'';
+  const n=$('.hud-n'),pic=s.pair||/^g_/.test(s.id);n.textContent=T('s_'+s.id);n.classList.toggle('sm',n.textContent.length>16);$('.hud-c').textContent=T('c_'+s.id+st);hud.setAttribute('data-st',st);fitTitle(n);pressed(st);k<=0&&HS.can!==false?middle('house'):middle('closer',!!pic);
   $$('.hud [data-turn]').forEach(b=>{b.disabled=+b.getAttribute('data-turn')<0?k<=0:false});
 }
-let to=-1,toAt=-1e4;const nextFrom=()=>performance.now()-toAt<450?to:Math.max(0,curSpread()); /* quick taps count from the page that's on its way */
+let to=-1,toAt=-1e4;const nextFrom=()=>performance.now()-toAt<450?to:Math.max(0,curPage()); /* quick taps count from the page that's on its way */
 const goSpread=(k,soft=true)=>{to=cl(k,0,NS-1);toAt=performance.now();const y=byId.book.top+(S0+cl(k,0,NS-1)*ST)*H;if(k>=NS)return scrollTo2(byId.floors.top+byId.floors.h*.03,false);scrollTo2(y,soft)};
 const scrollTo2=(y,soft)=>{try{window.scrollTo({top:y,left:0,behavior:soft?'smooth':'auto'})}catch(e){window.scrollTo(0,y)}};
 /* the last panel of the comic opens up and becomes the next room */
@@ -1014,15 +1020,16 @@ function dive(v,s){
 function bookStep(p,dt,d,raw){
   const r=byId.book,s=p*(r.h-H)/H;let more=false;const c=ac;
   const ct=1-seg(s,.02,.13);coverText.style.opacity=introAt?'':ct;coverText.style.visibility=ct<=0?'hidden':'';
+  if(view==='house'||HS.clk>0){const q=houseStep(s,dt,d);if(q!==null)return q}
   const reading=s>.9&&turns[0]>.94&&s<END+.1;hud.style.opacity=reading?1:0;hud.style.visibility=reading?'visible':'hidden';
-  firstEl.classList.toggle('wait',s<HAND-.012);
+  firstEl.classList.toggle('wait',view==='book'&&s<HAND-.012);
   if(s<.56){ /* the cover, full screen, then shrinking onto the paper */
-    const fresh=fit(art);c.setTransform(DP,0,0,DP,0,0);const m=inOut(seg(s,.015,.55));
+    const fresh=fit(art);c.setTransform(DP,0,0,DP,0,0);const m=inOut(shrunk(seg(s,.015,.55),dt));if(HS.q>seg(s,.015,.55)+.001)more=true;
     if(introAt)more=introStep(c);else{const still=m===0,sw=swing.at;lag+=dt;
       /* only the part of the picture he stands in is painted again, and on a weak phone 20 times a second is plenty */
       const part=still&&!sw&&!d&&!fresh&&whole;if(!(part&&QUAL.low&&lag<.046)){const q=Math.min(lag,.1);lag=0;coverState.t+=q;alive(q,still);
         if(still){if(part){c.save();c.beginPath();c.rect(...manRect());c.clip()}drawCover(c,A,DP,swing(coverState));if(part)c.restore()}
-        else{c.clearRect(0,0,W,H);if(!pageParts.back)buildPage(PORT?900:1100,T('cover_line'));drawMorph(c,A,DP,m,coverBox(pose(.55)),coverState)}whole=still&&!sw}
+        else{c.clearRect(0,0,W,H);if(!pageParts.back)buildPage(PORT?900:1100,T('cover_line'));drawMorph(c,A,DP,m,coverBox(view==='house'?lidPose():pose(.55)),coverState)}whole=still&&!sw}
       if(still||sw||!QUAL.low)more=true}
     restBook();for(let j=0;j<NS;j++)turns[j]=vel[j]=0;at=goal=off=0;if(s>.02||!introAt)getReady(0);if(book&&!introAt&&s<.02&&performance.now()-warm.t>220){warm.t=performance.now();if(book.prepare(0,false))more=true}r.art=1;setHud(-1);return more;
   }
@@ -1036,12 +1043,12 @@ function bookStep(p,dt,d,raw){
   if(PORT)glc.style.opacity=g?1-smooth(seg(g.e,.5,.96)):1;
   return more;
 }
-const getReady=k=>{for(let i=k;i<k+3;i++)spreadPhotos(SPREADS[i]).forEach(([a,b])=>want(slugOf(a,b),0,i>k))};
+const getReady=k=>{for(let i=k;i<Math.min(NS,k+3);i++)spreadPhotos(SPREADS[i]).forEach(([a,b])=>want(slugOf(a,b),0,i>k))};
 /* swipe sideways, tap a side, or use the arrow keys */
 function grab(el){
   el.addEventListener('pointerdown',e=>{if(!e.isPrimary){drag=null;ask();return}if(e.pointerType==='mouse'&&e.button)return;const s=(window.pageYOffset-byId.book.top)/H;if(s<S0-.05||s>END+.06)return;drag={x:e.clientX,y:e.clientY,k:curSpread(),on:false,j:0,a:0,id:e.pointerId}});
   el.addEventListener('pointermove',e=>{if(drag&&!e.buttons){drag=null;ask()}if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.on){if(Math.abs(dx)<9||Math.abs(dx)<Math.abs(dy)*1.2)return;drag.on=true;drag.f=dx<0;drag.j=drag.f?drag.k+1:drag.k;try{el.setPointerCapture(e.pointerId)}catch(_){}}const w=(PORT?W*.62:W*.3),q=cl((drag.f?-dx:dx)/w);drag.v=q-(drag.q||0);drag.q=q;drag.a=drag.f?q:1-q;ask()});
-  const end=e=>{if(!drag)return;const g=drag;drag=null;if(g.on){const go=g.q>.32||g.v>.035,k=go?(g.f?g.k+1:g.k-1):g.k;lastMove=0;goSpread(Math.max(0,k),false)}else if(e.type==='pointerup'&&Math.abs(e.clientX-g.x)<8&&Math.abs(e.clientY-g.y)<8){const cx=PORT?W/2:W*.625;if(Math.abs(e.clientX-cx)<(PORT?W/2:W*.36))goSpread(Math.max(0,g.k+(e.clientX>cx?1:-1)))}ask()};
+  const end=e=>{if(!drag)return;const g=drag;drag=null;if(g.on){const go=g.q>.32||g.v>.035,k=go?(g.f?g.k+1:g.k-1):g.k;lastMove=0;goSpread(Math.max(0,k),false)}else if(e.type==='pointerup'&&Math.abs(e.clientX-g.x)<8&&Math.abs(e.clientY-g.y)<8){const cx=PORT?W/2:W*.625;if(Math.abs(e.clientX-cx)<(PORT?W/2:W*.36))goSpread(Math.max(0,nextFrom()+(e.clientX>cx?1:-1)))}ask()};
   el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
 }
 
@@ -1142,6 +1149,221 @@ function dockAndTop(){
   const b=byId.book,s=(Y-b.top)/H,e=$('#estimate'),near=e.getBoundingClientRect().top<H*.6,end=byId.again&&Y>byId.again.top-H*1.6,at=s<.3||(Y>footAt.top-62&&Y<footAt.top+footAt.h)||(byId.again&&Y>byId.again.top+byId.again.h*.55),k=(at?'c':'')+(s>.13&&!near&&!end&&!introAt?'d':'');
   if(k===topState)return;topState=k;root.classList.toggle('at-cover',at);dock.classList.toggle('on',/d/.test(k));
 }
+/* ---------- the other way to see his work: a model house ----------
+   The model itself is a file of its own (_src/house, built into assets/house.js). Here is everything around it: fetching it,
+   changing between comic and house, walking from room to room with the scroll, the words, the buttons and the little plan. */
+const STOPS=window.TK.house.stops,NR=STOPS.length,LAST=NR*2-1,closer=$('.closer'),ways=$('.ways'),hint=$('.hint');
+let view='book',paperOff=0,mine=-1;
+/* The walk in steps: from 2n to 2n+1 the job in room n gets done, from 2n+1 to 2n+2 the camera goes on to the next room. How many screens of scroll each takes: */
+const H0=1.05,WALK=.22,STAY=STOPS.map(s=>({plan:.3,porch:.42,tv:.42,kitchen:.55,hall:.62,bed1:.66,whole:.34})[s.id]||.48),FROM=[];
+let HLEN=H0;STAY.forEach(q=>{FROM.push(HLEN);HLEN+=q+WALK});HLEN+=.14-WALK;
+const stepAt=s=>{for(let i=0;i<NR;i++){const a=s-FROM[i];if(a<=0)return 2*i;if(a<=STAY[i])return 2*i+a/STAY[i];if(i<NR-1&&a<STAY[i]+WALK)return 2*i+1+(a-STAY[i])/WALK}return LAST};
+const screenOf=u=>{const i=Math.min(NR-1,Math.floor(u/2)),f=u-2*i;return FROM[i]+(f<=1?f*STAY[i]:STAY[i]+(f-1)*WALK)};
+/* The change-over in seconds, and it runs both ways: the comic closes until SHUT, sinks into the paper until SUNK, and meanwhile the plan draws itself and the walls rise until UP2.
+   So the two big 3D surfaces are never there together. */
+const SHUT=.5,SUNK=.86,UP2=1.98;
+const HS={M:null,cv:null,can:null,lost:0,load:null,clk:0,q:1,sb:S0,page:0,been:false,s:0,u:0,v:0,p:0,goal:0,off:0,way:1,lim:1,shown:-9,st:'',cut:null,near:-1,work:new Float32Array(NR),look:{x:0,y:0},drag:null,lid:false,sized:'',last:'',busy:false,hold:0,rise:0,wait:false};
+const curStop=()=>Math.min(NR-1,Math.floor((HS.u+.5)/2));
+/* the room the camera is on its way to, so that quick taps on the arrows add up */
+const heading=()=>HS.cut?HS.cut.n:cl(Math.round((HS.goal-1)/2),0,NR-1);
+/* the comic page the reader is on, also while the comic is still opening there */
+const curPage=()=>HS.clk>0&&view==='book'?cl(Math.round(goal)-1,0,NS-1):curSpread();
+
+/* what the model may ask the page for */
+const ENV={T:k=>T(k),font:px=>FONT(px),low:()=>QUAL.low,changed:()=>kick(),
+  photo(key,after){const m=meta(key),px=(PORT?W*.93:W*.46)*DP,o=want(slugOf(key,after===0?0:1),m.hd&&px>1290);return o.ok?o.im:null},
+  /* what the words leave free above and below, in CSS pixels: on an upright screen below the before/after marker, and below the title in rooms without one (bare). Else clear of the header and of the two buttons at the foot */
+  free(){if(!PORT){const d=$('.dock').offsetHeight;return{tall:0,top:Math.max(H*.085,$('.tools').getBoundingClientRect().bottom+6),bottom:H-SH+Math.max(d?d+7:0,SH*.055)}}const a=hud.getBoundingClientRect(),low=q=>$(q).getBoundingClientRect().bottom-a.top,b=a.bottom-$('.hud-b').getBoundingClientRect().top;return{tall:1,top:low('.hud-s')+5,bare:Math.max(low('.hud-n'),low('.ways'))+5,bottom:b+7}}};
+/* the file is fetched when somebody wants the house, or in a quiet moment on a good device and line */
+function fetchHouse(){
+  return HS.load||(HS.load=new Promise((ok,no)=>{if(window.TKHouse)return ok();if(window.TK_HOUSE){window.TK_HOUSE();return ok()}
+    const s=document.createElement('script');s.src=window.TK.house.src;s.onload=()=>{if(window.TKHouse)return ok();HS.can=false;/* the file came, but this browser is too old for it */no()};s.onerror=()=>{s.remove();no()};document.head.appendChild(s)}).then(()=>{kick()},()=>{HS.load=null;if(view==='house'||HS.can===false)noHouse(HS.can!==false)}))}
+/* a device without 3D keeps the comic and never hears of the house */
+function canHouse(){
+  if(HS.can!==null)return HS.can;let g=null;try{const c=canvas(1,1);g=c.getContext('webgl2');if(!g){g=c.getContext('webgl')||c.getContext('experimental-webgl');if(g&&!g.getExtension('OES_standard_derivatives'))g=null}if(g){const x=g.getExtension('WEBGL_lose_context');if(x)x.loseContext()}}catch(e){g=null}
+  HS.can=!!g;if(!g)root.classList.add('nohouse');return HS.can}
+/* back to the comic without a word. later: it was only the line, so it may be tried again */
+function noHouse(later){
+  const k=shown;if(!later){HS.can=false;root.classList.add('nohouse');shown=-9}HS.M=null;const s=(window.pageYOffset-byId.book.top)/H;if(view!=='house'){setHud(k);return}
+  if(s>=.56&&s<=HLEN)openView('book');else{HS.clk=0;relay('book',s<.56?s:null)}}
+function model(){
+  const S=HS;if(S.M)return S.M;if(S.can===false)return null;if(!window.TKHouse){fetchHouse();return null}
+  if(!S.cv){const n=document.createElement('canvas');n.className='hs';n.setAttribute('role','img');n.setAttribute('aria-label',T('house_label'));n.setAttribute('data-ia','aria-label:house_label');S.cv=n;const at=$('#book .stage');at.insertBefore(n,at.firstChild);hold(n)}
+  try{S.M=window.TKHouse(S.cv,ENV)}catch(e){S.M=null;if(window.console)console.warn('house',e)}
+  S.sized=S.last='';if(!S.M)setTimeout(noHouse,0);return S.M}
+/* a phone may take the 3D away while you're in another app: build it again, and give up only when that keeps happening */
+function lostHouse(e){
+  e.preventDefault();const S=HS;if(e.target!==S.cv)return;const n=S.cv.cloneNode(false);n.width=n.height=1;S.cv.parentNode.replaceChild(n,S.cv);S.cv=n;S.M=null;S.sized='';hold(n);if(++S.lost>2)noHouse();else kick()}
+/* in a quiet moment, on a good device and a good line, the file is fetched ahead */
+function quietly(){const n=navigator.connection;if(QUAL.low||QUAL.mid||HS.can===false||n&&(n.saveData||/2g|3g/.test(n.effectiveType||'')))return;setTimeout(()=>{window.requestIdleCallback?requestIdleCallback(fetchHouse,{timeout:4000}):fetchHouse()},2600)}
+/* out of sight the house gives its surface back, and on phones everything else too */
+function restHouse(all){const S=HS;if(S.cv&&S.sized){S.sized='';if(all&&S.M)S.M.free();if(S.M)S.M.size(1,1,1);else S.cv.width=S.cv.height=1}S.last=''}
+
+/* the reader has left this part of the page */
+function houseGone(){const S=HS;S.clk=view==='house'?UP2:0;S.hold=S.rest=0;S.fresh=true;S.cut=null;restHouse(TOUCH);hinted(false);mapOpen(false);if(S.cv)S.cv.style.opacity='';S.fade=null}
+
+/* ---------- changing over ---------- */
+/* scroll there without anything on the screen noticing: the paper stays where it lies */
+function hush(y){const a=window.pageYOffset;window.scrollTo(0,y);const b=window.pageYOffset;paperOff+=(a-b)*.32;Y+=b-a;mine=b;lastMove=0}
+/* The section takes the length of the other view. s: where in it to go on. Without s the reader is somewhere below it, and what they see stays where it is. */
+function relay(v,s){
+  /* a phone keeps fewer spare photos here: those on the walls are on the graphics card as well */
+  HS.keep=HS.keep||QUAL.hold;QUAL.hold=HS.keep*(v==='house'&&TOUCH?.7:1);
+  const f=firstEl.getBoundingClientRect().top,b=byId.book;view=v;root.style.overflowAnchor='none';b.el.setAttribute('data-view',v);b.el.style.setProperty('--len',(v==='house'?HLEN:HAND).toFixed(3));firstEl.classList.toggle('wait',v==='book'&&s!=null&&s<HAND-.012);
+  roomForBook();place();hush(s==null?window.pageYOffset+firstEl.getBoundingClientRect().top-f:b.top+s*H);b.p=(Y-b.top)/Math.max(1,b.h-H);bands.forEach(q=>{q.v=-1});
+  setTimeout(()=>{root.style.overflowAnchor=''},60);mapOpen(false);kick()}
+const address=h=>{try{if((location.hash==='#house')!==h)history.replaceState(history.state,'',location.pathname+location.search+(h?'#house':''))}catch(e){}};
+/* The switch keeps to the job: the photo on the wall leads to its page in the comic, and a page to its room. Whoever comes straight back finds the place they left. */
+const onPage=k=>SPREADS[k]?spreadPhotos(SPREADS[k]).map(q=>q[0]==='redold'?'red':q[0]):[],moreAt=s=>(s.hang||[]).concat(s.more||[]);
+function roomFor(k){const q=onPage(k),at=f=>STOPS.findIndex(s=>f(s).some(x=>q.includes(x))),n=at(s=>[s.photo]);return n>=0?n:at(moreAt)}
+function pageFor(n){const at=l=>SPREADS.findIndex((o,k)=>(!o.pair||o.st)&&onPage(k).some(x=>l.includes(x))),k=at([STOPS[n].photo]);return k>=0?k:at(moreAt(STOPS[n]))}
+/* show the comic or the house, at a page or a stop, wherever the reader is */
+function openView(v,to){
+  const S=HS,b=byId.book;toAt=-1e4;if(introAt)endIntro();place();const s=(window.pageYOffset-b.top)/H,open=s>.86&&s<(view==='house'?HLEN+.2:HAND-.05);
+  if(v==='house'&&!canHouse())return;
+  if(v===view){if(v==='house'){const n=to==null?S.stop||0:to;if(open)goStop(n);else{hush(b.top+screenOf(2*n+1)*H);b.p=(Y-b.top)/(b.h-H);stand(n,true);S.q=s<.56?seg(s,.015,.55):1;S.clk=SHUT;b.on=true;kick()}}else goSpread(to==null?S.page:to,false);return}
+  if(v==='house'){
+    if(open)S.page=Math.max(0,curPage());S.sb=cl(s,.86,END);S.q=s>-.5&&s<.56?seg(s,.015,.55):1;if(!open)S.clk=SHUT;
+    let n=to;if(n==null){n=S.been?S.stop||0:0;const r=S.been&&open&&S.page!==S.k0?roomFor(S.page):-1;if(r>=0)n=r}
+    relay(v,screenOf(2*n+1));stand(n,S.been);S.n0=n;S.been=true;S.wait=false;fetchHouse();buildMap()
+  }else{
+    S.stop=curStop();let k=to;if(k==null){k=S.page;const r=open&&S.stop!==S.n0?pageFor(S.stop):-1;if(r>=0)k=r}
+    if(!open)S.clk=0;relay(v,S0+k*ST);S.page=S.k0=k;S.sb=S0+k*ST;at=goal=1+k;off=0;way=1;for(let j=0;j<NS;j++)turns[j]=vel[j]=0;getReady(k);hinted(false)}
+  b.on=true;address(v==='house');shown=S.shown=-9;v==='house'?houseHud():setHud(S.page);labels();
+}
+/* put the camera at a stop: before its job, or with it done */
+function stand(n,done){const S=HS;S.rest=0;S.stop=n;S.p=S.goal=2*n+1;S.u=done?2*n+1:2*n;S.v=S.off=0;S.way=1;S.cut=S.fade=null;S.near=-1;S.fresh=false;if(S.cv)S.cv.style.opacity=''}
+/* the buttons, the arrow keys, the plan and a tap on the model all come here. The scroll goes there at once, the camera follows in its own time */
+function goStop(n){
+  const S=HS;if(n>=NR)return goSpread(NS);S.rest=0;n=Math.max(0,n);const far=Math.abs(n-curStop())>3;hush(byId.book.top+screenOf(2*n+1)*H);const b=byId.book;b.p=(Y-b.top)/(b.h-H);S.p=S.goal=2*n+1;S.off=0;S.way=n>=curStop()?1:-1;S.stop=n;
+  STOPS[n].photo&&photosOf(n).forEach(([k,a])=>want(slugOf(k,a)));if(far){S.cut={n,t:0};houseHud()}else S.cut=null;kick()}
+/* Before: the room is as it was, long enough to look at, and then he does the job again. After: it's done */
+function redo(done){const S=HS,n=curStop();if(S.cut||S.clk<UP2)return;S.p=stepAt(S.s);S.goal=2*n+1;S.off=S.goal-S.p;S.u=done?2*n+1:2*n;S.v=0;S.way=1;S.shown=-9;S.rest=done?0:.9;kick()}
+const photosOf=n=>{const s=STOPS[n];return(s.hang||(s.photo?[s.photo]:[])).flatMap(k=>PH.pairs[k]?[[k,0],[k,1]]:[[k,1]])};
+
+/* ---------- walking ---------- */
+/* Same manners as the comic. A finger that stops keeps things where they are; once it lets go, the job in this room gets finished or the camera goes on to the next.
+   When the scroll starts again it goes on from there and makes up the difference bit by bit, always the way the finger goes, so nothing jumps back. */
+function follow2(s){
+  const S=HS,p=stepAt(s),d=p-S.p;S.p=p;
+  if(Math.abs(d)>3){S.off=0;S.goal=p;S.way=d>0?1:-1}
+  else if(d){S.way=d>0?1:-1;const c=Math.abs(d)/2;S.off=S.off>0?Math.max(0,S.off-c):Math.min(0,S.off+c);S.goal=cl(p+S.off,0,LAST);S.off=S.goal-p}
+  else if(!touching&&!S.drag&&performance.now()-lastMove>150){const n=Math.min(NR-1,Math.floor(S.goal/2+1e-6)),f=S.goal-2*n;S.goal=p?cl(S.way>0?f>1.3?2*n+3:2*n+1:f<.64&&n?2*n-1:2*n+1,1,LAST):0;S.off=S.goal-p}
+  return S.goal}
+function walk(s,dt){
+  const S=HS,g=follow2(s);if(S.rest>0){S.rest=touching||S.drag||S.cut||performance.now()-lastMove<150?0:S.rest-dt;return true}
+  if(S.cut){S.cut.t+=dt;S.cv.style.opacity=S.cut.t<.17?1-seg(S.cut.t,0,.14):0;if(S.cut.t>=.17){const n=S.cut.n;S.cut=null;S.u=2*n;S.v=0;S.fade=0}else return true}
+  if(S.fade!=null){S.fade+=dt/.24;S.cv.style.opacity=Math.min(1,S.fade);if(S.fade>=1){S.fade=null;S.cv.style.opacity=''}}
+  const e=g-S.u,far=Math.abs(e),scrub=touching||S.drag||performance.now()-lastMove<150,n=Math.min(NR-1,Math.floor(S.u/2)),job=S.u-2*n<1;
+  /* under the finger it keeps up; on its own it takes the time a job or a few steps deserve */
+  const lim=scrub?3.4+1.6*Math.max(0,far-2):(e<0?2.4:job?.85*.48/STAY[n]:1.05)*(1+Math.max(0,far-1.7)*1.5);S.lim+=(lim-S.lim)*(1-Math.exp(-dt*(lim>S.lim?14:7)));
+  const w=scrub?13:8,k=Math.max(1,Math.ceil(dt/.009)),h=dt/k,v0=S.u;for(let i=0;i<k;i++){let a=((g-S.u)*w-2*S.v)*w;if(!scrub&&a*S.v>=0)a=cl(a,-9,9);S.v=cl(S.v+a*h,-S.lim,S.lim);S.u=cl(S.u+S.v*h,0,LAST)}
+  if(Math.abs(g-S.u)<.0012&&Math.abs(S.v)<.02){S.u=g;S.v=0}
+  if(snd.on&&e>0){const a=2*Math.floor(v0/2)+.97;if(v0<a&&S.u>=a)snd.thud()}
+  return S.u!==v0||S.u!==g||S.fade!=null}
+
+/* ---------- one frame ---------- */
+/* returns null while only the cover shows: that part is the same whichever way you look at his work */
+function houseStep(s,dt,d){
+  const S=HS,b=byId.book,c=ac;if(root.clientWidth===W)S.s=s;let more=false;
+  if(view==='house'){firstEl.classList.remove('wait');if(S.fresh){S.fresh=false;S.p=S.goal=S.u=stepAt(s);S.v=S.off=0;S.shown=-9;if(s<.56){S.clk=SHUT;S.q=seg(s,.015,.55)}}}
+  if(view==='house'&&s<.56&&S.clk===SHUT){lid(false);restHouse(false);sayOn('book');hinted(false);S.hold=0;return null}
+  let to=view==='book'?0:s>(S.clk>SHUT?.6:.74)?UP2:SHUT;const q=S.clk;
+  if(q>=SHUT&&to>SHUT){
+    /* the cover shrinks onto the paper first, and then waits there for the model to arrive */
+    if(S.q<1){S.q=Math.min(1,S.q+dt/.45);to=q;more=true}
+    else if(q===SHUT){lid(true);if(!S.M&&!(S.shut&&model())){to=q;S.shut=1;more=!S.wait;if(!S.wait&&performance.now()-(S.asked||(S.asked=performance.now()))>260)S.wait=true}}}
+  if(to!==q){S.clk=to>q?Math.min(to,q+dt):Math.max(to,q-dt*(view==='house'?s<.4?6:2.6:q>SHUT?2.2:1.15));if((q-SHUT)*(S.clk-SHUT)<0)S.clk=SHUT;/* not before the pages have come over */if(S.clk>0)S.late=0;else if(curSpread()<Math.min(S.page,Math.round(goal)-1)&&(S.late=(S.late||0)+dt)<.8)S.clk=.0001;more=true}
+  if(S.clk>SHUT){S.shut=S.asked=0;S.wait=false}
+  const reading=s>1.04||S.clk>SHUT+.1||view==='book';hud.style.opacity=reading?1:0;hud.style.visibility=reading?'visible':'hidden';S.hold=S.clk>0&&s<HLEN?1:0;
+  /* the comic opens or closes, in 3D */
+  if(S.clk<SHUT||(S.clk===SHUT&&view==='book')){
+    const shut=view==='house';S.freed=0;if(S.sized||S.lid||b.art){lid(false);restHouse(true);if(b.art){b.art=0;fit(art);c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,art.width,art.height)}}
+    sayOn('book');const B=getBook();B.size(W,H,Math.min(DP,QUAL.low?1.25:3));B.on=1;const[,air]=turnPages(shut?S.sb:s,dt,shut?0:undefined),A0=pose(shut?S.sb:s,turns[0]),A1=lidPose(),k=inOut(S.clk/SHUT);for(const x in A0)A0[x]=mix(A0[x],A1[x],k);A0.px*=1-.035*air;if(!shut)B.prepare(S.page,air>.02);B.draw(A0,turns,bend);glc.style.opacity=1;return true}
+  /* it lies there closed, then sinks into the paper */
+  restBook();if(book&&!S.freed&&view==='house'){S.freed=1;book.freePages()}sayOn(S.clk>SHUT?'house':'book');
+  const sink=seg(S.clk,SHUT,SUNK);if(sink<1){lid(true,dt);art.style.opacity=1-smooth(sink);art.style.transform='scale('+(1-.09*sink)+')'}else lid(false);
+  if(view==='book'){more=true;if(book&&S.clk<UP2-.3)book.prepare(S.page,false)}
+  /* and the house */
+  S.rise=seg(S.clk,SHUT+.06,UP2);if(S.clk>SHUT&&(S.M||view==='house'&&model())){
+    const M=S.M,dp=Math.min(DP,QUAL.low?1.25:3),z=W+'x'+H+'x'+dp;if(S.sized!==z){S.sized=z;M.size(W,H,dp);d=true}
+    if(S.rise>.93||S.u>=S.goal){if(view==='house'&&walk(s,dt))more=true}
+    look2(dt);if(S.moving)more=true;const n=Math.min(NR-1,Math.floor(S.u/2)),f=S.u-2*n,where=n+Math.max(0,f-1);for(let i=0;i<NR;i++)S.work[i]=seg(S.u,2*i+.03,2*i+.97);
+    const key=S.u.toFixed(4)+' '+S.rise+' '+S.look.x.toFixed(4)+' '+S.look.y.toFixed(4);if(key!==S.last||d||S.busy){S.last=key;flying=Math.abs(S.v)>2.7;try{S.busy=M.draw({at:where,work:S.work,rise:S.rise,look:S.look,t:performance.now()/1000,dt})}catch(e){S.busy=false;if(window.console)console.warn('house',e);setTimeout(noHouse,0)}flying=false}if(S.busy)more=true;
+    youAreHere();if(S.near!==curStop()&&S.u===S.goal){S.near=curStop();for(const i of[S.near+1,S.near-1])if(STOPS[i])photosOf(i).forEach(([k,a])=>want(slugOf(k,a),0,1));if(S.near===0&&!S.looked&&S.rise===1)hinted(true)}
+    if(hinted.on&&S.u>1.05)hinted(false);
+  }else if(S.sized)restHouse(false);
+  if(view==='house')houseHud();return more||S.clk>SHUT&&view==='house'&&!S.M&&S.can!==false}
+/* where the comic lies closed on its way in or out of the house: small enough to fit between the words */
+function lidPose(){const v=pose(.55),a=ENV.free(),h=PORT?H-a.top-a.bottom-14:SH*.62;v.px=h/1.5;v.x=PORT?W/2:W*.625;v.y=PORT?a.top+h/2+5:SH*.5;return v}
+/* the closed comic, drawn once on the flat canvas */
+function lid(on,dt){
+  const S=HS;if(!on){if(S.lid){S.lid=false;art.style.opacity=art.style.transform='';if(view==='house'&&S.clk>SHUT){art.width=art.height=1;byId.book.art=0}}return}
+  const m=inOut(S.q),k=W+' '+H+' '+DP+' '+m+' '+lang;if(S.lid===k&&art.width>1)return;S.lid=k;whole=false;fit(art);const c=ac;c.setTransform(DP,0,0,DP,0,0);c.clearRect(0,0,W,H);if(!pageParts.back)buildPage(PORT?900:1100,T('cover_line'));drawMorph(c,A,DP,m,coverBox(lidPose()),coverState);byId.book.art=1}
+/* how far the cover has shrunk: the scroll says so, but after the house folds up it eases there instead of jumping */
+const shrunk=(q,dt)=>{const S=HS;S.q=view==='house'?S.q+cl(q-S.q,-dt/.45,dt/.45):q;return S.q};
+/* which of the two a screen reader hears about */
+const sayOn=w=>{const e=byId.book.el;if(e.getAttribute('data-on')!==w)e.setAttribute('data-on',w)};
+
+/* ---------- the words and the buttons ---------- */
+const MIDDLE={closer:'closer',house:'house_tab_house',next:'house_next',go:'house_go'};
+/* the wide button in the middle: Look closer, the way into the house, or what comes next */
+function middle(k,on=true){const w=$('span',closer);if(closer.getAttribute('data-do')!==k){closer.setAttribute('data-do',k);closer.classList.toggle('go',k==='go')}w.setAttribute('data-i',MIDDLE[k]);w.textContent=T(MIDDLE[k]);closer.disabled=!on;
+  const first=k==='house',f=document.activeElement===ways;hud.classList.toggle('first',first);if(first&&f)closer.focus({preventScroll:true})}
+/* what the switch and the arrows are called in each view */
+function labels(){const h=view==='house',w=$('span',ways),k=h?'house_tab_book':'house_tab_house';w.setAttribute('data-i',k);w.textContent=T(k);
+  $$('.hud [data-turn]').forEach(b=>{const n=+b.getAttribute('data-turn')<0,j=(h?'house_':'')+(n?'prev':'next');b.setAttribute('data-ia','aria-label:'+j);b.setAttribute('aria-label',T(j))})}
+const roomOf=id=>id==='tv'?'living':id;
+function houseHud(){
+  const S=HS,n=S.cut?S.cut.n:curStop(),s=STOPS[n],st=!PH.pairs[s.photo]?'':S.cut||S.work[n]<.42?'0':'1';if(st!==S.st||S.shown!==n){S.st=st;hud.setAttribute('data-st',st);pressed(st)}
+  const line=S.wait?'house_wait':'house_'+s.id+'_c';if(line!==S.line||S.shown===-9){S.line=line;$('.hud-c').textContent=T(line)}
+  if(n===S.shown)return;if(S.shown>=0)snd.page();S.shown=n;S.stop=n;const h=$('.hud-n'),r=roomOf(s.id),room='house_r_'+r;h.textContent=T('house_'+s.id+'_h');h.classList.remove('sm');if(I18N.en[room]){const v=document.createElement('span');v.className='vh';v.textContent=T(room)+': ';h.insertBefore(v,h.firstChild)}fitTitle(h);
+  s.photo?middle('closer'):middle(n?'go':'next');$$('.hud [data-turn]').forEach(b=>{b.disabled=+b.getAttribute('data-turn')<0&&n===0});
+  $$('.plan button').forEach(b=>{b.getAttribute('data-room')===r?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current')})}
+function pressMiddle(){const k=closer.getAttribute('data-do');k==='house'?openView('house'):k==='next'?goStop(curStop()+1):k==='go'?goTo('estimate'):view==='house'?lookHouse(curStop()):openLook(curPage())}
+/* everything he sent of this kind of job, largest first in the order of the rooms file */
+function lookHouse(n){const s=STOPS[n];if(s.photo)lookAll((s.hang||[s.photo]).concat(s.more||[]),T('house_'+s.id+'_h'))}
+/* arrows go room by room, Home and End to the first and the last. True: it was ours */
+function houseKey(k,s){if(s<.86||s>HLEN+.1)return false;const n=heading(),g=k==='ArrowRight'?n+1:k==='ArrowLeft'?n-1:k==='Home'&&n?0:k==='End'&&n<NR-1?NR-1:-1;if(g<0)return k==='ArrowLeft';goStop(g);return true}
+
+/* ---------- looking around: drag sideways, or just move the mouse ---------- */
+function hold(el){
+  const S=HS;el.addEventListener('webglcontextlost',lostHouse);
+  el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button)return;S.moved=false;S.drag={id:e.pointerId,x:e.clientX,y:e.clientY,on:false,m:e.pointerType==='mouse',a:S.look.x,b:S.look.y}});
+  el.addEventListener('pointermove',e=>{const g=S.drag;if(!g||e.pointerId!==g.id){if(e.pointerType==='mouse'&&S.M&&S.clk===UP2){const q=S.M.pick(e.offsetX,e.offsetY);el.style.cursor=q?'pointer':'grab'}return}const x=e.clientX-g.x,y=e.clientY-g.y;
+    if(!g.on){if(Math.abs(x)<8||Math.abs(x)<Math.abs(y)*1.1)return;g.on=S.moved=S.looked=true;hinted(false);el.style.cursor='grabbing';try{el.setPointerCapture(e.pointerId)}catch(_){}}const z=v=>v/(1+Math.abs(v)*.45);g.tx=cl(z(g.a+x/(W*(PORT?.5:.3))),-1,1);g.ty=g.m?cl(z(g.b+y/(H*.4)),-1,1):0;ask()});
+  const end=()=>{if(S.drag){S.drag=null;el.style.cursor='';lastMove=Math.max(lastMove,performance.now()-60);ask()}};['pointerup','pointercancel'].forEach(n=>el.addEventListener(n,end));
+  el.addEventListener('click',e=>{if(S.moved||!S.M||S.clk<UP2)return;const q=S.M.pick(e.offsetX,e.offsetY);if(!q)return;if(q.photo)lookHouse(curStop());else if(q.stop!=null&&q.stop!==curStop())goStop(q.stop)})}
+function look2(dt){const S=HS,g=S.drag,on=g&&g.on,X=on?g.tx:tilt.tx*1.6,Yt=on?g.ty:tilt.ty*1.6,k=1-Math.exp(-dt*(on?16:3.6)),a=X-S.look.x,b=Yt-S.look.y;S.moving=Math.abs(a)+Math.abs(b)>.002;if(S.moving){S.look.x+=a*k;S.look.y+=b*k}}
+function hinted(on){if(!on&&!hinted.on)return;hinted.on=on;if(on)hint.classList.add('on');requestAnimationFrame(()=>hint.classList.toggle('show',on));clearTimeout(hinted.t);if(on)hinted.t=setTimeout(()=>hinted(false),5200);else hinted.t=setTimeout(()=>hint.classList.remove('on'),400)}
+
+/* ---------- the little plan ---------- */
+/* in metres, the street at the bottom. What lies outside is drawn shorter than it is, and every part is big enough for a finger: the hall's button reaches over its walls */
+const PLAN={porch:[-7.1,5.05,14.2,3.02],living:[-7,.2,5.85,4.8],kitchen:[-7,-5,5.85,5.2],hall:[-1.75,-3.3,3,8.3],bed1:[.65,1.6,6.35,3.4],bed2:[.65,-1.8,6.35,3.4],bed3:[.65,-5,6.35,3.2],patio:[0,-8.1,7.1,3.06],stamped:[-7.1,-8.1,7.1,3.06],yard:[-7.1,-11.18,14.2,3.06],trash:[-7.1,8.6,14.2,3.02]},PX=-7.6,PY=-11.45,PW=15.2,PHH=23.3;
+/* where the camera is at each stop */
+const YOU={plan:[-.25,8.3],porch:[-3.4,6.55],living:[-6.1,1],tv:[-2.7,1],kitchen:[-4.1,-3.4],hall:[-.25,-1.7],bed1:[2,2.5],bed2:[2,-.9],bed3:[2,-4],patio:[1.2,-6.55],stamped:[-5.9,-6.55],yard:[-3.4,-9.65],trash:[-3.4,10.1],whole:[-.25,8.3]};
+/* walls run along x or z from a to b at c. In them: windows w, doors d */
+const WALLS=[['x',-7.1,7.1,5,'w',-5.35,-2.75,'d',-.72,.22,'w',4.5,6.2],['x',-7.1,7.1,-5,'w',-2.86,-1.7,'w',-.55,.05,'d',1.15,2.05,'w',5.45,6.55],['z',-5,5,-7,'w',-2.9,-1.3,'w',1.5,3.5],['z',-5,5,7,'w',-4.1,-2.7,'w',-.8,.7,'w',2.5,4],['x',-7,-1.15,.2],['z',-5,5,-1.15,'d',-1.95,-1.1,'o',1.7,4.1],['z',-5,5,.65,'d',-2.95,-2.1,'d',-.75,.1,'d',2.2,3.05],['x',-1.15,.65,-3.3],['x',.65,7,1.6],['x',.65,7,-1.8]];
+function planSvg(){
+  let solid='',thin='';for(const[dir,a,b,c,...o]of WALLS){const P=(t,s=0)=>dir==='x'?t.toFixed(2)+' '+(c+s).toFixed(2):(c+s).toFixed(2)+' '+t.toFixed(2);let t=a;for(let i=0;i<o.length;i+=3){const[k,p,q]=[o[i],o[i+1],o[i+2]];solid+='M'+P(t)+'L'+P(p);t=q;if(k==='w')thin+='M'+P(p,-.1)+'L'+P(q,-.1)+'M'+P(p,.1)+'L'+P(q,.1);
+      /* a door stands open, with the arc it swings through */
+      if(k==='d'){const w=q-p,s=c>0&&dir==='z'?1:-1;thin+='M'+P(p)+'L'+P(p,s*w)+'A'+w.toFixed(2)+' '+w.toFixed(2)+' 0 0 '+((dir==='x')===(s>0)?0:1)+' '+P(q)}}solid+='M'+P(t)+'L'+P(b)}
+  const r=rng(6);let out='M-7.1 5V8.05H7.1V5M-7.1-5V-8.1H7.1V-5M0-5V-8.1M-7.1-8.1V-11.2H7.1V-8.1M-7.4 8.6H7.4M-7.4 11.62H7.4M-1 8.05V8.6M.5 8.05V8.6',soft='';for(let i=1;i<9;i++)soft+='M-7.1 '+(5+i*.339).toFixed(2)+'H7.1';for(let x=-6;x<7;x+=1.75)soft+='M'+x+' 8.6V11.62';
+  for(let i=0;i<30;i++){const x=-6.9+r()*13.6,y=-10.8+r()*2.5;soft+='M'+x.toFixed(2)+' '+y.toFixed(2)+'l.13-.34l.13.34'}for(let i=0;i<4;i++)soft+='M'+(1.35+i*1.42).toFixed(2)+'-8.1V-5';soft+='M0-6.55H7.1';for(let i=0;i<9;i++){const x=-6.6+i*.78;soft+='M'+x.toFixed(2)+'-8.1l'+(r()*.5-.2).toFixed(2)+' 1l'+(r()*.5-.2).toFixed(2)+' 1V-5'}soft+='M-7.1-7.15L0-6.85M-7.1-6L0-6.1';
+  return'<svg viewBox="'+[PX,PY,PW,PHH].join(' ')+'" aria-hidden="true"><path stroke-width=".05" opacity=".6" d="'+soft+'"/><path stroke-width=".1" d="'+out+thin+'"/><path stroke-width=".3" stroke-linecap="square" d="'+solid+'"/></svg>'}
+let planEl=null,dotsAt=[];
+function buildMap(){
+  if(planEl)return;planEl=$('.plan');const seen={},pc=(v,o)=>(v/o*100).toFixed(2)+'%';
+  planEl.innerHTML='<div>'+planSvg()+'<ol>'+STOPS.map((s,i)=>{const r=roomOf(s.id),q=PLAN[r];if(!q||seen[r])return'';seen[r]=1;return'<li><button type="button" data-room="'+r+'" data-stop="'+i+'"'+(q[3]<3.1?' class="low"':'')+' style="left:'+pc(q[0]-PX,PW)+';top:'+pc(q[1]-PY,PHH)+';width:'+pc(q[2],PW)+';height:'+pc(q[3],PHH)+'" data-i="house_r_'+r+'">'+T('house_r_'+r)+'</button></li>'}).join('')+'</ol><svg class="spot" viewBox="'+[PX,PY,PW,PHH].join(' ')+'" aria-hidden="true"><circle class="you" r=".62" stroke-width=".26"/></svg></div>';
+  mapB.innerHTML='<svg viewBox="-7.9 -9.2 15.8 18.4" aria-hidden="true"><path d="M-7-5H7V5H-7ZM-1.2-5V5M.7-5V5M-7 .2H-1.2M.7 1.6H7M.7-1.8H7"/><path stroke-width=".7" d="M-7-5V-8.6H7V-5M-7 5V7.4H7V5"/><circle class="you" r="1.9" stroke-width=".9"/></svg>';
+  dotsAt=[$('.you',mapB),$('.you',planEl)];youAreHere.t='';youAreHere();planEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=+b.getAttribute('data-stop');if(planEl.classList.contains('on')){mapOpen(false);mapB.focus({preventScroll:true})}goStop(n)})}
+/* the mark walks along with the camera */
+function youAreHere(){const S=HS,n=Math.min(NR-1,Math.floor(S.u/2)),f=smooth(cl(S.u-2*n-1)),a=YOU[STOPS[n].id],b=YOU[STOPS[Math.min(NR-1,n+1)].id],x=mix(a[0],b[0],f),y=mix(a[1],b[1],f),t=k=>'translate('+(x*k).toFixed(2)+' '+(y*k).toFixed(2)+')';if(t(1)===youAreHere.t)return;youAreHere.t=t(1);dotsAt.forEach((e,i)=>e.setAttribute('transform',t(i?1:.72)))}
+const mapB=$('.map-b');
+function mapOpen(o){if(!planEl)return;if(planEl.classList.contains('on')===o)return;planEl.classList.toggle('on',o);mapB.setAttribute('aria-expanded',String(o))}
+mapB.addEventListener('click',()=>mapOpen(!planEl.classList.contains('on')));
+document.addEventListener('pointerdown',e=>{if(planEl&&planEl.classList.contains('on')&&!planEl.contains(e.target)&&!mapB.contains(e.target))mapOpen(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&planEl&&planEl.classList.contains('on')){mapOpen(false);mapB.focus({preventScroll:true})}});
 /* ---------- the text message ---------- */
 const NUM='+19152139196',picks=$$('.picks input'),fName=$('#f-name'),fNote=$('#f-note'),msg=$('#msg'),send=$('#send'),copied=$('#copied');
 const smsLink=t=>'sms:'+NUM+'?&body='+encodeURIComponent(t);
@@ -1164,10 +1386,11 @@ document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target))
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){setMenu(false);menuB.focus()}});
 $('.snd').addEventListener('click',e=>{snd.toggle();e.currentTarget.setAttribute('aria-pressed',String(snd.on));e.currentTarget.setAttribute('data-i',snd.on?'sound_on':'sound_off');e.currentTarget.textContent=T(snd.on?'sound_on':'sound_off')});
 /* links to a room land a little way in, where the work has started */
-document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;setMenu(false);if(!LIVE)return;const id=a.getAttribute('href').slice(1),r=byId[id];
-  if(id==='book-open'){e.preventDefault();lastMove=performance.now();goSpread(SPREADS.findIndex(s=>s.pair),false);return}if(id==='book'){e.preventDefault();window.scrollTo(0,0);return}
-  if(r){e.preventDefault();place();window.scrollTo(0,r.top+(r.h-H)*(id==='reviews'?.448:id==='tv'?.86:.075));return}
-  const n=document.getElementById(id);if(n){e.preventDefault();window.scrollTo(0,n.getBoundingClientRect().top+window.pageYOffset);if(id==='estimate'){n.tabIndex=-1;n.focus({preventScroll:true})}}});
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;setMenu(false);if(!LIVE)return;if(goTo(a.getAttribute('href').slice(1)))e.preventDefault()});
+function goTo(id){const r=byId[id];
+  if(id==='house'){openView('house');return true}if(id==='book-open'){if(view==='house')openView('book',SPREADS.findIndex(s=>s.pair));else{lastMove=performance.now();goSpread(SPREADS.findIndex(s=>s.pair),false)}return true}if(id==='book'){window.scrollTo(0,0);return true}
+  if(r){place();window.scrollTo(0,r.top+(r.h-H)*(id==='reviews'?.448:id==='tv'?.86:.075));return true}
+  const n=document.getElementById(id);if(n){window.scrollTo(0,n.getBoundingClientRect().top+window.pageYOffset);if(id==='estimate'){n.tabIndex=-1;n.focus({preventScroll:true})}}return !!n}
 /* the words about his reviews show once the stars have landed, so a keyboard stop in there brings the page to them */
 if(LIVE)$('.rev-in').addEventListener('focusin',()=>{const r=byId.reviews;if(r&&!r.el.classList.contains('told')){place();window.scrollTo(0,r.top+(r.h-H)*.448)}});
 
@@ -1176,21 +1399,27 @@ function setLang(l){
   lang=l;root.lang=l;document.title=T('title');$$('[data-i]').forEach(n=>{n.textContent=T(n.getAttribute('data-i'))});
   $$('[data-ia]').forEach(n=>{const a=n.getAttribute('data-ia').split(':');n.setAttribute(a[0],T(a[1]))});
   $$('.picks label').forEach((n,i)=>{$('span',n).textContent=T('pk')[i]});$$('[data-list]').forEach(u=>{T('sv').concat(T('sv_more')).forEach((t,i)=>{u.children[i].textContent=t})});T('revs').forEach((row,j)=>row.forEach((q,i)=>{const n=$$('.revs')[j].children[i];$('b',n).textContent=q[0];$('span',n).textContent=q[1];if(q.length>2)$('small',n).textContent=q[2]+', '+q[3]}));$$('[data-sms]').forEach(a=>{a.href=smsLink(T('msg_hi')+' '+T('msg_blank'))});
-  const o=$('.lang');o.lang=o.hreflang=l==='en'?'es':'en';writeMsg();const k=shown;shown=-9;if(LIVE){setHud(k);pageParts={};if(book){book.dropPages();book.setCover(T('cover_line'))}place();kick()}
+  const o=$('.lang');o.lang=o.hreflang=l==='en'?'es':'en';writeMsg();const k=shown;shown=-9;if(LIVE){setHud(k);if(HS.M)HS.M.language();if(view==='house'){HS.shown=-9;houseHud()}pageParts={};if(book){book.dropPages();book.setCover(T('cover_line'))}place();kick()}
 }
 $('.lang').addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();setLang(lang==='en'?'es':'en');try{localStorage.tkLang=lang}catch(_){}});
 
 /* ---------- look closer: before and after under one slider ---------- */
-let lookY=0;const look=$('#look'),pics=$('.look-pics');if(!look.showModal){look.showModal=()=>{look.setAttribute('open','');$('button',look).focus()};look.close=()=>{look.removeAttribute('open');look.dispatchEvent(new Event('close'))}}
+let lookAt=null;const look=$('#look'),pics=$('.look-pics');if(!look.showModal){look.showModal=()=>{look.setAttribute('open','');$('button',look).focus()};look.close=()=>{look.removeAttribute('open');look.dispatchEvent(new Event('close'))}}
 const wipe=n=>{while(n.firstChild)n.removeChild(n.firstChild)};
-/* a slider where the two photos line up, and under it both of them whole. Two jobs were shot from different spots: those just show the photos */
+/* A slider where the two photos line up, and under it both of them whole. Two jobs were shot from different spots: those just show the photos.
+   list: a photo's name, or a name and the words for it */
 const APART=['stove','path'];
 function openLook(k){
-  const s=SPREADS[Math.max(0,k)];if(!s.pair&&!/^g_/.test(s.id))return;wipe(pics);
-  const img=(key,st,alt,tag)=>{const f=document.createElement('figure'),i=new Image(),m=meta(key),u=slugOf(key,st),r=PH.pairs[key]&&!st?m.rect:[0,0,1,1];i.alt=alt;i.width=Math.round(m.w*(r[2]-r[0]));i.height=Math.round(m.h*(r[3]-r[1]));f.style.setProperty('--ar',(i.width/i.height).toFixed(4));if(tag)f.className='ba';i.onerror=()=>{i.onerror=null;i.src=BASE+'assets/jpg/'+u+'.jpg'};i.src=photoUrl(u,QUAL.hd&&m.hd&&!window.TK_DATA);f.appendChild(i);if(tag){const b=document.createElement('b');b.textContent=T(tag);b.className=tag;f.appendChild(b)}pics.appendChild(f)};
-  if(s.pair)(s.pair==='curb'?['curb','path']:[s.pair]).forEach(key=>{if(!APART.includes(key))pics.appendChild(compare(key));[0,1].forEach(st=>img(key==='red'&&!st?'redold':key,st,T('c_'+s.id+st),st?'after':'before'))});
-  else (/^g_floor/.test(s.id)?[s,...SPREADS.filter(o=>o!==s&&/^g_floor/.test(o.id))]:[s]).flatMap(o=>spreadPanels(o).map(p=>[p.k,T('c_'+o.id)])).forEach(([key,alt])=>img(key,1,alt));
-  $('.look-c').textContent=s.pair==='stove'?T('c_stove1'):s.pair?T('look_slide'):/^g_floor/.test(s.id)?T('s_g_floor'):T('c_'+s.id);lookY=window.pageYOffset;look.showModal();pics.scrollTop=0;root.classList.add('looking');
+  const s=SPREADS[Math.max(0,k)];if(!s.pair&&!/^g_/.test(s.id))return;
+  if(s.pair)lookAll(s.pair==='curb'?['curb','path']:[s.pair]);
+  else lookAll((/^g_floor/.test(s.id)?[s,...SPREADS.filter(o=>o!==s&&/^g_floor/.test(o.id))]:[s]).flatMap(o=>spreadPanels(o).map(p=>[p.k,T('c_'+o.id)])),/^g_floor/.test(s.id)?T('s_g_floor'):T('c_'+s.id));
+}
+function lookAll(list,title){
+  wipe(pics);
+  const img=(key,st,alt,tag)=>{const f=document.createElement('figure'),i=new Image(),m=meta(key),u=slugOf(key,st),r=PH.pairs[key]&&!st?m.rect:[0,0,1,1];i.alt=alt;i.width=Math.round(m.w*(r[2]-r[0]));i.height=Math.round(m.h*(r[3]-r[1]));f.style.setProperty('--ar',(i.width/i.height).toFixed(4));if(tag)f.className='ba';if(pics.childNodes.length>3)i.loading='lazy';i.onerror=()=>{i.onerror=null;i.src=BASE+'assets/jpg/'+u+'.jpg'};i.src=photoUrl(u,QUAL.hd&&m.hd&&!window.TK_DATA);f.appendChild(i);if(tag){const b=document.createElement('b');b.textContent=T(tag);b.className=tag;f.appendChild(b)}pics.appendChild(f)};
+  const wordsFor=(key,st)=>T('c_'+(key==='path'?'curb':key)+st),first=[].concat(list[0])[0];
+  list.forEach(q=>{const[key,alt]=[].concat(q);if(!PH.pairs[key])return img(key,1,alt||title||'');if(!APART.includes(key))pics.appendChild(compare(key));[0,1].forEach(st=>img(key==='red'&&!st?'redold':key,st,wordsFor(key,st),st?'after':'before'))});
+  $('.look-c').textContent=first==='stove'?T('c_stove1'):PH.pairs[first]?T('look_slide'):title;lookAt=LIVE?spotAt(window.pageYOffset):null;look.showModal();pics.scrollTop=0;root.classList.add('looking');
 }
 function compare(key){
   const m=PH.pairs[key],b=m.rect,ar=(m.w*(b[2]-b[0]))/(m.h*(b[3]-b[1])),d=document.createElement('div');d.className='cmp';d.style.setProperty('--ar',ar.toFixed(4));d.style.setProperty('--x',50);
@@ -1198,10 +1427,10 @@ function compare(key){
   const paint=()=>{const w=Math.round(Math.min(2000,d.clientWidth*Math.min(window.devicePixelRatio||1,2.5)));if(!w)return;const h=Math.round(w/ar);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const c=cv.getContext('2d'),x=i.value/100*w,R={x:0,y:0,w,h};c.clearRect(0,0,w,h);const a=put(c,key,1,b,R,1);c.save();c.beginPath();c.rect(0,0,x,h);c.clip();const z=put(c,key,0,b,R,1);c.restore();d.style.setProperty('--x',i.value);const at=i.value/100*d.clientWidth;l0.style.opacity=at>l0.offsetWidth?1:0;l1.style.opacity=d.clientWidth-at>l1.offsetWidth?1:0;if((!a||!z||[0,1].some(s=>want(slugOf(key,s)).lo))&&d.parentNode&&look.open!==false)setTimeout(paint,120)};
   i.addEventListener('input',paint);i.addEventListener('keyup',()=>d.classList.add('keys'));i.addEventListener('blur',()=>d.classList.remove('keys'));d.paint=paint;
   if(window.PointerEvent){let x0=null,on=false;const go=e=>{const r=d.getBoundingClientRect();i.value=cl((e.clientX-r.left)/r.width)*100;paint()};i.style.pointerEvents='none';
-    d.addEventListener('pointerdown',e=>{if(e.button)return;x0=e.clientX;on=e.pointerType==='mouse';try{d.setPointerCapture(e.pointerId)}catch(_){}if(on)go(e)});d.addEventListener('pointermove',e=>{if(x0===null)return;if(on||Math.abs(e.clientX-x0)>3){on=true;go(e)}});
-    d.addEventListener('pointerup',e=>{if(x0!==null)go(e);x0=null});d.addEventListener('pointercancel',()=>{x0=null})}requestAnimationFrame(paint);[400,1200,2600].forEach(t=>setTimeout(paint,t));return d;
+    d.addEventListener('pointerdown',e=>{if(e.button)return;if(!e.isPrimary){x0=null;return}/* two fingers zoom */x0=e.clientX;on=e.pointerType==='mouse';try{d.setPointerCapture(e.pointerId)}catch(_){}if(on)go(e)});d.addEventListener('pointermove',e=>{if(x0===null||!e.isPrimary)return;if(on||Math.abs(e.clientX-x0)>3){on=true;go(e)}});
+    d.addEventListener('pointerup',e=>{if(x0!==null&&e.isPrimary)go(e);x0=null});d.addEventListener('pointercancel',()=>{x0=null})}requestAnimationFrame(paint);[400,1200,2600].forEach(t=>setTimeout(paint,t));return d;
 }
-$('.look-bar button').addEventListener('click',()=>look.close());look.addEventListener('close',()=>{root.classList.remove('looking');wipe(pics);if(LIVE&&Math.abs(window.pageYOffset-lookY)>1)window.scrollTo(0,lookY)}); /* some iPhones scroll the page behind an open window */look.addEventListener('click',e=>{if(e.target===pics)look.close()});
+$('.look-bar button').addEventListener('click',()=>look.close());look.addEventListener('close',()=>{root.classList.remove('looking');wipe(pics);if(lookAt&&Math.abs(window.pageYOffset-backTo(lookAt))>1)window.scrollTo(0,backTo(lookAt))}); /* some iPhones scroll the page behind an open window, and the phone may have been turned */look.addEventListener('click',e=>{if(e.target===pics)look.close()});
 
 /* the lettering font comes in without holding the page up */
 function withFont(f){const l=$('#gf'),go=()=>{if(document.fonts&&document.fonts.load)document.fonts.load('40px "Protest Strike"').then(a=>{if(a.length)f()},()=>{})};if(!l||l.media==='all')go();else l.addEventListener('load',()=>setTimeout(go,0))}
@@ -1211,17 +1440,17 @@ writeMsg();
 if(LIVE){
   $('#book').style.setProperty('--len',HAND.toFixed(3)); /* as long as its pages need */
   $$('main .room').forEach(el=>{
-    if(el.id==='book'){const r={id:'book',el,p:0,lp:-9,step:bookStep,off(){snd.rub(0);restBook();art.width=art.height=1;this.art=0;firstEl.classList.remove('wait')}}; /* also when a menu link skips the hand-over to the floors */rooms.push(r);byId.book=r;ROOM.book={need:[]}}else addRoom(el)});
+    if(el.id==='book'){const r={id:'book',el,p:0,lp:-9,step:bookStep,off(){snd.rub(0);restBook();lid(false);art.width=art.height=1;this.art=0;firstEl.classList.remove('wait');houseGone()}}; /* also when a menu link skips the hand-over to the floors */rooms.push(r);byId.book=r;ROOM.book={need:[]}}else addRoom(el)});
   $$('.band').forEach(el=>{const cv=document.createElement('canvas');cv.setAttribute('aria-hidden','true');el.insertBefore(cv,el.firstChild);bands.push({el,key:el.getAttribute('data-band'),cv,c:cv.getContext('2d'),v:-1})});
   setAgain();QUAL.px=QUAL.low?1.3e6:innerWidth<800?3.3e6:TOUCH?4.2e6:5.2e6;QUAL.hold=(QUAL.low?40:QUAL.mid?60:TOUCH?90:340)*1048576;measure();
-  addEventListener('scroll',()=>{lastMove=performance.now();ask();clearTimeout(settle.t);settle.t=setTimeout(settle,170)},{passive:true});
+  addEventListener('scroll',()=>{if(window.pageYOffset!==mine&&!misfit())lastMove=performance.now();ask();clearTimeout(settle.t);settle.t=setTimeout(settle,170)},{passive:true});
   addEventListener('touchstart',()=>{touching=true;held=0},{passive:true});addEventListener('wheel',()=>{held=0},{passive:true});['touchend','touchcancel'].forEach(n=>addEventListener(n,e=>{touching=!!(e.touches&&e.touches.length);lastMove=performance.now();ask();clearTimeout(settle.t);settle.t=setTimeout(settle,170)},{passive:true}));
   addEventListener('resize',resized);addEventListener('orientationchange',()=>setTimeout(measure,250));addEventListener('load',()=>{place();ask()});
   /* the page also changes length when the language does, or when its lettering lands late */
   if(window.ResizeObserver)new ResizeObserver(()=>{place();ask()}).observe(document.body);else if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{place();ask()});
   if(matchMedia('(hover:hover) and (pointer:fine)').matches)addEventListener('pointermove',e=>{tilt.tx=(e.clientX/W-.5)*.16;tilt.ty=(e.clientY/H-.5)*.1;ask()},{passive:true});
-  $$('.hud [data-turn]').forEach(b=>b.addEventListener('click',()=>goSpread(nextFrom()+ +b.getAttribute('data-turn'))));$$('.hud-s button').forEach((b,i)=>b.addEventListener('click',()=>{const k=curSpread(),s=SPREADS[k];if(s&&s.pair&&s.st!==i)goSpread(k+(i?1:-1))}));$('.closer').addEventListener('click',()=>openLook(curSpread()));
-  addEventListener('keydown',e=>{held=0;if(e.key==='End'||e.key==='PageDown')endKey=performance.now();if(introAt){endIntro();return}if(look.open||/INPUT|TEXTAREA/.test(e.target.tagName))return;const s=(window.pageYOffset-byId.book.top)/H;if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&s>.5&&s<END+.1){e.preventDefault();goSpread(Math.max(0,nextFrom()+(e.key==='ArrowRight'?1:-1)))}});
+  $$('.hud [data-turn]').forEach(b=>b.addEventListener('click',()=>{const w=+b.getAttribute('data-turn');view==='house'?goStop(heading()+w):goSpread(nextFrom()+w)}));$$('.hud-s button').forEach((b,i)=>b.addEventListener('click',()=>{if(view==='house')return redo(i);const k=curSpread(),s=SPREADS[k];if(s&&s.pair&&s.st!==i)goSpread(k+(i?1:-1))}));closer.addEventListener('click',pressMiddle);ways.addEventListener('click',()=>openView(view==='house'?'book':'house'));
+  addEventListener('keydown',e=>{held=0;if(e.key==='End'||e.key==='PageDown')endKey=performance.now();if(introAt){endIntro();return}if(look.open||/INPUT|TEXTAREA/.test(e.target.tagName))return;const s=(window.pageYOffset-byId.book.top)/H;if(view==='house'){if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&houseKey(e.key,s))e.preventDefault();return}if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&s>.5&&s<END+.1){e.preventDefault();goSpread(Math.max(0,nextFrom()+(e.key==='ArrowRight'?1:-1)))}});
   $('#book .pin').addEventListener('click',tapMan);
   $('.skip-i').addEventListener('click',endIntro);['wheel','touchmove'].forEach(n=>addEventListener(n,()=>{if(introAt&&performance.now()-introAt>500)endIntro()},{passive:true}));
   $('.replay').addEventListener('click',()=>{home&&home();startIntro()});
@@ -1230,10 +1459,12 @@ if(LIVE){
   if(/\bintro\b/.test(root.className))startIntro();else{ask();setTimeout(warm,500)}
   addEventListener('pageshow',()=>{measure()});
   /* a phone short of memory can take every drawing away and hand back empty ones: make them all again. Some never say so, so look at one dot when they come back */
-  const spot=canvas(300,300),mark=()=>spot.getContext('2d').fillRect(0,0,300,300),anew=()=>{mark();freshArt();pageParts={};whole=false;bmp.forEach(o=>drop(o.im));bmp.clear();if(smallIm){drop(smallIm);smallIm=null;loadSmall()}redraw();rooms.forEach(r=>{r.lp=-9});if(book){book.setCover(T('cover_line'));book.dropPages()}kick()},dot=canvas(1,1).getContext('2d',{willReadFrequently:true}),gone=a=>{if(!a||a.width<2)return false;dot.clearRect(0,0,1,1);dot.drawImage(a,a.width>>1,9,1,1,0,0,1,1);return!dot.getImageData(0,0,1,1).data[3]},peek=()=>{if(gone(spot)||gone(coverCache.col))anew()};mark();
+  const probe=canvas(300,300),mark=()=>probe.getContext('2d').fillRect(0,0,300,300),anew=()=>{mark();if(HS.lid)HS.lid=1;HS.last='';freshArt();pageParts={};whole=false;bmp.forEach(o=>drop(o.im));bmp.clear();if(smallIm){drop(smallIm);smallIm=null;loadSmall()}redraw();rooms.forEach(r=>{r.lp=-9});if(book){book.setCover(T('cover_line'));book.dropPages()}kick()},dot=canvas(1,1).getContext('2d',{willReadFrequently:true}),gone=a=>{if(!a||a.width<2)return false;dot.clearRect(0,0,1,1);dot.drawImage(a,a.width>>1,9,1,1,0,0,1,1);return!dot.getImageData(0,0,1,1).data[3]},peek=()=>{if(gone(probe)||gone(coverCache.col))anew()};mark();
   addEventListener('contextrestored',anew,true);addEventListener('webglcontextlost',()=>setTimeout(peek,80),true);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(peek,80)});
+  /* the address with #house at the end opens the model */
+  const byAddress=()=>{if(location.hash==='#house'&&view!=='house')openView('house')};addEventListener('hashchange',byAddress);byAddress();
 }else{ /* still page: the finished cover, then the photos */
-  const cv=$('#book canvas.art'),draw=()=>{W=root.clientWidth;H=SH=psv.offsetHeight||innerHeight;PORT=W/SH<.95;DP=Math.min(window.devicePixelRatio||1,2);root.classList.toggle('short',PORT&&SH<600);A=layout(W,H,SH,words());cv.width=W*DP;cv.height=H*DP;const c=cv.getContext('2d');c.scale(DP,DP);drawCover(c,A,DP,{pose:{}})};
+  const cv=$('#book canvas.art'),draw=()=>{W=root.clientWidth;H=SH=psv.offsetHeight||innerHeight;PORT=upright();DP=Math.min(window.devicePixelRatio||1,2);root.classList.toggle('short',PORT&&SH<600);A=layout(W,H,SH,words());cv.width=W*DP;cv.height=H*DP;const c=cv.getContext('2d');c.scale(DP,DP);drawCover(c,A,DP,{pose:{}})};
   /* a phone can drop a picture drawn this way, so draw it again once the page has settled and whenever they come back to it */
   let rt;const again=()=>{clearTimeout(rt);rt=setTimeout(()=>{freshArt();draw()},120)};
   try{bars();draw();withFont(draw);['resize','load','pageshow'].forEach(n=>addEventListener(n,again));cv.addEventListener('contextrestored',again);document.addEventListener('visibilitychange',()=>{if(!document.hidden)again()})}catch(e){console.warn(e)}
