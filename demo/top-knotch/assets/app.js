@@ -322,12 +322,15 @@ function drawMorph(c,A,D,m,R,s){
 /* What is printed on each double page of the comic. Drawn at 1440 x 1080, the shape of a 4:3 photo. */
 const SPREADS=[
  {id:'title'},
+ /* what he wants to be known for comes first */
+ {id:'g_floor',full:'oak1',L:[],R:[]},
+ {id:'g_floor2',L:[['redfloor1'],'s'],R:[['redfloor2'],'c']},
+ {id:'g_floor3',L:[['oak2'],'s'],R:['c',['oakroom2']]},
  ...['red','stamp','stove','sink','back','curb','front','tree'].flatMap(k=>[{id:k,pair:k,st:0},{id:k,pair:k,st:1}]),
- {id:'g_floor',L:[['oak1'],['oak2']],R:[['redfloor2'],'s']},
  {id:'g_rooms',L:[['mustard1'],['mustard2']],R:[['green1'],['green2']]},
  {id:'g_hall',L:[['hall1','hall2'],['grey1']],R:[['hall3','hall4'],['grey2']]},
  {id:'g_ext',L:[['redwalk'],'s'],R:[['stamp2'],['stamp3']]},
- {id:'g_trim',L:[['oakroom1'],['oakroom2']],R:[['tvmount'],'s']},
+ {id:'g_trim',L:[['oakroom1'],'s'],R:['c',['tvmount']]},
  {id:'g_kitchen',L:[['hex1'],['hex3']],R:[['white1','white2'],['blacktile']]},
  {id:'g_fan',L:[['darkfan'],['ringfan'],'s'],R:['c',['whitefan'],['steelfan']]},
  {id:'g_light',L:[['lantern'],'s'],R:[['solar'],['motion']]},
@@ -335,7 +338,7 @@ const SPREADS=[
  {id:'next',L:[],R:['',['oak1']]},
 ];
 const MG=26,GUT=14; /* page margin and gap between panels */
-/* Rows of whole photos: every panel takes the shape of its photo, so nothing gets cut away. What's left of the page is blueprint, with the title ('s') or the sentence ('c') on it. */
+/* Rows of whole photos: every panel takes the shape of its photo, so nothing gets cut away. What's left of the page is blueprint, with the title ('s') or a line of its own ('c', words p_...) on it. */
 function panels(rows,px){
   const out=[],X0=px?720+GUT/2:MG,PW=720-MG-GUT/2,PH=1080-MG*2,gaps=GUT*(rows.length-1),row=ks=>(PW-GUT*(ks.length-1))/ks.reduce((n,k)=>n+shape(k),0),sum=rows.reduce((n,k)=>n+(Array.isArray(k)?row(k):0),0),free=rows.some(k=>!Array.isArray(k));
   let f=(PH-gaps)/sum,z=1,y=MG;if(f<.94){z=f;f=1}else if(free&&f>1)f=1;const rest=PH-gaps-sum*f*z;
@@ -344,7 +347,7 @@ function panels(rows,px){
     ks.forEach((k,i)=>{const w=w0*shape(k)/all,l=i?8:0,r=i<ks.length-1?8:0;out.push({k,q:[[x+l,y],[x+w+r,y],[x+w-r,y+h],[x-l,y+h]],box:{x:x-l,y,w:w+l+r,h}});x+=w+GUT*z});y+=h+GUT});
   return out;
 }
-const spreadAll=s=>s._p||(s._p=[...panels(s.L,0),...panels(s.R,1)]),spreadPanels=s=>spreadAll(s).filter(p=>p.k);
+const spreadAll=s=>s._p||(s._p=s.full?[{k:s.full,q:[[MG,MG],[1440-MG,MG],[1440-MG,1080-MG],[MG,1080-MG]],box:{x:MG,y:MG,w:1440-MG*2,h:1080-MG*2}}]:[...panels(s.L,0),...panels(s.R,1)]),spreadPanels=s=>spreadAll(s).filter(p=>p.k);
 const spreadPhotos=s=>s.pair?(s.pair==='curb'?[['curb',s.st],['path',s.st]]:[[s.pair==='red'&&!s.st?'redold':s.pair,s.st]]):s.L&&s.id!=='next'?spreadPanels(s).map(p=>[p.k,s.plan===p.k?2:1]):[];
 /* how ready a double page is: 1 for each photo we only have small, 2 for each real one */
 const level=(k,d)=>{let n=0;for(const[a,b]of spreadPhotos(SPREADS[k])){const o=want(slugOf(a,b),0,d);n+=o.ok?o.lo?1:2:0}return n};
@@ -358,8 +361,8 @@ function drawSpread(c,s){
     c.fillStyle='#fff';c.textAlign='left';c.textBaseline='alphabetic';let f=150;c.font=FONT(f);const n=['Luis R.','Contreras','Jr.'];const w=Math.max(...n.map(t=>c.measureText(t).width));f=Math.min(150,150*600/w);c.font=FONT(f);n.forEach((t,i)=>c.fillText(t,58,230+i*f*.98));
     c.fillStyle=C.amber;c.font=FONT(50);const y1=wrap(c,T('book_role'),58,230+3*f,600,58);c.fillStyle='#fff';wrap(c,T('book_years'),58,y1+16,600,58);
     /* what he does, in the order he gave it */
-    const L=T('sv').concat(T('sv_more')),x=778,ww=598;f=60;let rows;do{c.font=FONT(f);rows=L.map(t=>{const o=[''];t.split(' ').forEach(q=>{const n=o[o.length-1],m=n?n+' '+q:q;if(n&&c.measureText(m).width>ww)o.push(q);else o[o.length-1]=m});return o});f-=2}while(rows.reduce((a,o)=>a+o.length*f*1.02+30,0)>1000);
-    const tall=rows.reduce((a,o)=>a+o.length*f*1.02+30,0);let y=(1080-tall)/2;c.textBaseline='alphabetic';rows.forEach((o,i)=>{if(i){c.fillStyle='#9db9e2';c.fillRect(x,y-1.5,ww,3)}c.fillStyle=C.navy;o.forEach((t,j)=>c.fillText(t,x,y+15+f*.86+j*f*1.02));y+=o.length*f*1.02+30});
+    const L=T('sv').concat(T('sv_more')),x=778,ww=598,z=i=>i?1:1.36,hi=(o,i)=>o.length*f*z(i)*1.02+(i?30:58);f=60;let rows;do{rows=L.map((t,i)=>{c.font=FONT(f*z(i));const o=[''];t.split(' ').forEach(q=>{const n=o[o.length-1],m=n?n+' '+q:q;if(n&&c.measureText(m).width>ww)o.push(q);else o[o.length-1]=m});return o});f-=2}while(rows.reduce((a,o,i)=>a+hi(o,i),0)>1000);
+    const tall=rows.reduce((a,o,i)=>a+hi(o,i),0);let y=(1080-tall)/2;c.textBaseline='alphabetic';rows.forEach((o,i)=>{const n=f*z(i);if(!i){c.fillStyle=C.amber;c.fillRect(x-22,y,ww+44,hi(o,i)-14)}else if(i>1){c.fillStyle='#9db9e2';c.fillRect(x,y-1.5,ww,3)}c.fillStyle=C.navy;c.font=FONT(n);o.forEach((t,j)=>c.fillText(t,x,y+(i?15:20)+n*.86+j*n*1.02));y+=hi(o,i)});
     return;
   }
   if(s.id==='next'){ /* the page that opens up into the first job */
@@ -378,7 +381,7 @@ function drawSpread(c,s){
     return;
   }
   if(s.L.concat(s.R).some(k=>!Array.isArray(k))||spreadAll(s).some(p=>p.box.w<600&&p.box.h>400))for(const x of[MG,720+GUT/2])paper(c,x,MG,720-MG-GUT/2,1080-MG*2,27,MG,MG);
-  for(const p of spreadAll(s))if(p.t){const b=p.box;let n=p.t==='s'?Math.min(130,b.h*.62):Math.min(74,b.h*.42),L;const say=T(p.t+'_'+s.id);do{c.font=FONT(n);L=[''];say.split(' ').forEach(w=>{const o=L[L.length-1],m=o?o+' '+w:w;if(o&&c.measureText(m).width>b.w-64)L.push(w);else L[L.length-1]=m});n-=2}while(n>30&&(L.length*n*1.06>b.h-24||L.some(t=>c.measureText(t).width>b.w-64)));
+  for(const p of spreadAll(s))if(p.t){const b=p.box;let n=p.t==='s'?Math.min(130,b.h*.62):Math.min(74,b.h*.42),L;const say=T((p.t==='c'?'p_':'s_')+s.id);do{c.font=FONT(n);L=[''];say.split(' ').forEach(w=>{const o=L[L.length-1],m=o?o+' '+w:w;if(o&&c.measureText(m).width>b.w-64)L.push(w);else L[L.length-1]=m});n-=2}while(n>30&&(L.length*n*1.06>b.h-24||L.some(t=>c.measureText(t).width>b.w-64)));
     c.fillStyle=p.t==='s'?'#fff':C.amber;c.textAlign='left';c.textBaseline='middle';const lh=n*1.06,y0=b.y+b.h/2-(L.length-1)*lh/2+n*.04;L.forEach((t,i)=>c.fillText(t,b.x+32,y0+i*lh))}
   for(const p of spreadPanels(s)){const m=meta(p.k);c.save();poly(c,p.q);c.clip();paper(c,p.box.x,p.box.y,p.box.w,p.box.h,27,p.box.x,p.box.y);put(c,p.k,s.plan===p.k?2:1,viewFor(p.k,p.box.w/p.box.h,m.focus[0],m.focus[1]),p.box);c.restore();line(p.q)}
 }
@@ -522,7 +525,7 @@ function stones(){const r=rng(17),P=[];let y=196,h=34;while(y<1080){for(let x=-6
     return{p:q,cx:a[0],cy:a[1],v:0,j:r()}}).filter(s=>s.p.length>2)}
 
 /* the oak floor as a drawing: the last panel of the comic, and the first thing the floor room shows, so one can become the other */
-const oakLook=()=>[.5,.62],oakFrames=()=>twoUp(shape('oak1'),shape('oak2')),oakSpan=()=>PORT?oakFrames()[0]:spanOf(viewFor('oak1',W/H,...oakLook()),FULL());let _oak=null;
+const oakLook=()=>[.5,.62],oakFrame=()=>fitIn(shape('oak1'),wallBox()),oakSpan=()=>PORT?oakFrame():spanOf(viewFor('oak1',W/H,...oakLook()),FULL());let _oak=null;
 function oakPlan(c,P,R,g,lw,L=_oak||(_oak=cells(OAK))){paper(c,R.x,R.y,R.w,R.h,g,P.x,P.y);c.save();c.beginPath();c.rect(R.x,R.y,R.w,R.h);c.clip();c.strokeStyle='#fff';c.lineWidth=lw;c.globalAlpha=.75;c.beginPath();L.forEach(s=>{if(s.v>=1)return;s.p.forEach((q,i)=>{const x=P.x+q[0]/1000*P.w,y=P.y+q[1]/1000*P.h;i?c.lineTo(x,y):c.moveTo(x,y)});c.closePath()});c.stroke();c.restore()}
 /* The rooms. Each one shows a job being done, and the scroll does the work. */
 let W=0,H=0,SH=0,DP=1,PORT=true; /* set by the engine */
@@ -661,21 +664,25 @@ kitchen:{need:['sink','stove','hex1','hex2'],draw(c,r,p){
     c.clip();pic(c,'hex1',1,P,R);c.restore();c.lineWidth=2.5;c.strokeStyle='#fff';c.stroke(rim)}
 }},
 /* ---- floors: planks slide home one at a time ---- */
-floors:{need:['oak1','oak2','redfloor2'],draw(c,r,p0){
-  const p=p0*.8,L=r.m.oak||(r.m.oak=cells(OAK));
+floors:{need:['oak1','oak2','redfloor2','redfloor1'],draw(c,r,p){
+  const L=r.m.oak||(r.m.oak=cells(OAK));
   const oakScene=x=>{const A=FULL(),P=spanOf(viewFor('oak1',W/H,.5,oakLook()[1]),A),pt=q=>[P.x+q[0]/1000*P.w,P.y+q[1]/1000*P.h];
-    const w=seg(p,.03,.43),tot=20;if(w<1||L.some(s=>s.v<1))oakPlan(x,P,A,PORT?19:26,1.2,L);
+    const w=seg(p,.02,.3),tot=20;if(w<1||L.some(s=>s.v<1))oakPlan(x,P,A,PORT?19:26,1.2,L);
     const done=new Path2D(),mov=[];let any=0;L.forEach(s=>{const v=s.v,on=w*(tot+1.4)>s.r+s.i/s.n*1.1;s.v=cl(v+(on?r.dt:-r.dt*1.6)/.42);if(s.v!==v)r.busy=1;if(v<.8&&s.v>=.8)r.ticks+=2;if(s.v<=0)return;if(s.v>=1){s.p.forEach((q,i)=>{const a=pt(q);i?done.lineTo(...a):done.moveTo(...a)});done.closePath();any=1}else mov.push(s)});
     if(any){x.save();x.clip(done);pic(x,'oak1',1,P,A);x.restore()}
     mov.forEach(s=>{const e=back(s.v,1.25),l=Math.hypot(s.dir[0]*P.w,s.dir[1]*P.h),d=(1-e)*W*(PORT?1.15:.7);x.save();x.translate(s.dir[0]*P.w/l*d,s.dir[1]*P.h/l*d-(1-e)*10);poly(x,s.p.map(pt));x.save();x.clip();const back0=box(-W*2,-H,W*5,H*3);pic(x,'oak1',1,P,back0);x.restore();x.lineWidth=2;x.strokeStyle='#fff';x.stroke();x.restore()});
     x.save();x.beginPath();OAK_WALL.forEach(w2=>{w2.forEach((q,i)=>{const a=pt(q);i?x.lineTo(...a):x.moveTo(...a)});x.closePath()});x.globalAlpha=smooth(seg(w,0,.07));x.clip();pic(x,'oak1',1,P,A);x.restore();
   };
-  const oak=x=>{if(!PORT)return oakScene(x);const F=oakFrames();inFrame(x,F[0],oakScene,1);frame(x,F[0],smooth(seg(p,0,.02)));card(x,'oak2',F[1],flip(r,'o2',p>.42,r.dt,.42))};
-  const red=hung('redfloor2',x=>{const A=FULL(),P2=spanOf(viewFor('redfloor2',W/H,.5,.62),A),q=seg(p,.6,.78),n=PORT?8:12,vx=P2.x+.86*P2.w,vy=P2.y-1.1*P2.h,yb=P2.y+P2.h,top=P2.y+.262*P2.h;pic(x,'redfloor2',2,P2,A);
+  const strips=x=>{const A=FULL(),P2=spanOf(viewFor('redfloor2',W/H,.5,.62),A),q=PORT?seg(p,.54,.7):seg(p,.48,.64),n=PORT?8:10,vx=P2.x+.86*P2.w,vy=P2.y-1.1*P2.h,yb=P2.y+P2.h,top=P2.y+.262*P2.h;pic(x,'redfloor2',2,P2,A);
     if(q>0){x.save();x.globalAlpha=smooth(cl(q*5));clipTo(x,box(0,0,W,Math.max(0,top)),()=>pic(x,'redfloor2',1,P2,A));x.restore()}
     for(let i=0;i<n;i++){const f=cl(q*(n+3)/3.4-i/3.4*1.0),e=outC(f);if(f<=0)continue;const X=j=>mix(-W*1.4,W*1.02,j/n),lx=(j,y)=>vx+(X(j)-vx)*(y-vy)/(yb-vy),y0=mix(H*1.05,top,e);x.save();poly(x,[[lx(i,y0)-.6,y0],[lx(i+1,y0)+.6,y0],[lx(i+1,H+20)+.6,H+20],[lx(i,H+20)-.6,H+20]]);x.save();x.clip();pic(x,'redfloor2',1,P2,A);x.restore();if(f<1){x.lineWidth=2;x.strokeStyle='#fff';x.stroke()}x.restore()}
-    if(q>=1)pic(x,'redfloor2',1,P2,A)});
-  if(p<.54)oak(c);else push(c,seg(p,.54,.6),oak,red);
+    if(q>=1)pic(x,'redfloor2',1,P2,A)};
+  /* on a phone his four best floors go by one at a time, each as large as the screen allows and never cut */
+  if(PORT){const U=wallBox(),at=inOut(seg(p,.31,.38))+inOut(seg(p,.46,.53))+inOut(seg(p,.76,.83));['oak1','oak2','redfloor2','redfloor1'].forEach((key,i)=>{const B=i?fitIn(shape(key),U):oakFrame();B.x+=(i-at)*W*.985;if(B.x>W+20||B.x+B.w<-20)return;
+      if(i===0)inFrame(c,B,oakScene,1);else if(i===2)inFrame(c,B,strips);else pic(c,key,1,B,B);frame(c,B,i?1:smooth(seg(p,0,.02)))});return}
+  /* on a wide screen the oak fills it, then the red-brown floor hangs side by side from both ends */
+  const red=x=>{const g=26,h=Math.min(H*.76,(W*.9-g)/2/.75),w=h*.75,y=Math.max(84,(H-h)*.4),x0=(W-w*2-g)/2,B=box(x0,y,w,h);inFrame(x,B,strips);frame(x,B);card(x,'redfloor1',box(x0+w+g,y,w,h),flip(r,'r1',p>.68,r.dt,.45))};
+  if(p<.42)oakScene(c);else push(c,seg(p,.42,.47),oakScene,red);
 }},
 /* ---- patios: a new coat, poured, then stone by stone ---- */
 patios:{need:['red','stamp','redwalk'],draw(c,r,p){
@@ -1076,7 +1083,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){setMe
 $('.snd').addEventListener('click',e=>{snd.toggle();e.currentTarget.setAttribute('aria-pressed',String(snd.on));e.currentTarget.setAttribute('data-i',snd.on?'sound_on':'sound_off');e.currentTarget.textContent=T(snd.on?'sound_on':'sound_off')});
 /* links to a room land a little way in, where the work has started */
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;setMenu(false);if(!LIVE)return;const id=a.getAttribute('href').slice(1),r=byId[id];
-  if(id==='book-open'){e.preventDefault();lastMove=performance.now();goSpread(1,false);return}if(id==='book'){e.preventDefault();window.scrollTo(0,0);return}
+  if(id==='book-open'){e.preventDefault();lastMove=performance.now();goSpread(SPREADS.findIndex(s=>s.pair),false);return}if(id==='book'){e.preventDefault();window.scrollTo(0,0);return}
   if(r){e.preventDefault();place();window.scrollTo(0,r.top+(r.h-H)*(id==='reviews'?.86:.075));return}
   const n=document.getElementById(id);if(n){e.preventDefault();window.scrollTo(0,n.getBoundingClientRect().top+window.pageYOffset);if(id==='estimate'){n.tabIndex=-1;n.focus({preventScroll:true})}}});
 
@@ -1095,7 +1102,7 @@ const wipe=n=>{while(n.firstChild)n.removeChild(n.firstChild)};
 function openLook(k){
   const s=SPREADS[Math.max(0,k)];if(!s.pair&&!/^g_/.test(s.id))return;wipe(pics);pics.classList.toggle('many',!s.pair||s.pair==='curb');pics.scrollTop=0;
   if(s.pair)(s.pair==='curb'?['curb','path']:[s.pair]).forEach(key=>pics.appendChild(compare(key)));
-  else spreadPanels(s).forEach(p=>{const i=new Image();i.alt=T('c_'+s.id);const m=meta(p.k),u=slugOf(p.k,1);i.width=m.w;i.height=m.h;i.onerror=()=>{i.onerror=null;i.src=BASE+'assets/jpg/'+u+'.jpg'};i.src=photoUrl(u,QUAL.hd&&m.hd&&!window.TK_DATA);pics.appendChild(i)});
+  else (/^g_floor/.test(s.id)?[s,...SPREADS.filter(o=>o!==s&&/^g_floor/.test(o.id))]:[s]).flatMap(spreadPanels).forEach(p=>{const i=new Image();i.alt=T('c_'+s.id);const m=meta(p.k),u=slugOf(p.k,1);i.width=m.w;i.height=m.h;i.onerror=()=>{i.onerror=null;i.src=BASE+'assets/jpg/'+u+'.jpg'};i.src=photoUrl(u,QUAL.hd&&m.hd&&!window.TK_DATA);pics.appendChild(i)});
   $('.look-c').textContent=s.pair?T('look_slide'):T('c_'+s.id);look.showModal();root.classList.add('looking');
 }
 function compare(key){
