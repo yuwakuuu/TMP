@@ -46,9 +46,9 @@ const SMALL=96,COLS=9,smallAt=new Map();let smallIm=null;
 {let i=0;for(const k in PH.pairs)for(const s of['-before','-after'])smallAt.set(PH.pairs[k].slug+s,i++);for(const k in PH.singles){smallAt.set(PH.singles[k].slug,i++);if(PH.singles[k].plan)smallAt.set(PH.singles[k].slug+'-plan',i++)}}
 function startSmall(o){const i=smallAt.get(o.slug);if(!smallIm||o.ok||i==null)return;const a=canvas(SMALL*2,SMALL*2),b=canvas(SMALL*4,SMALL*4),up=(c,...q)=>{const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(...q)};
   up(a,smallIm,i%COLS*SMALL,(i/COLS|0)*SMALL,SMALL,SMALL,0,0,SMALL*2,SMALL*2);up(b,a,0,0,SMALL*4,SMALL*4);drop(a);o.im=b;o.w=o.h=SMALL*4;o.ok=o.lo=1}
-if(/\blive\b/.test(document.documentElement.className))fetchBmp(photoUrl('_small'),b=>{smallIm=b;bmp.forEach(startSmall);kick()},()=>{});
+const loadSmall=()=>fetchBmp(photoUrl('_small'),b=>{smallIm=b;bmp.forEach(startSmall);kick()},()=>{});if(/\blive\b/.test(document.documentElement.className))loadSmall();
 /* then the normal version, then the sharp one when a scene asks for it and the device can take it */
-const tries={};
+const tries={},TOUCH=innerWidth<800||matchMedia('(pointer:coarse)').matches; /* phones, held sideways too, and tablets: they have less memory than a computer */
 /* while the comic's pages fly past, the soft versions will do; the real photos load once the reader slows down */
 let flying=false;
 function want(slug,hd,soon){
@@ -175,7 +175,7 @@ function layout(W,H,SH,words=0){
     const z=(W-32)/word('KNOTCH').w, my=Math.max(54,SH*.078), mh=120*z*2+9*k, low=my+mh;
     const foot=SH-(words||Math.min(206*cl(k,.94,1.12),SH*.335)), top=low-6*k, sx=W-16-150*k, full=(W-12)/(SPAN[1]-SPAN[0]);
     /* as tall as he can be with the hammer on the screen and his hat off the word Remodeling: beside it, or else under it */
-    const at=h=>cl(W*.45,6-SPAN[0]*h,Math.max(6-SPAN[0]*h,W-6-SPAN[1]*h));let hs=Math.min(Math.max(foot-top,150)/1000,full);while(hs>.15&&at(hs)+HATR*hs>sx+3)hs-=.002;hs=Math.max(hs,Math.min((foot-low-37*k)/1000,full));
+    const at=h=>cl(W*.45,6-SPAN[0]*h,Math.max(6-SPAN[0]*h,W-6-SPAN[1]*h));let hs=Math.min(Math.max(foot-top,92)/1000,full);while(hs>.15&&at(hs)+HATR*hs>sx+3)hs-=.002;hs=Math.max(hs,Math.min((foot-low-37*k)/1000,full));
     const G=foot-24*k, bs=Math.min((G-low-10*k)/850,W*1.12/1440);
     return{port,k,W,H,SH,foot,hs,hx:at(hs),G,bs,bx:W*.5,hz:96*k,mast:[{s:'TOP',x:16,y:my,z},{s:'KNOTCH',x:16,y:my+120*z+9*k,z}],
       strip:[W-16-150*k,low+9*k,150*k,27*k],mt:[G-(G-low)*.86,G]};
@@ -324,7 +324,7 @@ function drawMorph(c,A,D,m,R,s){
   c.save();c.beginPath();c.rect(...b);c.clip();
   /* the picture's edges run on to the edge of the box, so neither picture ever shows where it stops */
   const px=v=>Math.round(v*D)/D,over=(img,L,w,h,al)=>{const q=hs/L.hs,x=px(hx-L.hx*q),y=px(ft-L.foot*q),x1=px(x+w*q),y1=px(y+h*q),l=px(b[0])-1,t=px(b[1])-1,r=px(b[0]+b[2])+1,o=px(b[1]+b[3])+1,iw=img.width,ih=img.height;c.globalAlpha=al;
-    const X=[[l,x,0,1],[x,x1,0,iw],[x1,r,iw-1,1]],Yy=[[t,y,0,1],[y,y1,0,ih],[y1,o,ih-1,1]];for(const[a,d,u,uw]of X)if(d>a)for(const[g,k,v,vh]of Yy)if(k>g)c.drawImage(img,u,v,uw,vh,a,g,d-a,k-g);c.globalAlpha=1},f=smooth(seg(e,.25,.85));
+    const X=[[l,x,0,1],[x,x1,0,iw],[x1,r,iw-1,1]],Yy=[[t,y,0,1],[y,y1,0,ih],[y1,o,ih-1,1]];for(const[a,d,u,uw]of X)if(d>a)for(const[g,k,v,vh]of Yy)if(k>g)c.drawImage(img,u,v,uw,vh,a,g,d-a,k-g);c.globalAlpha=1},f=smooth(seg(e,.45,.6));
   c.fillStyle='#79bfec';c.fillRect(...b);c.fillStyle=C.bp;c.fillRect(b[0],ft,b[2],b[3]);if(f<1)over(backOf(A,D,'col'),A,A.W,A.H,1);if(f>0)over(pageParts.back,pageParts.L,pageParts.L.W,1500,f);
   const la=letters(A),lb=letters(B),le=smooth(seg(e,.02,.86));masthead(c,A,'col',la.map((g,i)=>{const h=lb[i],q=cl(le*1.24-i*.03);return{ch:g.ch,x:mix(g.x,R.x+h.x*z,q),y:mix(g.y,R.y+h.y*z,q)-Math.sin(q*Math.PI)*18*(i%2),z:mix(g.z,h.z*z,q)}}),D);
   strip(c,A.strip.map((v,i)=>mix(v,[R.x+B.strip[0]*z,R.y+B.strip[1]*z,B.strip[2]*z,B.strip[3]*z][i],le)),1);
@@ -335,25 +335,24 @@ function drawMorph(c,A,D,m,R,s){
 const SPREADS=[
  {id:'title'},
  /* what he wants to be known for comes first */
- {id:'g_floor',full:'oak1',L:[],R:[]},
- {id:'g_floor2',L:[['redfloor1'],'s'],R:[['redfloor2'],'c']},
- {id:'g_floor3',L:[['oak2'],'s'],R:['c',['oakroom2']]},
+ {id:'g_floor',full:'oak1',part:[.08,.06,.97,1],L:[],R:[]},
+ {id:'g_floor2',L:[['redfloor1']],R:[['redfloor2']]},
+ {id:'g_floor3',L:[['oak2'],'q'],R:['c',['oakroom2']]},
  ...['red','stamp','stove','sink','back','curb','front','tree'].flatMap(k=>[{id:k,pair:k,st:0},{id:k,pair:k,st:1}]),
  {id:'g_rooms',L:[['mustard1'],['mustard2']],R:[['green1'],['green2']]},
  {id:'g_hall',L:[['hall1','hall2'],['grey1']],R:[['hall3','hall4'],['grey2']]},
- {id:'g_ext',L:[['redwalk'],'s'],R:[['stamp2'],['stamp3']]},
- {id:'g_trim',L:[['oakroom1'],'s'],R:['c',['tvmount']]},
- {id:'g_kitchen',L:[['hex1'],['hex3']],R:[['white1','white2'],['blacktile']]},
- {id:'g_fan',L:[['darkfan'],['ringfan'],'s'],R:['c',['whitefan'],['steelfan']]},
- {id:'g_light',L:[['lantern'],'s'],R:[['solar'],['motion']]},
- {id:'g_yard',L:[['yard2'],['yard3']],R:['s']},
- {id:'next',L:[],R:['',['oak1']]},
+ {id:'g_ext',L:[['redwalk']],R:[['stamp2'],['stamp3']]},
+ {id:'g_trim',L:[['oakroom1'],'q'],R:['c',['tvmount']]},
+ {id:'g_kitchen',L:[['hex1'],['hex3']],R:[['white1'],['blacktile']]},
+ {id:'g_fan',L:[['darkfan'],['ringfan']],R:['c',['whitefan'],['steelfan']]},
+ {id:'g_light',L:[['lantern'],'q'],R:[['solar'],['motion']]},
+ {id:'next',full:'oak1',L:[],R:[]},
 ];
 const MG=26,GUT=14; /* page margin and gap between panels */
-/* Rows of whole photos: every panel takes the shape of its photo, so nothing gets cut away. What's left of the page is blueprint, with the title ('s') or a line of its own ('c', words p_...) on it. */
+/* Rows of whole photos: every panel takes the shape of its photo, so nothing gets cut away. What's left of the page is blueprint, with a line of its own on it: 'c' in amber (words p_...), 'q' in white (words q_...). */
 function panels(rows,px){
   const out=[],X0=px?720+GUT/2:MG,PW=720-MG-GUT/2,PH=1080-MG*2,gaps=GUT*(rows.length-1),row=ks=>(PW-GUT*(ks.length-1))/ks.reduce((n,k)=>n+shape(k),0),sum=rows.reduce((n,k)=>n+(Array.isArray(k)?row(k):0),0),free=rows.some(k=>!Array.isArray(k));
-  let f=(PH-gaps)/sum,z=1,y=MG;if(f<.94){z=f;f=1}else if(free&&f>1)f=1;const rest=PH-gaps-sum*f*z;
+  let f=(PH-gaps)/sum,z=1,y=MG;if(f<.91){z=f;f=1}else if(free&&f>1)f=1;const rest=PH-gaps-sum*f*z;
   rows.forEach((ks,ri)=>{if(!Array.isArray(ks)){if(rest>40)out.push({t:ks,box:{x:X0,y,w:PW,h:rest}});y+=rest+GUT;return}
     const h=row(ks)*f*z,all=ks.reduce((n,k)=>n+shape(k),0),w0=(PW-GUT*(ks.length-1))*z;let x=X0+(PW-PW*z)/2;
     ks.forEach((k,i)=>{const w=w0*shape(k)/all,l=i?8:0,r=i<ks.length-1?8:0;out.push({k,q:[[x+l,y],[x+w+r,y],[x+w-r,y+h],[x-l,y+h]],box:{x:x-l,y,w:w+l+r,h}});x+=w+GUT*z});y+=h+GUT});
@@ -380,14 +379,13 @@ function drawSpread(c,s){
     return;
   }
   if(s.id==='next'){ /* the page that opens up into the first job */
-    paper(c,0,0,1440,1080,27,58,230);c.fillStyle='#fff';c.textAlign='left';c.textBaseline='alphabetic';c.font=FONT(116);const y=wrap(c,T('next_t'),58,300,600,120);c.fillStyle=C.amber;c.font=FONT(52);wrap(c,T('next_p'),58,y-20,590,62);
     const q=spreadPanels(s)[0],b=q.box,z=oakSpan(),a=spanOf(viewFor('oak1',b.w/b.h,...oakLook()),b);oakPlan(c,a,b,(PORT?19:26)*a.w/z.w,4);line(q.q);return;
   }
   if(s.pair){
     const st=s.st,k=s.pair,box=(R,view)=>{c.save();c.beginPath();c.rect(R.x,R.y,R.w,R.h);c.clip();paper(c,R.x,R.y,R.w,R.h,27,R.x,R.y);put(c,R.key||k,st,view,R);c.restore();line([[R.x,R.y],[R.x+R.w,R.y],[R.x+R.w,R.y+R.h],[R.x,R.y+R.h]])};
     const full={x:MG,y:MG,w:1440-MG*2,h:1080-MG*2},rc=PH.pairs[k].rect;
     if(k==='curb'){for(const[key,x]of[['curb',MG],['path',720+GUT/2]]){const R={x,y:MG,w:720-MG-GUT/2,h:full.h,key},b=PH.pairs[key].rect;box(R,viewFor(key,R.w/R.h,key==='curb'?.47:.55,.5,1,b))}}
-    else if(k==='sink'||k==='back'){const h=k==='sink'?862:808,R={...full,h},b=k==='sink'?[0,0,1,1]:rc;box(R,viewFor(k,R.w/R.h,.5,.5,1,b));paper(c,MG,MG+h+GUT,full.w,full.h-h-GUT,27,MG,MG+h+GUT);c.fillStyle='#fff';c.font=FONT(92);c.textBaseline='middle';c.textAlign='left';c.fillText(T('s_'+k),MG+44,MG+h+GUT+(full.h-h-GUT)*.53)}
+    else if(k==='sink'||k==='back'){const h=k==='sink'?862:808,R={...full,h},b=k==='sink'?[0,0,1,1]:rc;box(R,viewFor(k,R.w/R.h,.5,.5,1,b));paper(c,MG,MG+h+GUT,full.w,full.h-h-GUT,27,MG,MG+h+GUT);c.fillStyle='#fff';let f=92;do c.font=FONT(f--);while(c.measureText(T('s_'+k)).width>620);c.textBaseline='middle';c.textAlign='left';c.fillText(T('s_'+k),MG+44,MG+h+GUT+(full.h-h-GUT)*.53)}
     else if(k==='red'){const key=st?k:'redold';box({...full,key},viewFor(key,full.w/full.h,.5,.5))} /* its before was taken from closer up: shown whole here, lined up in Look closer */
     else box(full,viewFor(k,full.w/full.h,.5,.5,1,k==='stove'||k==='front'?[0,rc[1],1,1]:rc));
     tag(c,MG+24,MG+24,T(st?'after':'before'),st);
@@ -395,9 +393,9 @@ function drawSpread(c,s){
     return;
   }
   if(s.L.concat(s.R).some(k=>!Array.isArray(k))||spreadAll(s).some(p=>p.box.w<600&&p.box.h>400))for(const x of[MG,720+GUT/2])paper(c,x,MG,720-MG-GUT/2,1080-MG*2,27,MG,MG);
-  for(const p of spreadAll(s))if(p.t){const b=p.box;let n=p.t==='s'?Math.min(130,b.h*.62):Math.min(74,b.h*.42),L;const say=T((p.t==='c'?'p_':'s_')+s.id);do{c.font=FONT(n);L=[''];say.split(' ').forEach(w=>{const o=L[L.length-1],m=o?o+' '+w:w;if(o&&c.measureText(m).width>b.w-64)L.push(w);else L[L.length-1]=m});n-=2}while(n>30&&(L.length*n*1.06>b.h-24||L.some(t=>c.measureText(t).width>b.w-64)));
-    c.fillStyle=p.t==='s'?'#fff':C.amber;c.textAlign='left';c.textBaseline='middle';const lh=n*1.06,y0=b.y+b.h/2-(L.length-1)*lh/2+n*.04;L.forEach((t,i)=>c.fillText(t,b.x+32,y0+i*lh))}
-  for(const p of spreadPanels(s)){const m=meta(p.k);c.save();poly(c,p.q);c.clip();paper(c,p.box.x,p.box.y,p.box.w,p.box.h,27,p.box.x,p.box.y);put(c,p.k,s.plan===p.k?2:1,viewFor(p.k,p.box.w/p.box.h,m.focus[0],m.focus[1]),p.box);c.restore();line(p.q)}
+  for(const p of spreadAll(s))if(p.t){const b=p.box;let n=Math.min(p.t==='q'?92:74,b.h*.42),L;const say=T(p.t==='c'?'p_'+s.id:'q_'+s.id);do{c.font=FONT(n);L=[''];say.split(' ').forEach(w=>{const o=L[L.length-1],m=o?o+' '+w:w;if(o&&c.measureText(m).width>b.w-64)L.push(w);else L[L.length-1]=m});n-=2}while(n>30&&(L.length*n*1.06>b.h-24||L.some(t=>c.measureText(t).width>b.w-64)));
+    c.fillStyle=p.t==='q'?'#fff':C.amber;c.textAlign='left';c.textBaseline='middle';const lh=n*1.06,y0=b.y+b.h/2-(L.length-1)*lh/2+n*.04;L.forEach((t,i)=>c.fillText(t,b.x+32,y0+i*lh))}
+  for(const p of spreadPanels(s)){const m=meta(p.k);c.save();poly(c,p.q);c.clip();paper(c,p.box.x,p.box.y,p.box.w,p.box.h,27,p.box.x,p.box.y);put(c,p.k,s.plan===p.k?2:1,viewFor(p.k,p.box.w/p.box.h,m.focus[0],m.focus[1],1,s.part),p.box);c.restore();line(p.q)}
 }
 /* The comic, in 3D. A small page-turning renderer written for this page: no library.
    One page is 1 wide and 1.5 tall, the spine is on x=0, z points at the reader. */
@@ -438,7 +436,7 @@ function makeBook(cv){
   const blank=(()=>{const c=canvas(4,4),x=c.getContext('2d');x.fillStyle='#f4f1ea';x.fillRect(0,0,4,4);return newTex(c)})();
   /* Pages are printed on a canvas and handed to the graphics card a strip at a time, a little each frame, so no page turn ever stutters.
      Textures are reused, never thrown away, while the comic is near. */
-  const phone=innerWidth<800,TW=QUAL.low?1024:phone?(QUAL.mid?1280:1536):devicePixelRatio>1.3?2560:1536,TH=TW*.75,ROWS=8,SH=TH/ROWS,ROOM8=phone?7:8,N=SPREADS.length,tex=new Map(),spare=[];let work=null,band=null,job=null,coverTex=null;
+  const phone=TOUCH,TW=QUAL.low?1024:phone?(QUAL.mid?1280:1536):devicePixelRatio>1.3?2560:1536,TH=TW*.75,ROWS=8,SH=TH/ROWS,ROOM8=phone?7:8,N=SPREADS.length,tex=new Map(),spare=[];let work=null,band=null,job=null,coverTex=null;
   function setCover(line){if(coverTex)gl.deleteTexture(coverTex);const q=coverPage(phone?1000:1300,line);coverTex=newTex(q);drop(q)}
   function dropPages(){tex.forEach(t=>{t.n=-1});if(job){spare.push(job.t);job=null}} /* print them again, one at a time */
   const get=k=>{const t=tex.get(k);if(t)t.used=performance.now();return t?t.t:blank};
@@ -494,7 +492,7 @@ function makeBook(cv){
     gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(tri),gl.DYNAMIC_DRAW);gl.uniform1f(A.u.mode,2);gl.drawArrays(gl.TRIANGLES,0,plates);gl.uniform1f(A.u.mode,1);gl.uniform1f(A.u.lines,Math.max(3,Math.round(TR*v.px/3.4)));gl.drawArrays(gl.TRIANGLES,plates,rEnd-plates);gl.uniform1f(A.u.lines,Math.max(3,Math.round(TL*v.px/3.4)));gl.drawArrays(gl.TRIANGLES,rEnd,tri.length/8-rEnd);
     gl.uniform1f(A.u.mode,0);gl.bindVertexArray(sheet.v);gl.bindBuffer(gl.ARRAY_BUFFER,sheet.b);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);
     const bind=(a,b,ua,ub)=>{gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,b);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,a);gl.uniform4f(A.u.ua,...ua);gl.uniform4f(A.u.ub,...ub)};
-    const LH=[0,0,.5,1],RH=[.5,0,.5,1],ONE=[0,0,1,1],go=()=>{gl.bufferData(gl.ARRAY_BUFFER,buf,gl.DYNAMIC_DRAW);gl.drawElements(gl.TRIANGLES,idx.length,gl.UNSIGNED_SHORT,0)};
+    const LH=[0,0,.5,1],RH=[.5,0,.5,1],ONE=[0,0,1,1],go=()=>{gl.bufferData(gl.ARRAY_BUFFER,buf,gl.DYNAMIC_DRAW);gl.drawElements(gl.TRIANGLES,idx.length,gl.UNSIGNED_SHORT,0);if(!phone){gl.depthFunc(gl.LEQUAL);gl.drawElements(gl.TRIANGLES,idx.length,gl.UNSIGNED_SHORT,0);gl.depthFunc(gl.LESS)}};
     const front=j=>j===0?[coverTex||blank,ONE]:[get(j-1),RH],backOf=j=>[get(j),LH];
     /* sheets in the air: work out their shapes first so they can shade the pages below. The cover is board: it hardly bends */
     const air=[];for(let j=done;j<up;j++)air.push([j,turns[j],j===0?.1:bend]);
@@ -545,13 +543,15 @@ function oakPlan(c,P,R,g,lw,L=_oak||(_oak=cells(OAK))){paper(c,R.x,R.y,R.w,R.h,g
 let W=0,H=0,SH=0,DP=1,PORT=true; /* set by the engine */
 const box=(x,y,w,h)=>({x,y,w,h}), lr=(a,b,t)=>box(mix(a.x,b.x,t),mix(a.y,b.y,t),mix(a.w,b.w,t),mix(a.h,b.h,t));
 const FULL=()=>box(0,0,W,H);
+/* a phone held sideways: framed photos hang right of the words and under the buttons */
+const LOW=()=>!PORT&&H<480,sideBox=()=>{const x=W*.33;return box(x,62,W-x-(W<800?20:56),H-76)};
 /* An upright phone is the wrong shape for most photos: filling it would cut half of each one away. So there every photo hangs whole,
    in a frame of its own shape, between the top bar and the words. Everywhere else the photos fill the screen. */
 const shape=k=>{const m=meta(k);return m.w/m.h}, TALL=()=>W/H<.95;
 const wallBox=()=>{const y=Math.max(76,SH*.1+10);return box(12,y,W-24,SH-166-y)};
 const fitIn=(a,R)=>{const w=Math.min(R.w,R.h*a),h=w/a;return box(R.x+(R.w-w)/2,R.y+(R.h-h)/2,w,h)};
 /* two photos on one sheet, the main one on top */
-const twoUp=(a,b)=>{const U=wallBox(),g=12,w=Math.min(U.w,(U.h-g)*.63*a),r=Math.min(U.w,(U.h-g-w/a)*b),y=U.y+(U.h-w/a-g-r/b)/2;return[box(U.x+(U.w-w)/2,y,w,w/a),box(U.x+(U.w-w)/2,y+w/a+g,r,r/b)]};
+const twoUp=(a,b)=>{const U=wallBox(),g=12,w=Math.min(U.w,(U.h-g)*.63*a),r=Math.min(U.w,(U.h-g-w/a)*b),y=U.y+(U.h-w/a-g-r/b)/2;return[box(U.x+(U.w-w)/2,y,w,w/a),box(U.x+(U.w-r)/2,y+w/a+g,r,r/b)]};
 /* run a scene inside a frame as if the frame were the screen; free lets things fly in from outside it */
 let OX=0,OY=0;
 function inFrame(c,F,f,free){const o=[W,H,SH,OX,OY];c.save();if(!free){c.beginPath();c.rect(F.x,F.y,F.w,F.h);c.clip()}c.translate(F.x,F.y);W=F.w;H=SH=F.h;OX+=F.x;OY+=F.y;f(c);[W,H,SH,OX,OY]=o;c.restore()}
@@ -569,18 +569,23 @@ function pic(c,key,state,P,R,hd=1){
 const clipTo=(c,R,f)=>{c.save();c.beginPath();c.rect(R.x,R.y,R.w,R.h);c.clip();f();c.restore()};
 /* time-driven switch: runs 0..1 after its moment passes, and back if you scroll up */
 function flip(r,name,on,dt,secs=.5){const m=r.m,v=m[name]||0,n=cl(v+(on?dt:-dt)/secs);if(n!==v)r.busy=1;if(on&&v===0)r.hit=name;return m[name]=n}
+/* from one whole picture to the next in its own time, forwards or back: 1.4 is 40% of the way from the second to the third. Wherever the scroll stops, a whole picture is on screen a moment later */
+function glide(r,name,to,secs=.55){const m=r.m,v=m[name]==null?to:m[name],d=to-v,s=r.dt/secs*Math.max(1,Math.abs(d));if(d)r.busy=1;return m[name]=Math.abs(d)<=s?to:v+Math.sign(d)*s}
+const eased=x=>Math.floor(x)+inOut(x-Math.floor(x)), past=(p,...at)=>at.filter(v=>p>v).length;
+/* the scenes of a room, one after another; x comes from glide */
+function show(c,x,scenes,vert){const i=Math.min(scenes.length-2,Math.floor(x));push(c,x-i,scenes[i],scenes[i+1],vert)}
 /* a framed picture on the blueprint, with dimension lines like an architect's sheet */
-function frame(c,R,q=1){if(q<=0)return;c.save();c.globalAlpha=q;c.strokeStyle='#fff';c.lineWidth=PORT?3:4;c.strokeRect(R.x,R.y,R.w,R.h);c.lineWidth=1.3;const o=PORT?13:20,t=5,e=outC(cl(q)),mx=R.x+R.w/2,my=R.y+R.h/2;c.beginPath();
+function frame(c,R,q=1){if(q<=0)return;c.save();c.globalAlpha*=q;c.strokeStyle='#fff';c.lineWidth=PORT?3:4;c.strokeRect(R.x,R.y,R.w,R.h);c.lineWidth=1.3;const o=PORT?13:20,t=5,e=outC(cl(q)),mx=R.x+R.w/2,my=R.y+R.h/2;c.beginPath();
   const hx=R.w/2*e,hy=R.h/2*e;const side=R.x+R.w+o+t<W;c.moveTo(mx-hx,R.y-o);c.lineTo(mx+hx,R.y-o);if(side){c.moveTo(R.x+R.w+o,my-hy);c.lineTo(R.x+R.w+o,my+hy)}if(q>.9)for(const x of[R.x,R.x+R.w]){c.moveTo(x-t,R.y-o+t);c.lineTo(x+t,R.y-o-t);c.moveTo(x,R.y-o+t+2);c.lineTo(x,R.y-4)}
   if(q>.9&&side)for(const y of[R.y,R.y+R.h]){c.moveTo(R.x+R.w+o-t,y+t);c.lineTo(R.x+R.w+o+t,y-t);c.moveTo(R.x+R.w+4,y);c.lineTo(R.x+R.w+o+t,y)}c.stroke();c.restore()}
 const roomLeft=()=>SH-(SH*.1+28)-166;
 const mainBox=a=>{if(PORT){const h=Math.min((W-44)/a,roomLeft()*.58);return box(16,SH*.1+28,h*a,h)}const h=Math.min(H*.72,W*.6/a),w=h*a;return box(W-w-64,(H-h)/2+8,w,h)};
-const insetBox=(a,M)=>{if(PORT){const h=Math.min(roomLeft()-M.h-16,(W-44)/a),w=h*a;return box(16,M.y+M.h+16,w,h)}const w=Math.min(M.x-48-64,W*.26),h=w/a;return box(48,M.y,w,h)};
+const insetBox=(a,M)=>{if(PORT){const h=Math.min(roomLeft()-M.h-16,(W-44)/a),w=h*a;return box(16,M.y+M.h+16,w,h)}const l=W<800?16:48,w=Math.min(M.x-l-(LOW()?20:64),W*.26),h=w/a;return box(l,M.y,w,h)};
 function label(c,x,y,t,after){c.font=FONT(PORT?17:23);c.textAlign='left';c.textBaseline='middle';const w=c.measureText(t).width+(PORT?18:26),h=PORT?29:40;c.fillStyle=after?C.amber:'#fff';c.fillRect(x,y,w,h);c.fillStyle=C.navy;c.fillText(t,x+(PORT?9:13),y+h*.54)}
 /* print-dot circle growing from a point, revealing whatever draw() paints */
 function dotReveal(c,cx,cy,t,draw){
   if(t<=0)return;const e=smooth(t),far=Math.hypot(Math.max(cx,W-cx),Math.max(cy,H-cy)),g=PORT?18:26,f=e*(far+g*8);
-  if(t>=1){draw(c);return}if(QUAL.low){c.save();c.beginPath();c.arc(cx,cy,f,0,TAU);c.clip();draw(c);c.restore();return}
+  if(t>=1){draw(c);return}if(QUAL.low||/ OS (15_[0-3]|17_[0-3])\D/.test(navigator.userAgent)){c.save();c.beginPath();c.arc(cx,cy,f,0,TAU);c.clip();draw(c);c.restore();return}
   const a=scratch(),x=a.getContext('2d');x.setTransform(DP,0,0,DP,0,0);x.globalCompositeOperation='source-over';x.clearRect(0,0,W,H);draw(x);x.globalCompositeOperation='destination-in';x.fillStyle='#000';
   x.beginPath();const ca=Math.cos(.26),sa=Math.sin(.26),R=Math.hypot(W,H)/2+g,in0=f-g*8;if(in0>0){x.moveTo(cx+in0+g,cy);x.arc(cx,cy,in0+g*.6,0,TAU)}
   for(let v=-R;v<R;v+=g)for(let u=-R;u<R;u+=g){const px=W/2+u*ca-v*sa,py=H/2+u*sa+v*ca;if(px<-g||px>W+g||py<-g||py>H+g)continue;const d=Math.hypot(px-cx,py-cy);if(d<in0||d>f)continue;const q=cl((f-d)/(g*8))*g*.76;x.moveTo(px+q,py);x.arc(px,py,q,0,TAU)}
@@ -604,15 +609,16 @@ function job(c,r,o){
   return{v0,P,R}}
 /* the same job on a phone: whole photos from the first moment. The work goes on inside the frame, and how it was stays underneath */
 function jobHung(c,r,o){
-  const m=meta(o.key),as=m.w/m.h,B=m.rect,bA=as*(B[2]-B[0])/(B[3]-B[1]),tall=as<1,U=wallBox(),F0=tall?fitIn(bA,U):twoUp(bA,bA)[0],F1=tall?fitIn(as,U):twoUp(as,bA)[0],pull=inOut(seg(o.q,.68,.84)),R=lr(F0,F1,pull),P=lr(spanOf(B,F0),F1,pull),w=seg(o.q,.03,.6),done=flip(r,o.key+'D',o.q>.63,r.dt,.55);let over;
-  inFrame(c,R,x=>{const L=FULL(),Q=box(P.x-R.x,P.y-R.y,P.w,P.h);
+  const m=meta(o.key),as=m.w/m.h,B=m.rect,bA=as*(B[2]-B[0])/(B[3]-B[1]),tall=as<1,U=wallBox(),two=tall||o.late?1:smooth(flip(r,o.key+'C',o.q>.26,r.dt,.45)),ck=o.card||o.key,cA=o.card?shape(ck):bA,F0=tall?fitIn(bA,U):twoUp(bA,bA)[0],F1=tall?fitIn(as,U):twoUp(as,cA)[0],pull=inOut(seg(o.q,.68,.84)),R=lr(F0,F1,pull),P=lr(spanOf(B,F0),F1,pull),w=seg(o.q,.03,.6),done=flip(r,o.key+'D',o.q>.63,r.dt,.55);let over;
+  c.save();c.globalAlpha=two;if(two>0)inFrame(c,R,x=>{const L=FULL(),Q=box(P.x-R.x,P.y-R.y,P.w,P.h);
     if(!o.ghost&&done<1)pic(x,o.key,0,Q,L);
     if(done<1)over=o.work(x,Q,L,w,B);
-    if(done>0){x.globalAlpha=smooth(done);pic(x,o.key,1,Q,L);x.globalAlpha=1;if(done<1&&o.glow){x.fillStyle=`rgba(255,214,107,${.42*Math.sin(done*Math.PI)})`;x.fillRect(0,0,L.w,L.h)}}});
-  frame(c,R);if(over)inFrame(c,R,over,1);
-  const q=tall||o.late?seg(o.q,.84,.95):seg(o.q,.01,.09),I=tall?box(F1.x+8,F1.y+F1.h-8-F1.w*.4/bA,F1.w*.4,F1.w*.4/bA):twoUp(as,bA)[1];
-  if(q>0){c.save();c.globalAlpha=cl(q*2);card(c,o.key,I,cl(q),0,spanOf(B,I));c.restore();if(q>=1)label(c,I.x,I.y,T('before'))}
-  if(o.q>.86)label(c,R.x,R.y,T('after'),1)}
+    if(done>0){x.globalAlpha=two*smooth(done);pic(x,o.key,1,Q,L);x.globalAlpha=two;if(done<1&&o.glow){x.fillStyle=`rgba(255,214,107,${.42*Math.sin(done*Math.PI)})`;x.fillRect(0,0,L.w,L.h)}}});
+  if(two>0)frame(c,R,two);if(over&&two>0)inFrame(c,R,over,1);c.restore();
+  const q=tall?flip(r,o.key+'I',o.q>.86,r.dt,.4):o.late?flip(r,o.key+'I',o.q>.42&&(r.m.go||0)>=1,r.dt,.4):1,I0=tall?box(F1.x+F1.w-8-F1.w*.4,F1.y+F1.h-8-F1.w*.4/bA,F1.w*.4,F1.w*.4/bA):twoUp(as,cA)[1],I=tall||o.late?I0:lr(fitIn(cA,U),I0,two);
+  if(q>0){c.save();c.globalAlpha=cl(q*2);card(c,ck,I,cl(q),o.card?1:0,o.card?I:spanOf(B,I));c.restore();if(q>=1)label(c,I.x,I.y,T('before'))}
+  const b=tall||o.late?1-smooth(seg(w,.1,.24)):0;if(b>0){c.save();c.globalAlpha=b;label(c,R.x,R.y,T('before'));c.restore()}
+  if(o.late?q>=1:done>=1)label(c,R.x,R.y,T('after'),1)}
 /* pieces that pop into place once the work reaches them */
 function popIn(c,r,list,P,R,key,hit,state=1){
   const pt=q=>[P.x+q[0]/1000*P.w,P.y+q[1]/1000*P.h],done=new Path2D();let any=0;const mov=[];
@@ -624,8 +630,8 @@ function popIn(c,r,list,P,R,key,hit,state=1){
 const ROOM={
 /* ---- lights: the porch lanterns get switched on, then four fans are hung one after another ---- */
 lights:{need:['lantern','darkfan','ringfan','whitefan','steelfan','solar','motion'],draw(c,r,p){
-  const U=PORT?wallBox():box(W*.37,H*.09,W*.58,H*.82),g=PORT?8:16,tw=(U.w-g*3)/4,th=tw*.75,MB=box(U.x,U.y,U.w,U.h-th-g*(PORT?1.6:1.4)),fans=['darkfan','ringfan','whitefan','steelfan'],hold=key=>fitIn(shape(key),MB);
-  const on=flip(r,'lamp',p>.045,r.dt,.95),k=seg(p,.25,.32),F0=PORT?hold('lantern'):lr(FULL(),hold('lantern'),inOut(k)),go=p>.34,q=seg(p,.34,.76)*4,i=Math.min(3,Math.floor(q)),f=q>=4?1:q-i,sw=go?smooth(seg(f,.06,.56)):0,out=seg(p,.79,.83);
+  const U=PORT?wallBox():LOW()?sideBox():box(W*.37,H*.09,W*.58,H*.82),g=PORT?8:16,tw=(U.w-g*3)/4,th=tw*.75,MB=box(U.x,U.y,U.w,U.h-th-g*(PORT?1.6:1.4)),fans=['darkfan','ringfan','whitefan','steelfan'],hold=key=>fitIn(shape(key),MB);
+  const on=flip(r,'lamp',p>.045,r.dt,.95),k=seg(p,.25,.32),F0=PORT?hold('lantern'):lr(FULL(),hold('lantern'),inOut(k)),q=seg(p,.34,.76)*4,fan=glide(r,'fan',past(q,.06,1.06,2.06,3.06),.6),go=fan>0,i=Math.max(0,Math.ceil(fan)-1),sw=smooth(fan-i),out=flip(r,'out',p>.8,r.dt,.35);
   if(out<1){c.save();c.globalAlpha=1-out;
     if(!go){
       inFrame(c,F0,x=>{const R=FULL(),P=spanOf(viewFor('lantern',W/H,PORT?.5:mix(meta('lantern').focus[0],.5,smooth(seg(p,.12,.3))),.5),R),bx=P.x+.692*P.w,by=P.y+.5*P.h;
@@ -640,41 +646,39 @@ lights:{need:['lantern','darkfan','ringfan','whitefan','steelfan','solar','motio
         if(sw>0&&sw<1){const L=Math.hypot(W,H)*.62;x.save();x.globalAlpha=cl(Math.sin(sw*Math.PI)*2.4);x.translate(cx,cy);x.rotate(turn);for(let b=0;b<5;b++){x.rotate(TAU/5);x.beginPath();x.moveTo(L*.12,-9);x.lineTo(L*.26,-L*.055);x.lineTo(L*.96,-L*.075);x.quadraticCurveTo(L*1.02,0,L*.96,L*.03);x.lineTo(L*.26,L*.02);x.lineTo(L*.12,9);x.closePath();x.fillStyle='rgba(13,56,119,.93)';x.fill();x.lineWidth=2.5;x.strokeStyle='#fff';x.stroke();x.beginPath();x.moveTo(L*.28,-L*.02);x.lineTo(L*.93,-L*.03);x.lineWidth=1;x.stroke()}x.beginPath();x.arc(0,0,L*.13,0,TAU);x.fillStyle=C.bpd;x.fill();x.lineWidth=2.5;x.stroke();x.beginPath();x.arc(0,0,L*.06,0,TAU);x.stroke();x.restore()}});
       frame(c,F)}
     /* four places along the bottom: drawn on the plan until that fan is up */
-    const t=smooth(seg(p,.27,.33));if(t>0)fans.forEach((key,j)=>{const S=box(U.x+j*(tw+g),U.y+U.h-th,tw,th),B=fitIn(shape(key),S),got=flip(r,'f'+j,go&&q>j+.42,r.dt,.36),x=S.x+tw/2,y=S.y+th/2;c.save();c.globalAlpha=t*(1-out);
+    const t=smooth(seg(p,.27,.33));if(t>0)fans.forEach((key,j)=>{const S=box(U.x+j*(tw+g),U.y+U.h-th,tw,th),B=fitIn(shape(key),S),got=flip(r,'f'+j,fan>=j+1,r.dt,.36),x=S.x+tw/2,y=S.y+th/2;c.save();c.globalAlpha=t*(1-out);
       if(got<1){c.strokeStyle='#fff';c.lineWidth=PORT?1.5:2;c.strokeRect(B.x,B.y,B.w,B.h);c.translate(x,y);c.rotate(Y*.004+j);const l=B.h*.42;c.beginPath();for(let b=0;b<5;b++){const a=b*TAU/5;c.moveTo(Math.cos(a-.1)*l*.25,Math.sin(a-.1)*l*.25);c.lineTo(Math.cos(a-.2)*l,Math.sin(a-.2)*l);c.lineTo(Math.cos(a+.2)*l,Math.sin(a+.2)*l);c.lineTo(Math.cos(a+.1)*l*.25,Math.sin(a+.1)*l*.25)}c.moveTo(l*.2,0);c.arc(0,0,l*.2,0,TAU);c.stroke()}
       c.restore();if(got>0){c.save();c.globalAlpha=1-out;if(got<1){const e=back(got,1.5);c.translate(x,y);c.scale(e,e);c.translate(-x,-y)}card(c,key,B,1);if(go&&i===j&&got>=1){c.lineWidth=PORT?4:6;c.strokeStyle=C.amber;c.strokeRect(B.x,B.y,B.w,B.h)}c.restore()}});
     c.restore()}
   /* two motion lights, each with its own switch */
-  if(p>.8){const w=PORT?Math.min(U.w,(U.h-12)*2/3):U.w*.54,h=w*.75;['solar','motion'].forEach((key,j)=>{const s=flip(r,'s'+j,p>.825+j*.04,r.dt,.42),B=PORT?box(U.x+(U.w-w)/2,j?U.y+U.h-h:U.y,w,h):box(j?U.x+U.w-w:U.x,j?U.y+U.h-h:U.y,w,h);if(s<=0)return;const lit=flip(r,'l'+j,p>.88+j*.05,r.dt,.5);card(c,key,B,s);
+  if(out>0){const w=PORT?Math.min(U.w,(U.h-28)*2/3):LOW()?Math.min(U.w*.49,U.h/.75):U.w*.54,h=w*.75;['solar','motion'].forEach((key,j)=>{const s=flip(r,'s'+j,p>.802&&(j?(r.m.s0||0)>=1:(r.m.out||0)>.6),r.dt,.42),B=PORT?box(U.x+(U.w-w)/2,j?U.y+U.h-h:U.y,w,h):box(j?U.x+U.w-w:U.x,j?U.y+U.h-h:U.y,w,h);if(s<=0)return;const lit=flip(r,'l'+j,s>=1,r.dt,.5);card(c,key,B,s);
     if(lit<1){c.fillStyle=`rgba(9,43,94,${.8*s*(1-(lit<.4?(Math.sin(lit*70)>0?.7:0):smooth(seg(lit,.4,1))))})`;c.fillRect(B.x,B.y,w,h)}if(s>=1)frame(c,B)})}
 }},
 /* ---- paint: a drawn room, rolled into the real one ---- */
 paint:{need:['mustard1','mustard2','green1','green2','hall1','hall2','hall3'],draw(c,r,p){
   const n=PORT?3:5,at=(key,z=1)=>{const m=meta(key);return spanOf(viewFor(key,W/H,m.focus[0],m.focus[1],z),FULL())};
   const roll=(key,under,q,col,dark,flipd)=>{ /* lanes, one after another, down then up */
-    const A=FULL(),P=at(key);under(c);const lw=W/n,x=q*n;for(let j=0;j<n;j++){const f=cl(x-j);if(f<=0)continue;const J=flipd?n-1-j:j,down=(j%2===0)!==!!flipd,e=smooth(f),y=down?-60+e*(H+120):H+60-e*(H+120),x0=J*lw,xl=J?x0-10:-9,xr=J<n-1?x0+lw+10:W+9,rag=s=>Math.sin(s*.55+J*7)*2.6+Math.sin(s*1.9+J)*1.8;
+    const A=FULL(),P=at(key);under(c);const lw=W/n,x=q*n;for(let j=0;j<n;j++){const f=cl(x-j);if(f<=0)continue;const J=flipd?n-1-j:j,down=(j%2===0)!==!!flipd,e=smooth(f),y=down?-60+e*(H+260):H+60-e*(H+260),x0=J*lw,xl=J?x0-10:-9,xr=J<n-1?x0+lw+10:W+9,rag=s=>Math.sin(s*.55+J*7)*2.6+Math.sin(s*1.9+J)*1.8;
       c.save();c.beginPath();const S=44,y0=down?-9:H+9;for(let s=0;s<=S;s++)c.lineTo(xl+rag(s),mix(y0,y,s/S));for(let s=S;s>=0;s--)c.lineTo(xr+rag(s+60),mix(y0,y,s/S));c.closePath();c.clip();pic(c,key,1,P,A);
       if(f<1){const L=H*.42,g=c.createLinearGradient(0,y,0,down?y-L:y+L);g.addColorStop(0,col);g.addColorStop(.35,col);g.addColorStop(1,dark);c.fillStyle=g;c.fillRect(xl-8,down?y-L:y,xr-xl+16,L)}c.restore();
-      if(f<1){r.noise=1;roller(c,x0+lw/2,y,lw*1.02,col,y)}}};
+      if(f<1){r.noise=1;if(y>-26)roller(c,x0+lw/2,y,lw*1.02,col,y)}}};
   const strip3=(c2)=>{ /* the hallway, in the order it happened */
-    const q=seg(p,.7,.97),ks=['hall1','hall2','hall3'];if(PORT){const x=q<.5?inOut(seg(q,.1,.42)):1+inOut(seg(q,.58,.92)),U=wallBox();ks.forEach((key,i)=>{const B=fitIn(shape(key),U);B.x+=(i-x)*W*.93;if(B.x>W||B.x+B.w<0)return;pic(c2,key,1,B,B);frame(c2,B)})}
-    else{const g=22,h=H*.76,w=Math.min(h*.72,(W-96-g*2)/3),x0=(W-w*3-g*2)/2;ks.forEach((key,i)=>{const e=i?back(seg(q,-.04+i*.3,.16+i*.3),1.1):1;if(e<=0)return;const B=box(x0+i*(w+g),H*.1+(1-e)*H,w,h),m=meta(key);clipTo(c2,B,()=>pic(c2,key,1,spanOf(viewFor(key,w/h,m.focus[0],m.focus[1]),B),B));frame(c2,B,cl(e))})}};
-  const amber=x=>roll('mustard1',y=>pic(y,'mustard1',2,at('mustard1'),FULL()),seg(p,.03,.33),'#a9690c','rgba(169,105,12,0)'),green=x=>roll('green1',y=>pic(y,'mustard1',1,at('mustard1'),FULL()),seg(p,.4,.6),'#23463a','rgba(35,70,58,0)',1);
-  const walls=x=>{if(!PORT)return p<.4?amber(x):green(x);const M=twoUp(shape('mustard1'),shape('mustard2')),G=twoUp(shape('green1'),shape('green2')),F=lr(M[0],G[0],smooth(seg(p,.39,.42)));inFrame(x,F,p<.4?amber:green);frame(x,F);
-    const a=flip(r,'c0',p>.3&&p<.42,r.dt,.36),b=flip(r,'c1',p>.56,r.dt,.42);if(p<.42)card(x,'mustard2',M[1],a);else card(x,'green2',G[1],b)};
-  if(p<.62)walls(c);else push(c,seg(p,.64,.7),walls,x=>{if(!PORT)x.clearRect(0,0,W,H);strip3(x)},1);
+    const q=seg(p,.7,.97),ks=['hall1','hall2','hall3'];if(PORT){const x=eased(glide(r,'hall',past(q,.3,.66))),U=wallBox();ks.forEach((key,i)=>{const B=fitIn(shape(key),U);B.x+=(i-x)*W*1.06;if(B.x>W||B.x+B.w<0)return;pic(c2,key,1,B,B);frame(c2,B)})}
+    else{const S=LOW()&&sideBox(),g=S?14:22,w=S?Math.min(S.h*.72,(S.w-g*2)/3):Math.min(H*.76*.72,(W-96-g*2)/3),h=S?w/.72:H*.76,x0=S?S.x+S.w-w*3-g*2:(W-w*3-g*2)/2,yy=S?S.y+(S.h-h)/2:H*.1;ks.forEach((key,i)=>{const e=i?back(seg(q,-.04+i*.3,.16+i*.3),1.1):1;if(e<=0)return;const B=box(x0+i*(w+g),yy+(1-e)*H,w,h),m=meta(key);clipTo(c2,B,()=>pic(c2,key,1,spanOf(viewFor(key,w/h,m.focus[0],m.focus[1]),B),B));frame(c2,B,cl(e))})}};
+  const amber=x=>roll('mustard1',y=>pic(y,'mustard1',2,at('mustard1'),FULL()),seg(p,.03,.33),'#a9690c','rgba(169,105,12,0)'),green=x=>roll('green1',y=>pic(y,PORT?'green1':'mustard1',PORT?2:1,at(PORT?'green1':'mustard1'),FULL()),seg(p,.42,.6),'#23463a','rgba(35,70,58,0)',1);
+  const walls=x=>{if(!PORT)return p<.4?amber(x):green(x);const M=twoUp(shape('mustard1'),shape('mustard2')),G=twoUp(shape('green1'),shape('green2')),a=flip(r,'c0',p>.3,r.dt,.36),b=flip(r,'c1',p>.56,r.dt,.42);push(x,glide(r,'col',past(p,.385)),y=>{inFrame(y,M[0],amber);frame(y,M[0]);card(y,'mustard2',M[1],a)},y=>{inFrame(y,G[0],green);frame(y,G[0]);card(y,'green2',G[1],b)})};
+  show(c,glide(r,'at',past(p,.66)),[walls,x=>{if(!PORT)x.clearRect(0,0,W,H);strip3(x)}],1);
 }},
 /* ---- kitchen: every tile goes up where it sits in the photo ---- */
 kitchen:{need:['sink','stove','hex1','hex2'],draw(c,r,p){
   const wall=(key,q,pan)=>x=>{const L=r.m['c'+key]||(r.m['c'+key]=cells(TILE[key]));const mx=Math.max(...L.map(s=>s.r));job(x,r,{key,q,pan,glow:1,work(c2,P,R,w,v0){
       const edge=TALL()?mix(-40,(v0[0]+(v0[2]-v0[0])*mix(.55,1.35,w))*1000,seg(w,0,.12)):mix(-60,1250,w);popIn(c2,r,L,P,R,key,s=>edge>s.cx+(mx-s.r)*22+((s.i*37+s.r*61)%50))}})};
-  if(p<.47)wall('sink',seg(p,0,.45),[.1,.9])(c);
-  else if(p<.9)push(c,seg(p,.47,.52),wall('sink',1,[.1,.9]),wall('stove',seg(p,.51,.88),[.16,.8]));
-  else if(PORT){const two=twoUp(shape('hex1'),shape('hex2'));push(c,seg(p,.9,.93),wall('stove',1,[.16,.8]),x=>{inFrame(x,two[0],y=>{paper(y,0,0,W,H,19,0,0);comb(y,seg(p,.92,.98))});frame(x,two[0]);card(x,'hex2',two[1],flip(r,'hx',p>.965,r.dt,.42))})}
-  else{wall('stove',1,[.16,.8])(c);comb(c,seg(p,.9,.985))}
+  const sink=wall('sink',seg(p,0,.45),[.1,.9]),stove=wall('stove',seg(p,.51,.88),[.16,.8]);
+  if(PORT){const two=twoUp(shape('hex1'),shape('hex2')),t=flip(r,'cb',p>.905,r.dt,1.3);show(c,glide(r,'at',past(p,.49,.905)),[sink,stove,x=>{inFrame(x,two[0],y=>{paper(y,0,0,W,H,19,0,0);comb(y,t)});frame(x,two[0]);card(x,'hex2',two[1],flip(r,'hx',t>=1,r.dt,.42))}])}
+  else{show(c,glide(r,'at',past(p,.49)),[sink,stove]);const t=flip(r,'cb',p>.91,r.dt,1.3);if(t>0)comb(c,t)}
   /* honeycomb turn into the hex tile kitchen */
   function comb(c,t){const m=meta('hex1'),P=spanOf(viewFor('hex1',W/H,mix(.42,.6,seg(p,.9,1)),m.focus[1]),FULL()),s=PORT?34:64,dx=s*Math.sqrt(3),R=FULL();c.save();c.beginPath();const rim=new Path2D();
-    for(let j=-1,y=0;y<H+s*2;y+=s*1.5,j++)for(let x=(j&1?dx/2:0)-dx;x<W+dx;x+=dx){const q=cl(t*2.3-(x/W*.6+(1-y/H)*.7));if(q<=0)continue;const z=s*back(q,1.4)*1.03;for(let a=0;a<6;a++){const X=x+Math.cos(a*TAU/6+TAU/12)*z,Y=y+Math.sin(a*TAU/6+TAU/12)*z;a?c.lineTo(X,Y):c.moveTo(X,Y);if(q<1){a?rim.lineTo(X,Y):rim.moveTo(X,Y)}}c.closePath();if(q<1)rim.closePath()}
+    for(let j=-1,y=0;y<H+s*2;y+=s*1.5,j++)for(let x=(j&1?dx/2:0)-dx;x<W+dx;x+=dx){const q=cl(t*2.5-(x/W*.6+(1-y/H)*.7));if(q<=0)continue;const z=s*back(q,1.4)*1.03;for(let a=0;a<6;a++){const X=x+Math.cos(a*TAU/6+TAU/12)*z,Y=y+Math.sin(a*TAU/6+TAU/12)*z;a?c.lineTo(X,Y):c.moveTo(X,Y);if(q<1){a?rim.lineTo(X,Y):rim.moveTo(X,Y)}}c.closePath();if(q<1)rim.closePath()}
     c.clip();pic(c,'hex1',1,P,R);c.restore();c.lineWidth=2.5;c.strokeStyle='#fff';c.stroke(rim)}
 }},
 /* ---- floors: planks slide home one at a time ---- */
@@ -692,27 +696,27 @@ floors:{need:['oak1','oak2','redfloor2','redfloor1'],draw(c,r,p){
     for(let i=0;i<n;i++){const f=cl(q*(n+3)/3.4-i/3.4*1.0),e=outC(f);if(f<=0)continue;const X=j=>mix(-W*1.4,W*1.02,j/n),lx=(j,y)=>vx+(X(j)-vx)*(y-vy)/(yb-vy),y0=mix(H*1.05,top,e);x.save();poly(x,[[lx(i,y0)-.6,y0],[lx(i+1,y0)+.6,y0],[lx(i+1,H+20)+.6,H+20],[lx(i,H+20)-.6,H+20]]);x.save();x.clip();pic(x,'redfloor2',1,P2,A);x.restore();if(f<1){x.lineWidth=2;x.strokeStyle='#fff';x.stroke()}x.restore()}
     if(q>=1)pic(x,'redfloor2',1,P2,A)};
   /* on a phone his four best floors go by one at a time, each as large as the screen allows and never cut */
-  if(PORT){const U=wallBox(),at=inOut(seg(p,.31,.38))+inOut(seg(p,.46,.53))+inOut(seg(p,.76,.83));['oak1','oak2','redfloor2','redfloor1'].forEach((key,i)=>{const B=i?fitIn(shape(key),U):oakFrame();B.x+=(i-at)*W*.985;if(B.x>W+20||B.x+B.w<-20)return;
-      if(i===0)inFrame(c,B,oakScene,1);else if(i===2)inFrame(c,B,strips);else pic(c,key,1,B,B);frame(c,B,i?1:smooth(seg(p,0,.02)))});return}
+  if(PORT){const U=wallBox(),at=eased(glide(r,'at',past(p,.33,.49,.67)));['oak1','oak2','redfloor2','redfloor1'].forEach((key,i)=>{const B=i?fitIn(shape(key),U):oakFrame();B.x+=(i-at)*W*1.06;if(B.x>W+20||B.x+B.w<-20)return;
+      if(i===0)inFrame(c,B,oakScene,1);else pic(c,key,1,B,B);frame(c,B,i?1:smooth(seg(p,0,.02)))});return}
   /* on a wide screen the oak fills it, then the red-brown floor hangs side by side from both ends */
-  const red=x=>{const g=26,h=Math.min(H*.76,(W*.9-g)/2/.75),w=h*.75,y=Math.max(84,(H-h)*.4),x0=(W-w*2-g)/2,B=box(x0,y,w,h);inFrame(x,B,strips);frame(x,B);card(x,'redfloor1',box(x0+w+g,y,w,h),flip(r,'r1',p>.68,r.dt,.45))};
-  if(p<.42)oakScene(c);else push(c,seg(p,.42,.47),oakScene,red);
+  const red=x=>{const S=LOW()&&sideBox(),g=S?18:26,h=S?Math.min(S.h,(S.w-g)/2/.75):Math.min(H*.76,(W*.9-g)/2/.75),w=h*.75,y=S?S.y:Math.max(84,(H-h)*.4),x0=S?S.x+S.w-w*2-g:(W-w*2-g)/2,B=box(x0,y,w,h);inFrame(x,B,strips);frame(x,B);card(x,'redfloor1',box(x0+w+g,y,w,h),flip(r,'r1',p>.68,r.dt,.45))};
+  show(c,glide(r,'at',past(p,.445)),[oakScene,red]);
 }},
 /* ---- patios: a new coat, poured, then stone by stone ---- */
-patios:{need:['red','stamp','redwalk'],draw(c,r,p){
-  const pour=q=>x=>job(x,r,{key:'red',q,pan:[.3,.72],fy:.7,work(c2,P,R,w){if(w<=0)return;const n=26,f=i=>{const u=i/n;return 372+mix(-90,800,smooth(w))+Math.sin(u*9+1)*34+Math.sin(u*21+w*7)*16+Math.sin(u*4.2+w*5)*52},a=[];for(let i=0;i<=n;i++)a.push([P.x+i/n*P.w,P.y+f(i)/1000*P.h]);
+patios:{need:['red','redold','stamp','redwalk'],draw(c,r,p){
+  const pour=q=>x=>job(x,r,{key:'red',card:'redold',q,pan:[.3,.72],fy:.7,work(c2,P,R,w){if(w<=0)return;const n=26,f=i=>{const u=i/n;return 372+mix(-90,800,smooth(w))+Math.sin(u*9+1)*34+Math.sin(u*21+w*7)*16+Math.sin(u*4.2+w*5)*52},a=[];for(let i=0;i<=n;i++)a.push([P.x+i/n*P.w,P.y+f(i)/1000*P.h]);
       const line=()=>{c2.moveTo(...a[0]);for(let i=1;i<a.length;i++){const o=a[i-1],b=a[i];c2.quadraticCurveTo(o[0],o[1],(o[0]+b[0])/2,(o[1]+b[1])/2)}c2.lineTo(...a[n])};
-      c2.save();c2.beginPath();line();c2.lineTo(P.x+P.w,-99);c2.lineTo(P.x,-99);c2.closePath();c2.clip();pic(c2,'red',1,P,R);c2.lineJoin='round';c2.beginPath();line();c2.lineWidth=PORT?34:46;c2.strokeStyle='rgba(120,14,8,.5)';c2.stroke();c2.beginPath();line();c2.lineWidth=PORT?16:22;c2.strokeStyle='#c8331f';c2.stroke();c2.restore();
-      c2.save();c2.translate(0,PORT?-7:-10);c2.beginPath();line();c2.lineWidth=PORT?3:4;c2.strokeStyle='rgba(255,255,255,.85)';c2.stroke();c2.restore();if(w<1)r.noise=1}});
+      c2.save();c2.beginPath();line();c2.lineTo(P.x+P.w,-99);c2.lineTo(P.x,-99);c2.closePath();c2.clip();pic(c2,'red',1,P,R);c2.beginPath();[[0,425],[100,425],[111,500],[543,448],[548,395],[1000,610],[1000,1000],[0,1000]].forEach((q,i)=>c2[i?'lineTo':'moveTo'](P.x+q[0]/1000*P.w,P.y+q[1]/1000*P.h));c2.closePath();c2.clip();c2.lineJoin='round';c2.beginPath();line();c2.lineWidth=PORT?34:46;c2.strokeStyle='rgba(120,14,8,.5)';c2.stroke();c2.beginPath();line();c2.lineWidth=PORT?16:22;c2.strokeStyle='#c8331f';c2.stroke();c2.restore();
+      c2.save();c2.beginPath();[[0,425],[100,425],[111,500],[543,448],[548,395],[1000,610],[1000,1000],[0,1000]].forEach((q,i)=>c2[i?'lineTo':'moveTo'](P.x+q[0]/1000*P.w,P.y+q[1]/1000*P.h));c2.closePath();c2.clip();c2.translate(0,PORT?-7:-10);c2.beginPath();line();c2.lineWidth=PORT?3:4;c2.strokeStyle='rgba(255,255,255,.85)';c2.stroke();c2.restore();if(w<1)r.noise=1}});
   const stone=q=>x=>{const L=r.m.st||(r.m.st=stones());job(x,r,{key:'stamp',q,pan:[.2,.72],fy:.55,work(c2,P,R,w,v0){const u=TALL()?(v0[0]+(v0[2]-v0[0])*mix(-.2,1.5,w))*1000:mix(-120,1300,w);popIn(c2,r,L,P,R,'stamp',s=>u>s.cx+s.j*110+(1000-s.cy)*.07)}})};
-  const walk=hung('redwalk',x=>{const t=seg(p,.88,.99),P=spanOf(viewFor('redwalk',W/H,.5,mix(.35,.6,t),PORT?1:1.02),FULL()),A=FULL(),n=9;pic(x,'redwalk',2,P,A);for(let i=0;i<n;i++){const f=outC(cl(t*2.2-(n-1-i)*.13));if(f<=0)continue;const h=H/n;clipTo(x,box(i%2?W*(1-f):0,i*h-.5,W*f,h+1),()=>pic(x,'redwalk',1,P,A))}});
-  if(p<.43)pour(seg(p,0,.41))(c);else if(p<.84)push(c,seg(p,.43,.485),pour(1),stone(seg(p,.475,.82)));else push(c,seg(p,.84,.895),stone(1),walk);
+  const walk=hung('redwalk',x=>{const t=flip(r,'walk',p>.87,r.dt,1.1),P=spanOf(viewFor('redwalk',W/H,.5,mix(.35,.6,t),PORT?1:1.02),FULL()),A=FULL(),n=9;pic(x,'redwalk',2,P,A);for(let i=0;i<n;i++){const f=outC(cl(t*2.2-(n-1-i)*.13));if(f<=0)continue;const h=H/n;clipTo(x,box(i%2?W*(1-f):0,i*h-.5,W*f,h+1),()=>pic(x,'redwalk',1,P,A))}});
+  show(c,glide(r,'at',past(p,.455,.865)),[pour(seg(p,0,.41)),stone(seg(p,.475,.82)),walk]);
 }},
 /* ---- yards: strip raked, path cleared ---- */
 yards:{need:['curb','path'],draw(c,r,p){
-  const blow=(key,q,pan)=>x=>job(x,r,{key,q,pan,ghost:1,work(c2,P,R,w){sweep(c2,r,key,P,R,w*1.75-.25,1);if(w>0&&w<1)r.noise=1}});
-  const rake=q=>x=>job(x,r,{key:'curb',q,pan:[.5,.44],fy:.45,work(c2,P,R,w){const y=mix(-70,H+130,smooth(w)),n=PORT?15:26,tw=W/n;c2.save();c2.beginPath();c2.moveTo(0,-9);c2.lineTo(W,-9);for(let i=n;i>0;i--){c2.lineTo(i*tw,y-26);c2.lineTo((i-.5)*tw,y)}c2.lineTo(0,y-26);c2.closePath();c2.clip();pic(c2,'curb',1,P,R);c2.restore();if(w>0&&w<1){r.noise=1;raker(c2,W*.5+Math.sin(w*16)*W*.03,y,W*1.04,n)}}});
-  if(p<.5)rake(seg(p,0,.49))(c);else push(c,seg(p,.5,.57),rake(1),blow('path',seg(p,.56,1),[.55,.55]));
+  const blow=(key,q,pan)=>x=>job(x,r,{key,q,pan,ghost:1,work(c2,P,R,w){sweep(c2,r,key,P,R,flip(r,key+'W',w>.1,r.dt,1.5)*1.75-.25,1);if(w>0&&w<1)r.noise=1}});
+  const rake=q=>x=>job(x,r,{key:'curb',q,pan:[.5,.44],fy:.45,work(c2,P,R,w){if(w<=0)return;const y=mix(PORT?78:-70,H+130,smooth(w)),n=PORT?15:26,tw=W/n;c2.save();c2.beginPath();c2.moveTo(0,-9);c2.lineTo(W,-9);for(let i=n;i>0;i--){c2.lineTo(i*tw,y-26);c2.lineTo((i-.5)*tw,y)}c2.lineTo(0,y-26);c2.closePath();c2.clip();pic(c2,'curb',1,P,R);c2.restore();const a=flip(r,'rk',y<H-6,r.dt,.25);if(a>0){if(w<1)r.noise=1;c2.save();c2.globalAlpha=a;raker(c2,W*.5+Math.sin(w*16)*W*.03,y,W*1.04,n);c2.restore()}}});
+  show(c,glide(r,'at',past(p,.53)),[rake(seg(p,0,.49)),blow('path',seg(p,.56,1),[.55,.55])]);
 }}};
 
 /* the before picture leaves in leaf-shaped pieces as lead passes over it; the after is underneath */
@@ -750,7 +754,7 @@ function boards(c,r,key,P,q){
 ROOM.trim={need:['oakroom1','oakroom2'],draw(c,r,p){
   const one=hung('oakroom1',x=>boards(x,r,'oakroom1',spanOf(viewFor('oakroom1',W/H,.6,.66),FULL()),seg(p,.08,.4)),1);
   const two=hung('oakroom2',x=>boards(x,r,'oakroom2',spanOf(viewFor('oakroom2',W/H,.5,.76),FULL()),seg(p,.55,.94)),1);
-  push(c,seg(p,.46,.54),one,two)}};
+  show(c,glide(r,'at',past(p,.5)),[one,two])}};
 
 /* the TV mount: wall plate, arm, television */
 const MOUNT=(()=>{const g=[
@@ -773,14 +777,14 @@ const JUNK=[[[580,95],[765,108],[765,262],[683,268],[680,225],[655,208],[585,215
  .map((p,i)=>{const o=p.map(q=>[180+q[0]*.3125,11.8+(380+q[1]*.41166)*.9882]),x=o.map(q=>q[0]),y=o.map(q=>q[1]),x0=Math.min(...x),x1=Math.max(...x),y0=Math.min(...y),y1=Math.max(...y);return{p:o,from:[[0,-72],[50,-60],[0,-72],[0,-48],[65,0],[45,0],[0,48],[36,0],[-50,0]][i],cx:(x0+x1)/2,cy:(y0+y1)/2,w:x1-x0,h:y1-y0,i}});
 ROOM.trash={need:['front'],draw(c,r,p){
   job(c,r,{key:'front',q:p,pan:[.5,.5],fy:.5,ghost:1,late:1,work(c2,P,R,w){
-    const k=PORT?W/480:Math.min(1.7,W/900),LEN=304*k,yG=PORT?H+16+134*k:H-92,X0=PORT?W*.5-LEN*.5:W*.46-LEN*.5,X=w<.4?mix(-LEN-50,X0,outC(seg(w,0,.17))):mix(X0,W+70,inC(seg(w,.68,1))),go=(X-X0)/(W+70-X0),pt=onPic(P),land=JUNK.length;
+    const k=PORT?W/480:Math.min(1.7,W/900),LEN=304*k,yG=PORT?H+16+134*k:H-92,X0=PORT?W*.5-LEN*.5:W*.46-LEN*.5,X=w<.4?mix(-LEN-50,X0,outC(seg(w,0,.17))):mix(X0,W+70,inC(flip(r,'go',w>.68,r.dt,1.4))),go=(X-X0)/(W+70-X0),pt=onPic(P),land=JUNK.length;
     sweep(c2,r,'front',P,R,w>.68?mix(X0/W-.1,1.56,cl(go)):-1,2,()=>JUNK.forEach((s,j)=>{if(w<=.19+j*.043)return;c2.save();poly(c2,s.p.map(pt));c2.clip();pic(c2,'front',0,box(P.x-s.from[0]/1000*P.w,P.y-s.from[1]/1000*P.h,P.w,P.h),FAR());c2.restore()}));
     const haul=c2=>{const load=[];let bump=0;
     JUNK.forEach((s,j)=>{const t=seg(w,.19+j*.043,.19+j*.043+.13);if(t<=0){return}const a=s.p.map(pt);
       const f=flip(r,'j'+j,t>=1,r.dt,.25);bump+=Math.sin(f*Math.PI);
-      const A=pt([s.cx,s.cy]),slot=[24+(j*37)%128,-(j<4?92:j<7?108:122)-(j%2)*7],size=Math.max(s.w/1000*P.w,s.h/1000*P.h),z=mix(1,Math.min(1.25,(j<3?54:36)*k/size),smooth(t))+(t<1?.55*Math.sin(Math.PI*t):0),e=t<1?smooth(t):1,B=[X+slot[0]*k,yG+slot[1]*k],x=mix(A[0],B[0],e),y=mix(A[1],B[1],e*e)-Math.sin(Math.PI*t)*H*.2,turn=((j*53%10)/10-.5)*2.4*e;
+      const A=pt([s.cx,s.cy]),slot=[24+(j*37)%128,-(j<4?92:j<7?108:100)-(j%2)*7],size=Math.max(s.w/1000*P.w,s.h/1000*P.h),z=mix(1,Math.min(1.25,(j<3?54:36)*k/size),smooth(t))+(t<1?.55*Math.sin(Math.PI*t):0),e=t<1?smooth(t):1,B=[X+slot[0]*k,yG+slot[1]*k],x=mix(A[0],B[0],e),y=mix(A[1],B[1],e*e)-Math.sin(Math.PI*t)*H*.2,turn=((j*53%10)/10-.5)*2.4*e;
       load.push(()=>{c2.save();c2.translate(x,y);c2.rotate(turn);c2.scale(z,z);c2.translate(-A[0],-A[1]);poly(c2,a);c2.save();c2.clip();pic(c2,'front',0,P,FAR());c2.restore();c2.lineWidth=(t<1?3:2)/z;c2.lineJoin='round';c2.strokeStyle=t<1?'#fff':C.navy;c2.stroke();c2.restore()})});
-    if(w>.68&&w<1)r.noise=1;if(w>0&&w<1)truck(c2,X,yG+Math.min(1,bump)*3*k,k,X/k/25,()=>{const air=[];load.forEach((f,j)=>{const t=seg(w,.19+j*.043,.19+j*.043+.13);if(t>=1)f();else air.push(f)});return()=>air.forEach(f=>f())})};
+    if(w>.68&&w<1)r.noise=1;if(w>0&&(r.m.go||0)<1)truck(c2,X,yG+Math.min(1,bump)*3*k,k,X/k/25,()=>{const air=[];load.forEach((f,j)=>{const t=seg(w,.19+j*.043,.19+j*.043+.13);if(t>=1)f();else air.push(f)});return()=>air.forEach(f=>f())})};
     if(PORT)return haul;haul(c2)}})}};
 /* his truck, side on. x is the tailgate, y the ground. load() draws what is in the bed and gives back what is still in the air */
 function truck(c,x,y,k,spin,load){
@@ -842,7 +846,7 @@ function drawBand(b,t){
 }
 /* The same comic for phones too old for the 3D one: flat pages that fold over. Same controls, same pages. */
 function makeFlat(cv){
-  const c=cv.getContext('2d'),N=SPREADS.length,TW=innerWidth<800?1080:1440,pages=new Map();let W=1,H=1,D=1,cover=null;
+  const c=cv.getContext('2d'),N=SPREADS.length,TW=TOUCH?1080:1440,pages=new Map();let W=1,H=1,D=1,cover=null;
   const get=k=>{const p=pages.get(k);if(p)p.used=performance.now();return p&&p.a};
   const face=(j,right)=>right?(j===0?[cover,0,1]:[get(j-1),.5,.5]):[get(j),0,.5];
   const page=(f,x,y,w,h)=>{const[a,u,q]=f;if(a)c.drawImage(a,a.width*u,0,a.width*q,a.height,x,y,w,h);else{c.fillStyle='#f3f1ea';c.fillRect(x,y,w,h)}};
@@ -877,7 +881,11 @@ const snd=(()=>{let ac=null,on=false,nb,rg,last=0;
 let Y=0,MAXY=1,raf=0,lastT=0,running=false,dirty=true,lastMove=0,vy=0,A=null,book=null,introAt=0,slow=0,endKey=0,late=31,pace=16,trial=null,tidied=0;
 const rooms=[],bands=[],byId={},plv=$('#plv'),psv=$('#psv'),sheet=$('.sheet');
 const ask=()=>{if(!raf&&LIVE)raf=requestAnimationFrame(beat)};kick=()=>{dirty=true;ask()};
-const place=()=>{const y=window.pageYOffset;for(const r of rooms.concat(bands)){const b=r.el.getBoundingClientRect();r.top=b.top+y;r.h=b.height;r.w=b.width}MAXY=root.scrollHeight-window.innerHeight};
+const place=()=>{const y=window.pageYOffset;for(const r of rooms.concat(bands)){const b=r.el.getBoundingClientRect();r.top=b.top+y;r.h=b.height;r.w=b.width}MAXY=root.scrollHeight-window.innerHeight;for(const r of parts){const b=r.el.getBoundingClientRect();r.top=b.top+y;r.h=b.height}};
+/* every scene is as long as the screen is high, so all of it moves when the phone turns. Remember which part was in the middle, and how far along */
+const parts=$$('.room,.band,.est,.foot').map(el=>({el,top:0,h:0})),footAt=parts.find(r=>r.el.className==='foot');let stay=null,held=0,sizing=0;
+const spotAt=y=>{let q=null;for(const r of parts)if(r.h>2&&y+H*.5>=r.top&&(!q||r.top>=q.top))q=r;if(!q)return null;const a=y-q.top,n=q.h-H;return byId[q.el.id]?{q,pin:1,f:a<0?a/H:a>n?1+(a-n)/H:a/n}:{q,f:(a+H*.5)/q.h}};
+const backTo=({q,pin,f})=>pin?q.top+(f<0?f*H:f>1?q.h-H+(f-1)*H:f*(q.h-H)):q.top+f*q.h-H*.5;
 function fit(cv,w=W,h=H){const a=Math.round(w*DP),b=Math.round(h*DP);if(cv.width!==a||cv.height!==b){cv.width=a;cv.height=b;return true}return false}
 /* iPhones before iOS 15.4 have no word for the screen's height with Safari's bars showing, so it's measured, once per width */
 const noBars=!(window.CSS&&CSS.supports&&CSS.supports('height','100svh'));let barsAt=0;
@@ -885,29 +893,34 @@ function bars(){if(!noBars||barsAt===root.clientWidth)return;barsAt=root.clientW
 /* the headline is always two lines, so this holds before its font has landed too */
 const words=()=>{const h=$('h1',coverText);return coverText.offsetHeight-h.offsetHeight+2*parseFloat(getComputedStyle(h).fontSize)+30};
 const density=()=>{DP=Math.max(1,Math.min(window.devicePixelRatio||1,QUAL.dpr,Math.sqrt(QUAL.px/(W*H))))};
+const resized=()=>{clearTimeout(sizing);sizing=setTimeout(measure,60)},misfit=()=>root.clientWidth!==W||(plv.offsetHeight||innerHeight)!==H;
 function measure(){
-  bars();
-  const w=root.clientWidth,h=plv.offsetHeight||innerHeight,s=psv.offsetHeight||innerHeight;
+  clearTimeout(sizing);sizing=0;bars();
+  const w=root.clientWidth,h=plv.offsetHeight||innerHeight,s=psv.offsetHeight||innerHeight,now=performance.now(),spot=W&&!introAt&&(w!==W||h!==H&&!touching&&now-lastMove>300)?stay:null;
   if(w!==W||h!==H||s!==SH){W=w;H=h;SH=Math.min(s,h);PORT=W/SH<.95;density();root.classList.toggle('short',PORT&&SH<600);A=layout(W,H,SH,words());redraw();rooms.forEach(r=>{r.lp=-9})}
-  place();dirty=true;ask();
+  roomForBook();place();
+  /* iPhones ignore a page that scrolls while they turn, so say it again a little later, unless a finger has taken over */
+  if(spot){held=now+950;const go=()=>{if(performance.now()<held&&Math.abs(backTo(spot)-window.pageYOffset)>1)window.scrollTo(0,backTo(spot))};go();setTimeout(go,350);setTimeout(go,850)}
+  dirty=true;ask();
 }
 function photosFor(id){(ROOM[id].need||[]).forEach(k=>{if(PH.pairs[k])want(slugOf(k,0),0,1);else if(meta(k).plan)want(slugOf(k,2),0,1);want(slugOf(k,1),0,1)})}
 
 const redraw=()=>{dirty=true;bands.forEach(b=>{drop(b.img);b.img=null})};
 /* one heartbeat for everything that moves; it stops when nothing does */
 function beat(t){
-  raf=0;const gap=t-lastT,dt=running?cl(gap/1000,.001,.1):.016;lastT=t;
+  raf=0;if(W&&misfit()&&!root.classList.contains('looking')){if(!sizing)resized();return} /* the phone is turning: wait for the new size, or the shorter page looks like its end */
+  const gap=t-lastT,dt=running?cl(gap/1000,.001,.1):.016;lastT=t;
   /* frames running late: draw fewer pixels first, then skip the extras */
   if(running&&gap<1000){pace+=(Math.min(gap,50)-pace)*.07;if(gap>late)slow+=gap>70&&gap<180?2:1;else if(slow>0)slow-=.5}
   /* a phone on low power shows every page at 30 frames a second, however light it is. If fewer pixels didn't help, that's why, so they're given back */
   if(trial&&running&&++trial.n>50){if(trial.pace<42&&pace>trial.pace*.87){late=44;QUAL.dpr=trial.dpr;QUAL.bits=trial.bits;QUAL.hd=trial.hd;density();redraw()}trial=null;slow=0}
   if(slow>26&&!introAt&&!trial){slow=0;if(DP>1){if(late<40)trial={n:0,pace,dpr:QUAL.dpr,bits:QUAL.bits,hd:QUAL.hd};QUAL.dpr=DP=Math.max(1,DP*.78);QUAL.bits*=.7;QUAL.hd=false;redraw()}else if(!QUAL.low){QUAL.low=true;QUAL.bits=.4}}
-  const y0=Y;Y=window.pageYOffset;vy+=((Y-y0)/dt/H-vy)*.25;let more=false;
+  const y0=Y;Y=window.pageYOffset;if(performance.now()>held&&!misfit())stay=spotAt(Y);vy+=((Y-y0)/dt/H-vy)*.25;let more=false;
   if(sheet)sheet.style.transform='translate3d(0,'+(-(Y*.32)%720)+'px,0)';
   const d=dirty;dirty=false;
   for(const r of rooms){
     const near=Y>r.top-H*2.4&&Y<r.top+r.h+H*1.4,on=Y>r.top-H&&Y<r.top+r.h;
-    if(near&&!r.near&&ROOM[r.id])photosFor(r.id);if(on&&!r.on&&r.id!=='book'){const n=rooms[rooms.indexOf(r)+1];if(n&&ROOM[n.id]&&!QUAL.low)setTimeout(()=>photosFor(n.id),350)}if(!near&&r.near){if(r.cv){r.cv.width=r.cv.height=1;r.lp=-9}else if(r.id==='book'&&book&&W<800)book.freePages()}r.near=near;
+    if(near&&!r.near&&ROOM[r.id])photosFor(r.id);if(on&&!r.on&&r.id!=='book'){const n=rooms[rooms.indexOf(r)+1];if(n&&ROOM[n.id]&&!QUAL.low)setTimeout(()=>photosFor(n.id),350)}if(!near&&r.near){if(r.cv){r.cv.width=r.cv.height=1;r.lp=-9}else if(r.id==='book'&&book&&TOUCH)book.freePages()}r.near=near;
     if(!on){if(r.on){r.on=false;r.off&&r.off()}continue}
     const raw=(Y-r.top)/Math.max(1,r.h-H);if(!r.on){r.on=true;r.p=raw;r.lp=-9}
     const e=raw-r.p;if(Math.abs(e)*(r.h-H)>.4){r.p+=e*(1-Math.exp(-dt*15));more=true}else r.p=raw;
@@ -939,9 +952,17 @@ const NS=SPREADS.length,S0=1.2,ST=.36,END=S0+ST*(NS-1),HAND=END+.85,turns=new Fl
 let glc=$('#book canvas.gl'),art=$('#book canvas.art'),ac=art&&art.getContext('2d'),shown=-1,drag=null;const tilt={x:0,y:0,tx:0,ty:0};
 const hud=$('.hud'),coverText=$('.cover-text'),firstEl=$('#floors');
 const coverState={draw:1,col:1,t:0};
-function pose(s){
-  const ph=PORT?Math.min(SH*.62,W*1.17):SH*.76,pc=ph/1.5,po=PORT?W*.488:Math.min(W*.355,SH*.78/1.5),o=smooth(seg(s,.86,1.18)),show=smooth(seg(s,.55,.74))*(1-smooth(seg(s,.88,1.18))),read=smooth(seg(s,.95,1.2))*(1-smooth(seg(s,END+.02,END+.16)));
-  return{px:mix(pc*(1-.12*show),po,o),cx:.5*(1-o),x:mix(W/2,PORT?W/2:W*.625,o),y:mix(SH*.47,PORT?SH*.55-46:SH*.51,o),rx:-.5*show-(PORT?.15:.22)*read+tilt.y,ry:.62*show+tilt.x,rz:-.09*show,float:.3*show,shadow:smooth(seg(s,.55,.72))*(1-seg(s,END+.2,END+.5)),alpha:1};
+/* On a phone the comic is as wide as the screen, as long as it fits between the words above and the words below. On a short screen the line below goes first, so the photos stay large. */
+const seatBook={w:0,y:0};
+function roomForBook(){
+  if(!PORT){root.classList.remove('tight');return}
+  const y0=$('#book .pin').getBoundingClientRect().top,q=n=>$(n).getBoundingClientRect().top-y0,a=q('.hud-t')+parseFloat(getComputedStyle($('.hud-n')).fontSize)+10+$('.hud-s').offsetHeight,b=q('.hud-b'),n=q('.hud-nav'),full=W*.488,w=Math.min(full,(b-a-14)/1.5),tight=w<W*.455,z=tight?n:b;
+  root.classList.toggle('tight',tight);seatBook.w=tight?Math.min(full,(n-a-18)/1.5):w;const h=seatBook.w*.75+6;seatBook.y=tight?(a+n)/2:Math.max(a+h,Math.min(z-h,SH*.55-46));
+}
+/* open: how far the cover has really fallen open, so the comic moves over with it */
+function pose(s,open){
+  const ph=PORT?Math.min(SH*.62,W*1.17):SH*.76,pc=ph/1.5,po=PORT?seatBook.w:Math.min(W*.355,SH*.78/1.5),o=open==null?smooth(seg(s,.86,1.18)):open,show=smooth(seg(s,.55,.74))*(1-o),read=o*(1-smooth(seg(s,END+.02,END+.16)));
+  return{px:mix(pc*(1-.12*show),po,o),cx:.5*(1-o),x:mix(W/2,PORT?W/2:W*.625,o),y:mix(SH*.47,PORT?seatBook.y:SH*.51,o),rx:-.5*show-(PORT?.15:.22)*read+tilt.y,ry:.62*show+tilt.x,rz:-.09*show,float:.3*show,shadow:smooth(seg(s,.55,.72))*(1-seg(s,END+.2,END+.5)),alpha:1};
 }
 const coverBox=v=>{const q=v.px*4.4/(4.4-.0225);return box(v.x-q/2,v.y-q*.75,q,q*1.5)};
 /* off screen the comic lets its drawing surface go */
@@ -961,11 +982,11 @@ function follow(s){
   const p=pageAt(s),d=p-at;at=p;
   if(Math.abs(d)>1.5){off=0;goal=p}
   else if(d){way=d>0?1:-1;off*=Math.exp(-Math.abs(d)/.35);const g=p+off;goal=way>0?Math.max(goal,g):Math.min(goal,g);if(Math.abs(goal-p)>1)goal=p+cl(goal-p,-1,1);off=goal-p}
-  else if(!touching&&!drag&&performance.now()-lastMove>150){const k=Math.floor(p);goal=p<1?p:k+(p-k>(way>0?.36:.64)?1:0);off=goal-p}
+  else if(!touching&&!drag&&performance.now()-lastMove>150){const k=Math.floor(p);goal=k+(p-k>(way>0?.36:.64)?1:0);off=goal-p}
   return goal}
 /* pages ride on little springs, so a fast flick riffles several at once */
 function turnPages(s,dt){
-  const g=follow(s);let moving=!touching&&g!==Math.round(g)&&g>1,air=0,fast=0;for(let j=0;j<NS;j++)aim[j]=cl(g-j);
+  const g=follow(s);let moving=!touching&&g!==Math.round(g),air=0,fast=0;for(let j=0;j<NS;j++)aim[j]=cl(g-j);
   if(drag&&drag.on){const j=drag.j;if(j>0&&j<NS){for(let i=0;i<NS;i++)aim[i]=i<j?1:0;aim[j]=drag.a}}
   const n=Math.max(1,Math.ceil(dt/.009)),h=dt/n;
   for(let j=0;j<NS;j++){const k=j?250:520,z=j?31:44;for(let i=0;i<n;i++){vel[j]+=((aim[j]-turns[j])*k-vel[j]*z)*h;turns[j]+=vel[j]*h}
@@ -993,7 +1014,7 @@ function dive(v,s){
 function bookStep(p,dt,d,raw){
   const r=byId.book,s=p*(r.h-H)/H;let more=false;const c=ac;
   const ct=1-seg(s,.02,.13);coverText.style.opacity=introAt?'':ct;coverText.style.visibility=ct<=0?'hidden':'';
-  const reading=s>1.04&&s<END+.1;hud.style.opacity=reading?1:0;hud.style.visibility=reading?'visible':'hidden';
+  const reading=s>.9&&turns[0]>.94&&s<END+.1;hud.style.opacity=reading?1:0;hud.style.visibility=reading?'visible':'hidden';
   firstEl.classList.toggle('wait',s<HAND-.012);
   if(s<.56){ /* the cover, full screen, then shrinking onto the paper */
     const fresh=fit(art);c.setTransform(DP,0,0,DP,0,0);const m=inOut(seg(s,.015,.55));
@@ -1006,7 +1027,7 @@ function bookStep(p,dt,d,raw){
     restBook();for(let j=0;j<NS;j++)turns[j]=vel[j]=0;at=goal=off=0;if(s>.02||!introAt)getReady(0);if(book&&!introAt&&s<.02&&performance.now()-warm.t>220){warm.t=performance.now();if(book.prepare(0,false))more=true}r.art=1;setHud(-1);return more;
   }
   const B=getBook();B.size(W,H,Math.min(DP,QUAL.low?1.25:3));B.on=1;
-  const[mv,air]=turnPages(s,dt);if(mv)more=true;const v=pose(s);v.px*=1-.035*air;
+  const[mv,air]=turnPages(s,dt);if(mv)more=true;const v=pose(s,turns[0]);v.px*=1-.035*air;
   tilt.x+=(tilt.tx-tilt.x)*Math.min(1,dt*7);tilt.y+=(tilt.ty-tilt.y)*Math.min(1,dt*7);if(Math.abs(tilt.tx-tilt.x)+Math.abs(tilt.ty-tilt.y)>.0008)more=true;
   const k=curSpread();if(k>=0)setHud(k);flying=air>.02&&Math.abs(vy)>1.1;if(B.prepare(Math.max(0,k),air>.02))more=true;flying=false;
   if(s>HAND+.012){v.alpha=0;B.draw(v,turns,bend);if(r.art){r.art=0;whole=false;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,art.width,art.height)}return more}
@@ -1038,7 +1059,7 @@ function introStep(c){
   /* get one thing ready per frame; the clock waits rather than skip */
   const J=introStep.jobs||(introStep.jobs=introJobs(A,DP));if(introStep.for!==coverCache.key&&coverCache.key){introStep.jobs=introJobs(A,DP);introStep.for=coverCache.key}
   if(introStep.jobs.length){introStep.jobs.shift()();introStep.for=coverCache.key;if(t>.12){introAt=now-120;t=.12}}
-  if(t>=3.3){endIntro();return true}
+  const gap=now-(introStep.last||now);introStep.last=now;introStep.slow=gap>250&&!introStep.jobs.length?(introStep.slow||0)+1:0;if(t>=3.3||introStep.slow>1){endIntro();return true} /* a phone that can't keep up goes straight to the cover */
   s.draw=seg(t,0,1.5);s.pose=raise(t,REST);s.col=t<HIT?0:outC(seg(t,HIT,HIT+.72))*.98+.02*seg(t,HIT,HIT+.72);s.from=s.from&&t>HIT?s.from:handAt(A,UP,TIP);s.hop=t>HIT?knock(t-HIT,s.from[0]):null;s.strip=seg(t,HIT+.42,HIT+.85);s.arc=arcOf(t,REST);s.flash=seg(t,HIT-.02,HIT+.36);s.t=Math.max(0,t-HIT);
   if(t>HIT&&!introStep.hit){introStep.hit=1;snd.thud()}
   const q=t>HIT?Math.exp(-(t-HIT)*12):0;c.setTransform(DP,0,0,DP,0,0);c.clearRect(0,0,W,H);c.save();if(q>.03)c.translate(Math.sin(t*95)*4*q,Math.abs(Math.cos(t*80))*7*q);drawCover(c,A,DP,s);c.restore();
@@ -1082,20 +1103,20 @@ if(LIVE){
 const tapMan=e=>{const s=(window.pageYOffset-byId.book.top)/H;if(introAt||swing.at||s>.012||e.target.closest('a,button'))return;const b=art.getBoundingClientRect();if(!onMan(e.clientX-b.left,e.clientY-b.top))return;swing.from=idle(coverState.t);swing.hit=0;swing.at=performance.now();kick()};
 function endIntro(){if(!introAt)return;introAt=0;slow=0;pace=Math.min(pace,33);coverState.draw=coverState.col=1;['pose','hop','strip','arc','flash','from'].forEach(k=>{delete coverState[k]});introStep.jobs=null;root.classList.remove('intro','ready');try{sessionStorage.tkSeen=1}catch(e){}['ink','still','mask','tmp'].concat(MAN.map(g=>'m-'+g.id+'ink')).forEach(unlay);place();kick();setTimeout(warm,250)}
 warm.t=0;
-function startIntro(){introStep.hit=0;introAt=performance.now()||1;root.classList.add('intro');window.scrollTo(0,0);kick()}
+function startIntro(){introStep.hit=introStep.last=introStep.slow=0;introAt=performance.now()||1;root.classList.add('intro');window.scrollTo(0,0);kick()}
 
 /* ---------- 75 stars ---------- */
 const starPath=(c,x,y,r)=>{c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;c.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}c.closePath()};
 /* 75 stars light up one by one, fly together into the five he's got, and then the reviews go by */
 ROOM.reviews={need:[],draw(c,r,p){
   const m=r.m,el=r.el;if(!m.t){m.t=$('.rev-t',el);m.five=$('.five',el);m.rows=$$('.revs',el);m.cap=$('.cap',el);m.in=$('.rev-in',el);m.v=new Float32Array(75)}
-  const pin=el.firstElementChild.getBoundingClientRect(),q=m.five.getBoundingClientRect(),go=seg(p,.29,.43),big=q.height;
-  const top=m.t.offsetTop+m.t.offsetHeight,bot=m.cap.offsetTop,cols=PORT?10:15,rows=PORT?8:5,bw=PORT?W-32:W-96,s=Math.min(bw/cols,(bot-top-(PORT?26:40))/rows),x0=PORT?16:48,y0=top+((bot-top)-s*rows)/2,lit=seg(p,.01,.25)*76;
+  const pin=el.firstElementChild.getBoundingClientRect(),q=m.five.getBoundingClientRect(),go=flip(r,'go',p>.33,r.dt,1.1),big=q.height;
+  const top=m.t.offsetTop+m.t.offsetHeight,bot=m.cap.offsetTop,bw=PORT?W-32:W-96,nar=PORT&&Math.min(bw/10,(bot-top-26)/8)>=Math.min(bw/15,(bot-top-26)/5),cols=nar?10:15,rows=nar?8:5,s=Math.min(bw/cols,(bot-top-(PORT?26:40))/rows),x0=PORT?16:48,y0=top+((bot-top)-s*rows)/2,lit=flip(r,'fill',p>0,r.dt,1.8)*76;
   m.t.style.opacity=1-seg(go,0,.3);m.in.style.opacity=seg(go,.55,.9);el.classList.toggle('told',go>.5);
   /* the two rows of cards pass each other */
   const run=seg(p,.45,.99);m.rows.forEach((u,i)=>{const far=Math.max(0,u.scrollWidth-W),x=i?run-1:-run;u.style.transform='translate3d('+(x*far).toFixed(1)+'px,0,0)'});
   c.lineJoin='round';const star=(x,y,z,a,w)=>{if(a<1){c.lineWidth=w*.7;c.strokeStyle='#fff';starPath(c,x,y,z*.91);c.stroke()}if(a>0){starPath(c,x,y,z*back(a,3));c.lineWidth=w*2;c.strokeStyle=C.navy;c.stroke();c.fillStyle=C.amber;c.fill()}},gap=q.width/5;let home=0;
-  for(let i=0;i<75;i++){const x=x0+s*(PORT?i%10+.5:(i/5|0)+.5),y=y0+s*(PORT?(i/10|0)+.5:i%5+.5),a=m.v[i];m.v[i]=cl(a+(lit>i+.5?r.dt:-r.dt*2)/.3);if(m.v[i]!==a)r.busy=1;if(!a&&m.v[i])r.ticks++;
+  for(let i=0;i<75;i++){const x=x0+s*(nar?i%10+.5:(i/5|0)+.5),y=y0+s*(nar?(i/10|0)+.5:i%5+.5),a=m.v[i];m.v[i]=cl(a+(lit>i+.5?r.dt:-r.dt*2)/.3);if(m.v[i]!==a)r.busy=1;if(!a&&m.v[i])r.ticks++;
     const k=i%5,o=((i*37)%75)/75,t=inOut(cl(go*1.7-o*.7));if(t>=1&&home&(1<<k))continue;if(t>=1)home|=1<<k;
     const X=q.left-pin.left+gap*(k+.5),Yb=q.top-pin.top+big*.53;star(mix(x,X,t),mix(y,Yb,t)-Math.sin(t*Math.PI)*(PORT?26:60)*(.4+o),mix(s*.44,gap*.5,t),go>0?1:m.v[i],PORT?mix(1.8,2.6,t):mix(3,4.5,t))}
 }};
@@ -1110,7 +1131,7 @@ function setAgain(){
     txt.style.opacity=1-seg(s,.1,.24);const g=seg(s,.93,.99);ct.style.opacity=g;let more=false;
     if(m<1){B.size(1,1,1);drawMorph(c,A,DP,m,coverBox(q),coverState);coverState.t+=dt;more=true}
     else{const a=1-smooth(seg(s,.03,.34)),k=1-smooth(cl((raw*(r.h-H)+H)/H));B.size(W,H,Math.min(DP,2.5));B.on=1;const v={...q,y:q.y+(PORT?SH*.1:0)*a,ry:-.8*a-k*.8,rx:-.4*a,rz:.13*a,float:.45*a,shadow:a>0?1:0,px:q.px*(1-(PORT?.34:.2)*a)};B.draw(v,turns,bend)}
-    if(Y>=MAXY-1.5&&s>.985&&performance.now()-endKey>1500){home();window.scrollTo(0,0);byId.book.on=false}
+    if(Y>=MAXY-1.5&&s>.985&&performance.now()-endKey>1500&&performance.now()>held){home();window.scrollTo(0,0);byId.book.on=false}
     return more};
   r.off=()=>{home();restBook()};
 }
@@ -1118,7 +1139,7 @@ function setAgain(){
 /* ---------- header, phone buttons ---------- */
 const dock=$('.dock');let topState='';
 function dockAndTop(){
-  const b=byId.book,s=(Y-b.top)/H,e=$('#estimate'),near=e.getBoundingClientRect().top<H*.6,end=byId.again&&Y>byId.again.top-H*1.6,at=s<.2||(byId.again&&Y>byId.again.top+byId.again.h*.55),k=(at?'c':'')+(s>.2&&!near&&!end&&!introAt?'d':'');
+  const b=byId.book,s=(Y-b.top)/H,e=$('#estimate'),near=e.getBoundingClientRect().top<H*.6,end=byId.again&&Y>byId.again.top-H*1.6,at=s<.3||(Y>footAt.top-62&&Y<footAt.top+footAt.h)||(byId.again&&Y>byId.again.top+byId.again.h*.55),k=(at?'c':'')+(s>.13&&!near&&!end&&!introAt?'d':'');
   if(k===topState)return;topState=k;root.classList.toggle('at-cover',at);dock.classList.toggle('on',/d/.test(k));
 }
 /* ---------- the text message ---------- */
@@ -1131,7 +1152,7 @@ function writeMsg(){
   const t=[n?T('msg_name').replace('{n}',n.replace(/[.\s]+$/,'')):T('msg_hi'),s.length?T('msg_need').replace('{s}',listed(s)):T('msg_blank')];if(x)t.push(/[.!?]$/.test(x)?x:x+'.');if(s.length)t.push(T('msg_end'));
   msg.textContent=t.join(' ');send.href=smsLink(msg.textContent);copied.textContent='';
 }
-picks.forEach(i=>i.addEventListener('change',()=>{writeMsg();const s=$('.say');s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop');snd.click()}));[fName,fNote].forEach(f=>f.addEventListener('input',writeMsg));
+picks.forEach(i=>i.addEventListener('change',()=>{writeMsg();const s=$('.say');s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop');snd.click()}));[fName,fNote].forEach(f=>{f.addEventListener('input',writeMsg);if(LIVE&&TOUCH){f.addEventListener('focus',()=>{root.style.setProperty('--lv',H+'px');root.style.setProperty('--sv',SH+'px')});f.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement===fName||document.activeElement===fNote)return;root.style.removeProperty('--lv');root.style.removeProperty('--sv');barsAt=0;measure()},400))}});
 $('#copy').addEventListener('click',()=>{const t=msg.textContent,ok=()=>{copied.textContent=T('est_copied')},no=()=>{const r=document.createRange();r.selectNodeContents(msg);const s=getSelection();s.removeAllRanges();s.addRange(r);let w=false;try{w=document.execCommand('copy')}catch(e){}copied.textContent=T(w?'est_copied':'est_nocopy')};
   if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok,no);else no()});
 
@@ -1145,7 +1166,7 @@ $('.snd').addEventListener('click',e=>{snd.toggle();e.currentTarget.setAttribute
 /* links to a room land a little way in, where the work has started */
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;setMenu(false);if(!LIVE)return;const id=a.getAttribute('href').slice(1),r=byId[id];
   if(id==='book-open'){e.preventDefault();lastMove=performance.now();goSpread(SPREADS.findIndex(s=>s.pair),false);return}if(id==='book'){e.preventDefault();window.scrollTo(0,0);return}
-  if(r){e.preventDefault();place();window.scrollTo(0,r.top+(r.h-H)*(id==='reviews'?.448:.075));return}
+  if(r){e.preventDefault();place();window.scrollTo(0,r.top+(r.h-H)*(id==='reviews'?.448:id==='tv'?.86:.075));return}
   const n=document.getElementById(id);if(n){e.preventDefault();window.scrollTo(0,n.getBoundingClientRect().top+window.pageYOffset);if(id==='estimate'){n.tabIndex=-1;n.focus({preventScroll:true})}}});
 /* the words about his reviews show once the stars have landed, so a keyboard stop in there brings the page to them */
 if(LIVE)$('.rev-in').addEventListener('focusin',()=>{const r=byId.reviews;if(r&&!r.el.classList.contains('told')){place();window.scrollTo(0,r.top+(r.h-H)*.448)}});
@@ -1162,17 +1183,20 @@ $('.lang').addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)retu
 /* ---------- look closer: before and after under one slider ---------- */
 let lookY=0;const look=$('#look'),pics=$('.look-pics');if(!look.showModal){look.showModal=()=>{look.setAttribute('open','');$('button',look).focus()};look.close=()=>{look.removeAttribute('open');look.dispatchEvent(new Event('close'))}}
 const wipe=n=>{while(n.firstChild)n.removeChild(n.firstChild)};
+/* a slider where the two photos line up, and under it both of them whole. Two jobs were shot from different spots: those just show the photos */
+const APART=['stove','path'];
 function openLook(k){
-  const s=SPREADS[Math.max(0,k)];if(!s.pair&&!/^g_/.test(s.id))return;wipe(pics);pics.classList.toggle('many',!s.pair||s.pair==='curb');
-  if(s.pair)(s.pair==='curb'?['curb','path']:[s.pair]).forEach(key=>pics.appendChild(compare(key)));
-  else (/^g_floor/.test(s.id)?[s,...SPREADS.filter(o=>o!==s&&/^g_floor/.test(o.id))]:[s]).flatMap(spreadPanels).forEach(p=>{const i=new Image();i.alt=T('c_'+s.id);const m=meta(p.k),u=slugOf(p.k,1);i.width=m.w;i.height=m.h;i.onerror=()=>{i.onerror=null;i.src=BASE+'assets/jpg/'+u+'.jpg'};i.src=photoUrl(u,QUAL.hd&&m.hd&&!window.TK_DATA);pics.appendChild(i)});
-  $('.look-c').textContent=s.pair?T('look_slide'):T('c_'+s.id);lookY=window.pageYOffset;look.showModal();pics.scrollTop=0;root.classList.add('looking');
+  const s=SPREADS[Math.max(0,k)];if(!s.pair&&!/^g_/.test(s.id))return;wipe(pics);
+  const img=(key,st,alt,tag)=>{const f=document.createElement('figure'),i=new Image(),m=meta(key),u=slugOf(key,st),r=PH.pairs[key]&&!st?m.rect:[0,0,1,1];i.alt=alt;i.width=Math.round(m.w*(r[2]-r[0]));i.height=Math.round(m.h*(r[3]-r[1]));f.style.setProperty('--ar',(i.width/i.height).toFixed(4));if(tag)f.className='ba';i.onerror=()=>{i.onerror=null;i.src=BASE+'assets/jpg/'+u+'.jpg'};i.src=photoUrl(u,QUAL.hd&&m.hd&&!window.TK_DATA);f.appendChild(i);if(tag){const b=document.createElement('b');b.textContent=T(tag);b.className=tag;f.appendChild(b)}pics.appendChild(f)};
+  if(s.pair)(s.pair==='curb'?['curb','path']:[s.pair]).forEach(key=>{if(!APART.includes(key))pics.appendChild(compare(key));[0,1].forEach(st=>img(key==='red'&&!st?'redold':key,st,T('c_'+s.id+st),st?'after':'before'))});
+  else (/^g_floor/.test(s.id)?[s,...SPREADS.filter(o=>o!==s&&/^g_floor/.test(o.id))]:[s]).flatMap(o=>spreadPanels(o).map(p=>[p.k,T('c_'+o.id)])).forEach(([key,alt])=>img(key,1,alt));
+  $('.look-c').textContent=s.pair==='stove'?T('c_stove1'):s.pair?T('look_slide'):/^g_floor/.test(s.id)?T('s_g_floor'):T('c_'+s.id);lookY=window.pageYOffset;look.showModal();pics.scrollTop=0;root.classList.add('looking');
 }
 function compare(key){
   const m=PH.pairs[key],b=m.rect,ar=(m.w*(b[2]-b[0]))/(m.h*(b[3]-b[1])),d=document.createElement('div');d.className='cmp';d.style.setProperty('--ar',ar.toFixed(4));d.style.setProperty('--x',50);
   const cv=canvas(10,10),i=document.createElement('input'),bar=document.createElement('i');i.type='range';i.min=0;i.max=100;i.step=.5;i.value=50;i.setAttribute('aria-label',T('look_slide'));const l0=document.createElement('b'),l1=document.createElement('b');l0.className='l0';l1.className='l1';l0.textContent=T('before');l1.textContent=T('after');[cv,i,bar,l0,l1].forEach(n=>d.appendChild(n));
-  const paint=()=>{const w=Math.round(Math.min(2000,d.clientWidth*Math.min(window.devicePixelRatio||1,2.5)));if(!w)return;const h=Math.round(w/ar);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const c=cv.getContext('2d'),x=i.value/100*w,R={x:0,y:0,w,h};c.clearRect(0,0,w,h);const a=put(c,key,1,b,R,1);c.save();c.beginPath();c.rect(0,0,x,h);c.clip();const z=put(c,key,0,b,R,1);c.restore();d.style.setProperty('--x',i.value);if((!a||!z||[0,1].some(s=>want(slugOf(key,s)).lo))&&d.parentNode&&look.open!==false)setTimeout(paint,120)};
-  i.addEventListener('input',paint);d.paint=paint;
+  const paint=()=>{const w=Math.round(Math.min(2000,d.clientWidth*Math.min(window.devicePixelRatio||1,2.5)));if(!w)return;const h=Math.round(w/ar);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const c=cv.getContext('2d'),x=i.value/100*w,R={x:0,y:0,w,h};c.clearRect(0,0,w,h);const a=put(c,key,1,b,R,1);c.save();c.beginPath();c.rect(0,0,x,h);c.clip();const z=put(c,key,0,b,R,1);c.restore();d.style.setProperty('--x',i.value);const at=i.value/100*d.clientWidth;l0.style.opacity=at>l0.offsetWidth?1:0;l1.style.opacity=d.clientWidth-at>l1.offsetWidth?1:0;if((!a||!z||[0,1].some(s=>want(slugOf(key,s)).lo))&&d.parentNode&&look.open!==false)setTimeout(paint,120)};
+  i.addEventListener('input',paint);i.addEventListener('keyup',()=>d.classList.add('keys'));i.addEventListener('blur',()=>d.classList.remove('keys'));d.paint=paint;
   if(window.PointerEvent){let x0=null,on=false;const go=e=>{const r=d.getBoundingClientRect();i.value=cl((e.clientX-r.left)/r.width)*100;paint()};i.style.pointerEvents='none';
     d.addEventListener('pointerdown',e=>{if(e.button)return;x0=e.clientX;on=e.pointerType==='mouse';try{d.setPointerCapture(e.pointerId)}catch(_){}if(on)go(e)});d.addEventListener('pointermove',e=>{if(x0===null)return;if(on||Math.abs(e.clientX-x0)>3){on=true;go(e)}});
     d.addEventListener('pointerup',e=>{if(x0!==null)go(e);x0=null});d.addEventListener('pointercancel',()=>{x0=null})}requestAnimationFrame(paint);[400,1200,2600].forEach(t=>setTimeout(paint,t));return d;
@@ -1189,15 +1213,15 @@ if(LIVE){
   $$('main .room').forEach(el=>{
     if(el.id==='book'){const r={id:'book',el,p:0,lp:-9,step:bookStep,off(){snd.rub(0);restBook();art.width=art.height=1;this.art=0;firstEl.classList.remove('wait')}}; /* also when a menu link skips the hand-over to the floors */rooms.push(r);byId.book=r;ROOM.book={need:[]}}else addRoom(el)});
   $$('.band').forEach(el=>{const cv=document.createElement('canvas');cv.setAttribute('aria-hidden','true');el.insertBefore(cv,el.firstChild);bands.push({el,key:el.getAttribute('data-band'),cv,c:cv.getContext('2d'),v:-1})});
-  setAgain();QUAL.px=QUAL.low?1.3e6:innerWidth<800?3.3e6:5.2e6;QUAL.hold=(QUAL.low?40:QUAL.mid?60:innerWidth<800?90:340)*1048576;measure();
+  setAgain();QUAL.px=QUAL.low?1.3e6:innerWidth<800?3.3e6:TOUCH?4.2e6:5.2e6;QUAL.hold=(QUAL.low?40:QUAL.mid?60:TOUCH?90:340)*1048576;measure();
   addEventListener('scroll',()=>{lastMove=performance.now();ask();clearTimeout(settle.t);settle.t=setTimeout(settle,170)},{passive:true});
-  addEventListener('touchstart',()=>{touching=true},{passive:true});['touchend','touchcancel'].forEach(n=>addEventListener(n,e=>{touching=!!(e.touches&&e.touches.length);lastMove=performance.now();ask();clearTimeout(settle.t);settle.t=setTimeout(settle,170)},{passive:true}));
-  let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(measure,60)});addEventListener('orientationchange',()=>setTimeout(measure,250));addEventListener('load',()=>{place();ask()});
+  addEventListener('touchstart',()=>{touching=true;held=0},{passive:true});addEventListener('wheel',()=>{held=0},{passive:true});['touchend','touchcancel'].forEach(n=>addEventListener(n,e=>{touching=!!(e.touches&&e.touches.length);lastMove=performance.now();ask();clearTimeout(settle.t);settle.t=setTimeout(settle,170)},{passive:true}));
+  addEventListener('resize',resized);addEventListener('orientationchange',()=>setTimeout(measure,250));addEventListener('load',()=>{place();ask()});
   /* the page also changes length when the language does, or when its lettering lands late */
   if(window.ResizeObserver)new ResizeObserver(()=>{place();ask()}).observe(document.body);else if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{place();ask()});
   if(matchMedia('(hover:hover) and (pointer:fine)').matches)addEventListener('pointermove',e=>{tilt.tx=(e.clientX/W-.5)*.16;tilt.ty=(e.clientY/H-.5)*.1;ask()},{passive:true});
   $$('.hud [data-turn]').forEach(b=>b.addEventListener('click',()=>goSpread(nextFrom()+ +b.getAttribute('data-turn'))));$$('.hud-s button').forEach((b,i)=>b.addEventListener('click',()=>{const k=curSpread(),s=SPREADS[k];if(s&&s.pair&&s.st!==i)goSpread(k+(i?1:-1))}));$('.closer').addEventListener('click',()=>openLook(curSpread()));
-  addEventListener('keydown',e=>{if(e.key==='End'||e.key==='PageDown')endKey=performance.now();if(introAt){endIntro();return}if(look.open||/INPUT|TEXTAREA/.test(e.target.tagName))return;const s=(window.pageYOffset-byId.book.top)/H;if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&s>.5&&s<END+.1){e.preventDefault();goSpread(Math.max(0,nextFrom()+(e.key==='ArrowRight'?1:-1)))}});
+  addEventListener('keydown',e=>{held=0;if(e.key==='End'||e.key==='PageDown')endKey=performance.now();if(introAt){endIntro();return}if(look.open||/INPUT|TEXTAREA/.test(e.target.tagName))return;const s=(window.pageYOffset-byId.book.top)/H;if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&s>.5&&s<END+.1){e.preventDefault();goSpread(Math.max(0,nextFrom()+(e.key==='ArrowRight'?1:-1)))}});
   $('#book .pin').addEventListener('click',tapMan);
   $('.skip-i').addEventListener('click',endIntro);['wheel','touchmove'].forEach(n=>addEventListener(n,()=>{if(introAt&&performance.now()-introAt>500)endIntro()},{passive:true}));
   $('.replay').addEventListener('click',()=>{home&&home();startIntro()});
@@ -1206,8 +1230,8 @@ if(LIVE){
   if(/\bintro\b/.test(root.className))startIntro();else{ask();setTimeout(warm,500)}
   addEventListener('pageshow',()=>{measure()});
   /* a phone short of memory can take every drawing away and hand back empty ones: make them all again. Some never say so, so look at one dot when they come back */
-  const anew=()=>{freshArt();pageParts={};redraw();rooms.forEach(r=>{r.lp=-9});if(book)book.setCover(T('cover_line'));kick()},dot=canvas(1,1).getContext('2d',{willReadFrequently:true}),peek=()=>{const a=coverCache.col;if(!a||a.width<2)return;dot.clearRect(0,0,1,1);dot.drawImage(a,a.width>>1,9,1,1,0,0,1,1);if(!dot.getImageData(0,0,1,1).data[3])anew()};
-  addEventListener('contextrestored',anew,true);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(peek,80)});
+  const spot=canvas(300,300),mark=()=>spot.getContext('2d').fillRect(0,0,300,300),anew=()=>{mark();freshArt();pageParts={};whole=false;bmp.forEach(o=>drop(o.im));bmp.clear();if(smallIm){drop(smallIm);smallIm=null;loadSmall()}redraw();rooms.forEach(r=>{r.lp=-9});if(book){book.setCover(T('cover_line'));book.dropPages()}kick()},dot=canvas(1,1).getContext('2d',{willReadFrequently:true}),gone=a=>{if(!a||a.width<2)return false;dot.clearRect(0,0,1,1);dot.drawImage(a,a.width>>1,9,1,1,0,0,1,1);return!dot.getImageData(0,0,1,1).data[3]},peek=()=>{if(gone(spot)||gone(coverCache.col))anew()};mark();
+  addEventListener('contextrestored',anew,true);addEventListener('webglcontextlost',()=>setTimeout(peek,80),true);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(peek,80)});
 }else{ /* still page: the finished cover, then the photos */
   const cv=$('#book canvas.art'),draw=()=>{W=root.clientWidth;H=SH=psv.offsetHeight||innerHeight;PORT=W/SH<.95;DP=Math.min(window.devicePixelRatio||1,2);root.classList.toggle('short',PORT&&SH<600);A=layout(W,H,SH,words());cv.width=W*DP;cv.height=H*DP;const c=cv.getContext('2d');c.scale(DP,DP);drawCover(c,A,DP,{pose:{}})};
   /* a phone can drop a picture drawn this way, so draw it again once the page has settled and whenever they come back to it */
