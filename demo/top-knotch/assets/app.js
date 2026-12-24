@@ -345,7 +345,7 @@ function panels(rows,px){
   return out;
 }
 const spreadAll=s=>s._p||(s._p=[...panels(s.L,0),...panels(s.R,1)]),spreadPanels=s=>spreadAll(s).filter(p=>p.k);
-const spreadPhotos=s=>s.pair?(s.pair==='curb'?[['curb',s.st],['path',s.st]]:[[s.pair,s.st]]):s.L&&s.id!=='next'?spreadPanels(s).map(p=>[p.k,s.plan===p.k?2:1]):[];
+const spreadPhotos=s=>s.pair?(s.pair==='curb'?[['curb',s.st],['path',s.st]]:[[s.pair==='red'&&!s.st?'redold':s.pair,s.st]]):s.L&&s.id!=='next'?spreadPanels(s).map(p=>[p.k,s.plan===p.k?2:1]):[];
 /* how ready a double page is: 1 for each photo we only have small, 2 for each real one */
 const level=(k,d)=>{let n=0;for(const[a,b]of spreadPhotos(SPREADS[k])){const o=want(slugOf(a,b),0,d);n+=o.ok?o.lo?1:2:0}return n};
 function tag(c,x,y,txt,after,right){c.font=FONT(58);c.textAlign='left';c.textBaseline='middle';const w=c.measureText(txt).width+44,h=82;if(right)x-=w;c.fillStyle='#000';c.fillRect(x-6,y-6,w+12,h+12);c.fillStyle=after?C.amber:'#fff';c.fillRect(x,y,w,h);c.fillStyle='#000';c.fillText(txt,x+22,y+h*.54)}
@@ -371,7 +371,7 @@ function drawSpread(c,s){
     const full={x:MG,y:MG,w:1440-MG*2,h:1080-MG*2},rc=PH.pairs[k].rect;
     if(k==='curb'){for(const[key,x]of[['curb',MG],['path',720+GUT/2]]){const R={x,y:MG,w:720-MG-GUT/2,h:full.h,key},b=PH.pairs[key].rect;box(R,viewFor(key,R.w/R.h,key==='curb'?.47:.55,.5,1,b))}}
     else if(k==='sink'||k==='back'){const h=k==='sink'?862:808,R={...full,h},b=k==='sink'?[0,0,1,1]:rc;box(R,viewFor(k,R.w/R.h,.5,.5,1,b));paper(c,MG,MG+h+GUT,full.w,full.h-h-GUT,27,MG,MG+h+GUT);c.fillStyle='#fff';c.font=FONT(92);c.textBaseline='middle';c.textAlign='left';c.fillText(T('s_'+k),MG+44,MG+h+GUT+(full.h-h-GUT)*.53)}
-    else if(k==='red'){const v=viewFor(k,full.w/full.h,.5,.5);box(full,v);if(!st){c.fillStyle='#fff';c.font=FONT(150);c.textBaseline='middle';c.textAlign='right';c.fillText(T('s_red'),1440-MG-60,226)}}
+    else if(k==='red'){const key=st?k:'redold';box({...full,key},viewFor(key,full.w/full.h,.5,.5))} /* its before was taken from closer up: shown whole here, lined up in Look closer */
     else box(full,viewFor(k,full.w/full.h,.5,.5,1,k==='stove'||k==='front'?[0,rc[1],1,1]:rc));
     tag(c,MG+24,MG+24,T(st?'after':'before'),st);
     if(k==='curb')tag(c,1440-MG-24,MG+24,T(st?'after':'before'),st,1);

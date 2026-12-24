@@ -138,7 +138,7 @@ dialog{position:fixed;left:0;top:0;right:0;bottom:0;border:0;padding:0;margin:0;
 .still #book .pin{height:var(--sv);min-height:560px;background:#ffb000}.still:not(.calm) #book .pin{background:#ffb000 url(cover.jpg) 50% 0/cover}.still .hud,.still .skip-i,.still .dock,.still .band,.still main>.room:not(#book):not(#reviews),.still .rl,.still .snd{display:none}
 .still #reviews .pin{padding:4rem 16px}.still .rev-t,.still .rev-b{position:static;max-width:1180px;margin:0 auto 1.4rem}.still #reviews canvas{display:none}
 
-@media(max-width:379px){.mark svg{height:18px}.cover-text .btn{font-size:.93rem}}@media(max-width:345px){.mark{padding:11px 8px}.mark svg{height:16px}.chip{padding:.3rem .55rem;font-size:.88rem}.top{padding-left:8px;padding-right:8px}}
+@media(max-width:400px){.mark{display:flex;align-items:center;height:40px;padding:0 11px}.mark svg{height:20px;height:calc((100vw - 213px)/8.5)}}@media(max-width:379px){.cover-text .btn{font-size:.93rem}}@media(max-width:345px){.mark{padding:0 8px}.mark svg{height:16px}.chip{padding:.3rem .55rem;font-size:.88rem}.top{padding-left:8px;padding-right:8px}}
 @media(min-width:800px){
  body{font-size:1.125rem}.chip{min-height:44px;padding:.35rem 1rem;font-size:1.0625rem}.chip.num{display:inline-flex;background:var(--amber);color:var(--ink);font-weight:700}
  .top{padding:16px 24px 0}.mark svg{height:26px}.menu{right:24px;top:68px}
