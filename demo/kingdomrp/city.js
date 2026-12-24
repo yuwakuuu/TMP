@@ -187,6 +187,7 @@ window.City = (function () {
     if (n <= stars) { paint(); return; }
     var was = stars;
     stars = n; hidden = false;
+    if (n > (my.notes.bestHeat || 0)) { my.notes.bestHeat = n; save(); }
     paint(); lit();
     lamps.slice(was, n).forEach(function (lamp, i) {
       lamp.style.animationDelay = i * 0.17 + "s";
@@ -506,7 +507,7 @@ window.City = (function () {
   }
   ["pointermove", "pointerdown", "keydown", "scroll"].forEach(function (what) { window.addEventListener(what, wake, { once: true, passive: true }); });
   window.addEventListener("pointerup", function (e) { if (e.pointerType === "touch") tap = e; }, { once: true, capture: true });     // shots.js wasn't here yet
-  if (my.tags.length > 6 || window.scrollY) wake();
+  if (my.tags.length > 6 || window.scrollY || document.querySelector("[data-challenges]")) wake();
   if ("IntersectionObserver" in window) {
     var near = new IntersectionObserver(function (all) {
       all.forEach(function (one) { if (one.isIntersecting) { near.unobserve(one.target); wake(function () { load(one.target.dataset.part); }); } });

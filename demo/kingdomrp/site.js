@@ -1,4 +1,5 @@
 window.SITE = {
+  launch: { percent: 68, at: 1798142042 },
   door: "whitelist",
 
   java: "",
@@ -19,6 +20,8 @@ window.SITE = {
     from: "2026-12-24T07:00:00Z", until: "2027-01-01T07:00:00Z",
     code: "", percent: 10, codeFrom: "2026-12-25T19:00:00Z"
   },
+
+  challenge: { goal: 100000, code: "", preview: true },
 
   offer: {
     from: "2026-12-25T19:00:00Z", until: "2027-01-08T19:00:00Z",

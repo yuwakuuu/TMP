@@ -189,6 +189,16 @@ h1 { font-size: clamp(1.3125rem, 1.7vw, 2rem); line-height: 1.16; letter-spacing
 .slogan b { font-weight: 400; color: var(--lamp); }
 .plinth-say p { margin: 0; color: var(--dust); max-width: 36ch; text-wrap: balance; }
 .plinth-go { justify-self: end; display: grid; justify-items: end; gap: .8rem; text-align: right; }
+.launch-grid { display: grid; width: min(19rem, 100%); grid-template-columns: 1fr auto auto; gap: .5rem; align-items: baseline; margin-top: .55rem; text-align: left; text-decoration: none; color: var(--paper); font: 600 1rem/1.3 var(--label); }
+.launch-grid small { color: var(--dust); font: 400 .8125rem/1.3 var(--label); }
+.launch-grid b { color: var(--lamp); font: 400 1.25rem/1 var(--blocks); }
+.launch-cells { grid-column: 1/-1; display: grid; grid-template-columns: repeat(25, 1fr); gap: 3px; }
+.launch-cells i { aspect-ratio: 1; background: #34313e; }
+.launch-cells .filled { background: var(--lamp); box-shadow: inset 0 -2px #0003; }
+a.launch-grid:hover span:first-child { color: var(--lamp); }
+#launch { margin-bottom: 2rem; scroll-margin-top: 7rem; }
+#launch .launch-grid { width: min(100%, 32rem); }
+#launch .note { max-width: 55ch; }
 .opening { display: grid; justify-items: end; gap: .35rem; }
 .opening-line { margin: 0; font-size: .9375rem; color: var(--dust); max-width: 34ch; line-height: 1.4; text-wrap: balance; }
 .opening-line strong { color: var(--paper); }
@@ -314,6 +324,17 @@ body:has(> .example) .radar { bottom: 2.4rem; }
 .page:has(.page-back) { isolation: isolate; }
 .page-back { position: absolute; left: 0; right: 0; top: 0; height: 80svh; z-index: -1; } .page-back img { width: 100%; height: 100%; object-fit: cover; }
 .page-back::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#0b0a0d99, #0b0a0d80 45%, var(--ink)); }
+.shop main > section.challenges { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: center; margin-bottom: 2.5rem; padding: clamp(1rem, 3vw, 2rem); background: #19171f; border-top: 5px solid var(--lamp); scroll-margin-top: 7rem; }
+.challenges h2 { color: var(--lamp); margin: 0; font-size: clamp(2rem, 4vw, 3rem); }
+.challenges p { margin: .55rem 0 0; }
+.challenges .prize { color: var(--dust); font-size: .95rem; }
+.challenges.earned .prize { color: var(--lamp); font-weight: 700; }
+.challenges ul { list-style: none; padding: 0; margin: 0; }
+.challenges li { display: flex; align-items: center; justify-content: space-between; gap: .7rem; padding: .8rem 0; }
+.challenges li + li { border-top: 1px solid #49434f; }
+.challenges b { white-space: nowrap; color: var(--lamp); font: 400 1rem/1.2 var(--blocks); }
+.challenge-link { display: block; padding: .65rem .3rem; color: var(--lamp); font: 600 1rem/1.2 var(--label); }
+@media (max-width: 899px) { .shop main > section.challenges { grid-template-columns: minmax(0, 1fr); gap: .65rem; } }
 .shop-top { display: grid; grid-template-columns: auto minmax(0, 40rem); justify-content: space-between; align-items: end; gap: 0 3rem; padding-bottom: clamp(2rem, 4vw, 3.5rem); }
 .shop-top h1 { margin: 0; }
 .shop-when { font: 600 1.125rem/1.4 var(--label); color: var(--lamp); margin: 0; }

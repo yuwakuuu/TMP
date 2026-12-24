@@ -194,4 +194,32 @@ window.Spray = (function () {
     hint.textContent = "";
   }
   City.on("tag", show);
+
+  // Use the same seven places as the hunt. A duplicate tag or an unrelated item never counts.
+  var deal = (window.SITE || {}).challenge, panel = find("[data-challenges]");
+  if (!deal) return;
+  var link = document.createElement("a");
+  link.className = "challenge-link";
+  link.href = new URL("store.html#challenges", document.currentScript.src).href;
+  if (more) box.appendChild(link);
+  function challenges() {
+    var crowns = count(), best = City.notes.bestHeat || 0, made = City.day.made;
+    var earned = crowns === PLACES.length || best === 5 || made >= deal.goal;
+    link.textContent = earned ? "10% reward unlocked ›" : "Earn 10% off in the store ›";
+    if (!panel) return;
+    panel.hidden = false;
+    panel.querySelector("[data-crowns]").textContent = crowns + "/" + PLACES.length;
+    panel.querySelector("[data-best]").textContent = best + "/5";
+    panel.querySelector("[data-earned]").textContent = City.dollars(made);
+    panel.classList.toggle("earned", earned);
+    var msg = panel.querySelector("[data-prize]");
+    if (!earned) msg.textContent = "Progress stays in this browser. Spending your cash won’t set you back.";
+    else if (deal.preview) msg.textContent = "Unlocked · DEMO10 · Preview only";
+    else if (!deal.code) msg.textContent = "Unlocked. Your code will appear here when rewards open.";
+    else if (window.KRP.offer() || (window.Holiday && Holiday.code())) msg.textContent = "Unlocked. Use your reward after the current offer ends.";
+    else msg.textContent = "Unlocked · " + deal.code + " · Enter at checkout";
+  }
+  challenges();
+  ["tag", "stars", "cash"].forEach(function (event) { City.on(event, challenges); });
+  window.addEventListener("pageshow", function (event) { if (panel && event.persisted) location.reload(); });
 })();

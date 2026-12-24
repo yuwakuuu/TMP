@@ -109,8 +109,28 @@
     if (state === "asleep") return { lamp: "off", short: "Asleep", says: closed ? "The city sleeps right now." : "The city sleeps. It has been quiet for " + ago(status.at) + "." };
     return { lamp: "off", short: "Status", says: "No word from the city right now." };
   }
+  var progress = site.launch;
+  function launchGrid(update) {
+    if (update && (!progress || update.at >= progress.at)) progress = update;
+    if (!progress) return;
+    each("[data-launch]", function (node) {
+      var n = progress.percent, stamp = new Date(progress.at * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/Phoenix" });
+      if (node.dataset.launch === n + stamp) return;
+      node.dataset.launch = n + stamp;
+      var cells = node.querySelector(".launch-cells");
+      if (!cells) {
+        cells = el("span", { "class": "launch-cells", "aria-hidden": "true" });
+        for (var i = 0; i < 100; i++) cells.appendChild(el("i"));
+        node.append(el("span", { text: "Launch progress" }), el("small"), el("b"), cells);
+      }
+      node.querySelector("small").textContent = "As of " + stamp;
+      node.querySelector("b").textContent = n + "%";
+      Array.from(cells.children).forEach(function (cell, i) { cell.classList.toggle("filled", i < n); });
+    });
+  }
   var last = null, listeners = [];
   function light(status) {
+    launchGrid(status && status.launch);
     var was = last && last.state;
     if (status !== undefined) last = status;
     if (was && was !== "open" && last && last.state === "open" && window.City) window.City.say("The city is open.", "Somebody just unlocked it.");
