@@ -32,7 +32,7 @@ window.SITE = {
       "coins-6000": { price: "$24.99", coins: "12,000 coins" },
       "ultimate":   { price: "$9.99", coins: "4,000 coins" }
     },
-    songsAndBuilds: { song: "$3.99", small: "$11.99", big: "$24.99", business: "$39.99", first: 10 }
+    songsAndBuilds: { song: "$3.99" }
   },
 
   tebex: "",
@@ -51,5 +51,5 @@ window.SITE = {
     "A golden statue of you and a game case that plays the title song at home",
     "A gold frame on your profile and leaderboard rows"
   ] },
-  songsAndBuilds: { song: "$7.99", small: "$24.99", big: "$49.99", business: "$79.99" }
+  songsAndBuilds: { song: "$7.99", home: "$39.99", business: "$59.99" }
 };

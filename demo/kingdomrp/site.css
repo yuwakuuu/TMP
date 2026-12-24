@@ -250,9 +250,9 @@ details > p:last-child { padding-bottom: .5rem; }
 .tmp-powered img { height: 1.15em; width: auto; flex: none; }
 
 /* ---- The phone ------------------------------------------------------------------------------------------------------------------------ */
-.phone { --b: 6px; width: min(23rem, 100vw - 2.5rem); max-height: calc(100dvh - 2rem); padding: 1rem; border: 0; background: #17151d; color: var(--paper); overflow: auto;
-  box-shadow: inset 0 var(--b) #4a4657, inset var(--b) 0 #4a4657, inset 0 calc(var(--b) * -1) #08070a, inset calc(var(--b) * -1) 0 #08070a; }
-.phone::backdrop { background: rgba(5, 4, 8, .82); }
+.phone { width: min(27rem, 100vw - 1rem); max-width: 100%; max-height: calc(100dvh - 1rem); padding: .6rem; border: 0;
+  background: transparent; color: var(--paper); overflow: auto; scrollbar-width: thin; }
+.phone::backdrop { background: rgba(5, 4, 8, .89); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .phone-top { display: flex; align-items: center; justify-content: space-between; padding: .2rem .4rem .8rem; }
 .phone-top a { display: inline-flex; align-items: center; gap: .7rem; min-height: 44px; color: #fff; text-decoration: none; font: 600 1rem/1.2 var(--label); }
 .phone-top a:hover { color: var(--lamp); }
@@ -265,6 +265,32 @@ details > p:last-child { padding-bottom: .5rem; }
 .apps a { display: grid; justify-items: center; gap: .3rem; padding: .7rem .3rem .75rem; background: #000; color: #fff; text-decoration: none; text-align: center; font: 600 .9375rem/1.15 var(--label); }
 .apps img { width: 72px; }
 .apps a:hover, .apps a:focus-visible { background: var(--lamp); color: #16100a; outline-offset: -3px; }
+/* Each of the six links owns the whole slice. Turn the artwork back upright. */
+.compass { position: relative; overflow: hidden; width: min(100%, 70vh); aspect-ratio: 1; margin: .4rem auto 1.25rem;
+  background: #08070a; border-radius: 50%; box-shadow: 0 0 0 2px #08070a, 0 0 0 3px #ffc23d88, 0 .6rem 1.8rem #000a; }
+.routes { display: block; }
+.routes li:nth-child(1) { --turn: 0deg; }
+.routes li:nth-child(2) { --turn: 60deg; }
+.routes li:nth-child(3) { --turn: 120deg; }
+.routes li:nth-child(4) { --turn: 180deg; }
+.routes li:nth-child(5) { --turn: 240deg; }
+.routes li:nth-child(6) { --turn: 300deg; }
+.routes a { position: absolute; inset: 0; padding: 0; border-radius: 50%; transform: rotate(var(--turn));
+  clip-path: polygon(50% 49%, 21.8% 0, 78.2% 0); background: radial-gradient(#15141c 27%, #34313e 70%);
+  box-shadow: inset 0 0 0 5px #696475; }
+.routes a span { position: absolute; top: 16%; left: 50%; width: 31%; transform: translate(-50%, -50%) rotate(calc(-1 * var(--turn)));
+  display: grid; justify-items: center; gap: .15rem; font-size: clamp(.875rem, 4vw, 1.05rem); }
+.routes img { width: 52%; filter: drop-shadow(0 3px 1px #0007); }
+.routes a[aria-current] { box-shadow: inset 0 0 0 5px var(--lamp); color: var(--lamp); }
+.routes a:is(:hover, :focus-visible, .aim, :active) { background: radial-gradient(#ac5909, var(--lamp) 70%); color: #120d04; box-shadow: inset 0 0 0 5px #ffe399; }
+.routes a:focus-visible { box-shadow: inset 0 0 0 6px white; }
+.hub { position: absolute; inset: 33%; border-radius: 50%; display: grid; justify-items: center; align-content: center; gap: 4%;
+  color: var(--lamp); background: #0d0c11; border: 2px solid var(--lamp); box-shadow: 0 0 0 5px #08070a;
+  font: 600 .9375rem/1 var(--label); text-decoration: none; touch-action: none; user-select: none; -webkit-touch-callout: none; }
+.hub span { width: 32%; aspect-ratio: 54 / 68; position: relative; pointer-events: none; }
+.hub img { width: 100%; position: absolute; inset: 0; }
+.hub:is(:hover,:focus-visible) { background: #282331; border-color: white; }
+@media (max-height: 435px) { .compass { width: min(100%, max(17rem, 70vh)); } }
 .phone-more { display: flex; flex-wrap: wrap; gap: 0 1.4rem; margin: .8rem .4rem 0; }
 .phone-more a { display: inline-flex; align-items: center; min-height: 44px; }
 

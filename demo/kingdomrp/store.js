@@ -72,9 +72,9 @@
         node.textContent = id === "ultimate" ? "Coming soon" : KRP.phase() === "before" ? "From Christmas Day" : "Not on sale yet";
       });
     });
-    var hand = site.songsAndBuilds || {}, less = offer && offer.songsAndBuilds || {}, count = less.first;
+    var hand = site.songsAndBuilds || {}, less = offer && offer.songsAndBuilds || {};
     KRP.each("[data-hand]", function (node) { var id = node.dataset.hand; if (hand[id]) put(node, less[id] || hand[id], less[id] ? hand[id] : ""); });
-    KRP.each("[data-offer-hand]", function (node) { node.hidden = !less.song; node.textContent = "Launch offer until " + until + (count ? ". For buildings it counts for the first " + count + " orders." : "."); });
+    KRP.each("[data-offer-hand]", function (node) { node.hidden = !less.song; node.textContent = "The song discount ends on " + until + " at noon in Arizona."; });
     KRP.each("[data-offer]", function (node) { node.hidden = !some; });
     KRP.each("[data-offer-says]", function (node) { if (some) node.textContent = "Through " + until + " at noon in Arizona, get double coins on qualifying purchases, including the first month of Gil+."; });
     clearInterval(ticking);
