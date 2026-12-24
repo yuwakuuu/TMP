@@ -32,27 +32,35 @@ function paper(c,x,y,w,h,g,ox=0,oy=0,a=1,fill=C.bp){
 const PH=window.TK.photos, BASE=window.TK.base||'';
 const bmp=new Map();let kick=()=>{};
 /* how hard to push this device: sharp photos, canvas density, extras. Lowered on the fly if frames run slow. */
-const QUAL=(()=>{const n=navigator,m=n.deviceMemory||8,c=n.hardwareConcurrency||4,save=n.connection&&(n.connection.saveData||/2g|3g/.test(n.connection.effectiveType||'')),low=m<=2||c<=2,mid=m<=4&&c<=6&&!!n.deviceMemory;return{dpr:low?1.25:mid?2:3,hd:!low&&!mid&&!save&&devicePixelRatio*Math.max(innerHeight,innerWidth)>1100,bits:low?.4:mid?.7:1,low}})();
+/* Apple devices don't say how much memory they have and may under-report their processor, so they're judged by age: iOS 16 or older is usually an older phone */
+const QUAL=(()=>{const n=navigator,u=n.userAgent,m=n.deviceMemory||8,ap=/iP(hone|od|ad)|Mac OS X/.test(u),ios=/iP(hone|od|ad)/.test(u)?+(/ OS (\d+)_/.exec(u)||[0,99])[1]:99,c=ap?4:n.hardwareConcurrency||4,save=n.connection&&(n.connection.saveData||/2g|3g/.test(n.connection.effectiveType||'')),low=m<=2||c<=2,mid=(m<=4&&c<=6&&!!n.deviceMemory)||ios<17;return{mid,dpr:low?1.25:mid?2:3,hd:!low&&!mid&&!save&&devicePixelRatio*Math.max(innerHeight,innerWidth)>1100,bits:low?.4:mid?.7:1,low}})();
 const photoUrl=(slug,hd)=>(window.TK_DATA&&window.TK_DATA[slug])||BASE+'assets/'+(hd?'hd/':'photos/')+slug+'.webp';
 /* decode away from the thread that draws, so a photo arriving never drops a frame */
 const fetchBmp=(url,ok,bad,soon)=>{if(!window.fetch||!window.createImageBitmap){viaImg(url,ok,bad,soon);return}fetch(url,soon?{priority:'low'}:{}).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>createImageBitmap(b)).then(ok,()=>viaImg(url,ok,bad,soon))};
 /* the older way; a browser too old for WebP gets the JPEG copy */
 const viaImg=(url,ok,bad,soon)=>{const im=new Image();if(soon)im.fetchPriority='low';im.onload=()=>(window.createImageBitmap?createImageBitmap(im).catch(()=>im):Promise.resolve(im)).then(ok);im.onerror=()=>{const j=url.replace(/(photos|hd)\/([^/]+)\.webp$/,'jpg/$2.jpg');if(j!==url)viaImg(j,ok,bad);else bad()};im.src=url};
+/* give a picture's memory back now: iPhones keep it until much later otherwise, and reload the page when they run out */
+const drop=im=>{if(!im)return;if(im.close)im.close();else if(im.getContext)im.width=im.height=0};
 /* one light sheet with every photo at 96px lands first, so on a slow line a scene starts soft and sharpens, never empty */
 const SMALL=96,COLS=9,smallAt=new Map();let smallIm=null;
 {let i=0;for(const k in PH.pairs)for(const s of['-before','-after'])smallAt.set(PH.pairs[k].slug+s,i++);for(const k in PH.singles){smallAt.set(PH.singles[k].slug,i++);if(PH.singles[k].plan)smallAt.set(PH.singles[k].slug+'-plan',i++)}}
 function startSmall(o){const i=smallAt.get(o.slug);if(!smallIm||o.ok||i==null)return;const a=canvas(SMALL*2,SMALL*2),b=canvas(SMALL*4,SMALL*4),up=(c,...q)=>{const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(...q)};
-  up(a,smallIm,i%COLS*SMALL,(i/COLS|0)*SMALL,SMALL,SMALL,0,0,SMALL*2,SMALL*2);up(b,a,0,0,SMALL*4,SMALL*4);o.im=b;o.w=o.h=SMALL*4;o.ok=o.lo=1}
+  up(a,smallIm,i%COLS*SMALL,(i/COLS|0)*SMALL,SMALL,SMALL,0,0,SMALL*2,SMALL*2);up(b,a,0,0,SMALL*4,SMALL*4);drop(a);o.im=b;o.w=o.h=SMALL*4;o.ok=o.lo=1}
 if(/\blive\b/.test(document.documentElement.className))fetchBmp(photoUrl('_small'),b=>{smallIm=b;bmp.forEach(startSmall);kick()},()=>{});
 /* then the normal version, then the sharp one when a scene asks for it and the device can take it */
 const tries={};
+/* while the comic's pages fly past, the soft versions will do; the real photos load once the reader slows down */
+let flying=false;
 function want(slug,hd,soon){
   let o=bmp.get(slug);
-  if(!o){o={ok:0,lo:0,slug,im:null};bmp.set(slug,o);startSmall(o);fetchBmp(photoUrl(slug),b=>{if(o.hd===2)return;o.im=b;o.w=b.width;o.h=b.height;o.ok=1;o.lo=0;kick()},()=>{o.err=1;kick();if((tries[slug]=(tries[slug]||0)+1)<5)setTimeout(()=>{if(bmp.get(slug)===o)bmp.delete(slug);kick()},3000)},soon)}
-  else if(hd&&o.ok&&!o.lo&&!o.hd&&QUAL.hd&&!window.TK_DATA){o.hd=1;fetchBmp(photoUrl(slug,1),b=>{const old=o.im;o.im=b;o.w=b.width;o.h=b.height;o.hd=2;old&&old.close&&setTimeout(()=>old.close(),300);kick()},()=>{o.hd=3})}
+  if(!o){o={ok:0,lo:0,slug,im:null,go:0};bmp.set(slug,o);startSmall(o)}
+  if(!o.go){if(!flying){o.go=1;fetchBmp(photoUrl(slug),b=>{if(o.hd===2||bmp.get(slug)!==o)return drop(b);const old=o.im;o.im=b;o.w=b.width;o.h=b.height;o.ok=1;o.lo=0;drop(old);tidyPhotos();kick()},()=>{o.err=1;kick();if((tries[slug]=(tries[slug]||0)+1)<5)setTimeout(()=>{if(bmp.get(slug)===o)bmp.delete(slug);kick()},3000)},soon)}}
+  else if(hd&&o.ok&&!o.lo&&!o.hd&&QUAL.hd&&!window.TK_DATA){o.hd=1;fetchBmp(photoUrl(slug,1),b=>{if(bmp.get(slug)!==o)return drop(b);const old=o.im;o.im=b;o.w=b.width;o.h=b.height;o.hd=2;drop(old);tidyPhotos();kick()},()=>{o.hd=3})}
   o.used=performance.now();return o;
 }
-function tidyPhotos(max=22){if(bmp.size<=max)return;const old=[...bmp.values()].filter(o=>o.ok&&performance.now()-o.used>5000).sort((a,b)=>a.used-b.used);for(const o of old){if(bmp.size<=max)break;o.im.close&&o.im.close();bmp.delete(o.slug)}}
+/* the ones not looked at for longest go first, until the rest fits in QUAL.hold bytes; what's on screen always stays */
+const weigh=o=>o.im?o.w*o.h*4:0;
+function tidyPhotos(){let sum=0;bmp.forEach(o=>{sum+=weigh(o)});if(!(sum>QUAL.hold))return;const now=performance.now(),old=[...bmp.values()].filter(o=>o.ok&&(!o.lo||!o.go)&&now-o.used>900).sort((a,b)=>a.used-b.used);for(const o of old){if(sum<=QUAL.hold)break;sum-=weigh(o);drop(o.im);o.ok=0;bmp.delete(o.slug)}}
 /* state: 0 before, 1 finished, 2 blueprint drawing */
 const slugOf=(key,state)=>PH.pairs[key]?PH.pairs[key].slug+(state?'-after':'-before'):PH.singles[key].slug+(state===2?'-plan':'');
 const meta=key=>PH.pairs[key]||PH.singles[key];
@@ -307,9 +315,9 @@ function pencilPaths(L){
   return L._pp=o;
 }
 /* everything together. s: {pencil,ink,color,mast,lift,t} all 0..1 */
-const coverCache={};
+const coverCache={},unlay=k=>{const a=coverCache[k];if(a&&a.getContext)a.width=a.height=0;delete coverCache[k]};
 function coverLayers(L,D){
-  const key=[L.W,L.H,L.SH,D].join();if(coverCache.key!==key){for(const k in coverCache)delete coverCache[k];coverCache.key=key}return coverCache;
+  const key=[L.W,L.H,L.SH,D].join();if(coverCache.key!==key){for(const k in coverCache)unlay(k);coverCache.key=key}return coverCache;
 }
 const lay=(L,D,name,f,w=L.W,h=L.H)=>{const K=coverLayers(L,D);if(!K[name]){const a=canvas(w*D,h*D),c=a.getContext('2d');c.scale(D,D);f(c);K[name]=a}return K[name]};
 const backOf=(L,D,m)=>lay(L,D,m,c=>backdrop(c,L,m)), roofOf=(L,D,m)=>lay(L,D,m+'R',c=>roof(c,L,m));
@@ -454,12 +462,12 @@ function makeBook(cv){
   const blank=(()=>{const c=canvas(4,4),x=c.getContext('2d');x.fillStyle='#f4f1ea';x.fillRect(0,0,4,4);return newTex(c)})();
   /* page textures are made one at a time, nearest pages first */
   const TW=QUAL.low?1024:innerWidth<800?1280:devicePixelRatio>1.3?2048:1536,TH=TW*.75,N=SPREADS.length,tex=new Map(),work=canvas(TW,TH);let coverTex=null;
-  function setCover(line){if(coverTex)gl.deleteTexture(coverTex);coverTex=newTex(coverPage(innerWidth<800?900:1100,line))}
+  function setCover(line){if(coverTex)gl.deleteTexture(coverTex);const q=coverPage(innerWidth<800?900:1100,line);coverTex=newTex(q);drop(q)}
   function dropPages(){tex.forEach(t=>{t.n=-1})} /* print them again, one at a time */
   const get=k=>{const t=tex.get(k);if(t)t.used=performance.now();return t?t.t:blank};
   function prepare(cur,busy){ /* returns true while there is still something to get ready */
     const now=performance.now();let later=false;
-    for(const d of[0,1,-1,2,3,-2]){const k=cur+d;if(k<0||k>=N)continue;const q=spreadPhotos(SPREADS[k]).length,n=level(k,d),t=tex.get(k);
+    for(const d of[0,1,-1,2,3,-2]){const k=cur+d;if(k<0||k>=N)continue;const q=spreadPhotos(SPREADS[k]).length,t=tex.get(k);if(t&&t.n>=q*2)continue;const n=level(k,d);
       if(t){if(t.n>=n)continue;if(busy||(t.n>=0&&n<q*2&&now-t.at<400)){later=true;continue}}else if(d>1&&n<q)continue;
       const c=work.getContext('2d');c.setTransform(TW/1440,0,0,TW/1440,0,0);drawSpread(c,SPREADS[k]);if(t)gl.deleteTexture(t.t);tex.set(k,{t:newTex(work),n,at:now,used:now});
       if(tex.size>8){let o=null,ok;tex.forEach((t,i)=>{if(Math.abs(i-cur)>3&&(!o||t.used<o.used)){o=t;ok=i}});if(o){gl.deleteTexture(o.t);tex.delete(ok)}}return true}
@@ -516,7 +524,8 @@ function makeBook(cv){
   }
   /* where a point of the open spread lands on screen when the book faces us flat */
   const flat=(v,x,y)=>[v.x+(x-v.cx)*v.px,v.y-y*v.px];
-  return{size,draw,prepare,setCover,dropPages,flat,has:k=>tex.has(k),N,gl};
+  const freePages=()=>{tex.forEach(t=>gl.deleteTexture(t.t));tex.clear()};
+  return{size,draw,prepare,setCover,dropPages,freePages,flat,has:k=>tex.has(k),N,gl};
 }
 /* Traced from his photos: where each tile and each plank really sits, in thousandths of the picture.
    A row is [top line, bottom line, [[joint x at the top, joint x at the bottom], ...]]. */
@@ -574,7 +583,7 @@ function dotReveal(c,cx,cy,t,draw){
   x.beginPath();const ca=Math.cos(.26),sa=Math.sin(.26),R=Math.hypot(W,H)/2+g,in0=f-g*8;if(in0>0){x.moveTo(cx+in0+g,cy);x.arc(cx,cy,in0+g*.6,0,TAU)}
   for(let v=-R;v<R;v+=g)for(let u=-R;u<R;u+=g){const px=W/2+u*ca-v*sa,py=H/2+u*sa+v*ca;if(px<-g||px>W+g||py<-g||py>H+g)continue;const d=Math.hypot(px-cx,py-cy);if(d<in0||d>f)continue;const q=cl((f-d)/(g*8))*g*.76;x.moveTo(px+q,py);x.arc(px,py,q,0,TAU)}
   x.fill();x.globalCompositeOperation='source-over';c.drawImage(a,0,0,W,H)}
-let _scr=null;const scratch=()=>{const w=Math.round(W*DP),h=Math.round(H*DP);if(!_scr||_scr.width!==w||_scr.height!==h)_scr=canvas(w,h);return _scr};
+let _scr=null;const scratch=()=>{const w=Math.round(W*DP),h=Math.round(H*DP);if(!_scr||_scr.width!==w||_scr.height!==h){drop(_scr);_scr=canvas(w,h)}return _scr};
 /* slide from one full picture to the next, like panels on a strip */
 function push(c,t,a,b,vert){const e=inOut(cl(t)),g=PORT?12:20;if(e<=0)return a(c);if(e>=1)return b(c);c.save();if(vert){c.translate(0,-e*(H+g));a(c);c.translate(0,H+g);clipTo(c,FULL(),()=>b(c))}else{c.translate(-e*(W+g),0);clipTo(c,FULL(),()=>a(c));c.translate(W+g,0);clipTo(c,FULL(),()=>b(c))}c.restore()}
 
@@ -809,9 +818,9 @@ function makeFlat(cv){
   const get=k=>{const p=pages.get(k);if(p)p.used=performance.now();return p&&p.a};
   const face=(j,right)=>right?(j===0?[cover,0,1]:[get(j-1),.5,.5]):[get(j),0,.5];
   const page=(f,x,y,w,h)=>{const[a,u,q]=f;if(a)c.drawImage(a,a.width*u,0,a.width*q,a.height,x,y,w,h);else{c.fillStyle='#f3f1ea';c.fillRect(x,y,w,h)}};
-  return{N,flat2d:1,has:k=>pages.has(k),setCover(line){cover=coverPage(800,line)},dropPages(){pages.forEach(p=>{p.n=-1})},
+  return{N,flat2d:1,has:k=>pages.has(k),setCover(line){cover=coverPage(800,line)},dropPages(){pages.forEach(p=>{p.n=-1})},freePages(){pages.forEach(p=>drop(p.a));pages.clear()},
     size(w,h,d){if(w===W&&h===H&&d===D)return;W=w;H=h;D=d;cv.width=Math.round(w*d);cv.height=Math.round(h*d)},
-    prepare(cur,busy){const now=performance.now();let later=false;for(const d of[0,1,-1,2,-2]){const k=cur+d;if(k<0||k>=N)continue;const q=spreadPhotos(SPREADS[k]).length,n=level(k,d),t=pages.get(k);if(t){if(t.n>=n)continue;if(busy||(t.n>=0&&n<q*2&&now-t.at<400)){later=true;continue}}else if(d>1&&n<q)continue;
+    prepare(cur,busy){const now=performance.now();let later=false;for(const d of[0,1,-1,2,-2]){const k=cur+d;if(k<0||k>=N)continue;const q=spreadPhotos(SPREADS[k]).length,t=pages.get(k);if(t&&t.n>=q*2)continue;const n=level(k,d);if(t){if(t.n>=n)continue;if(busy||(t.n>=0&&n<q*2&&now-t.at<400)){later=true;continue}}else if(d>1&&n<q)continue;
       let a=t?t.a:null;if(!a&&pages.size>5){let o=null,ok;pages.forEach((p,i)=>{if(Math.abs(i-cur)>2&&(!o||p.used<o.used)){o=p;ok=i}});if(o){a=o.a;pages.delete(ok)}}a=a||canvas(TW,TW*.75);const x=a.getContext('2d');x.setTransform(TW/1440,0,0,TW/1440,0,0);drawSpread(x,SPREADS[k]);pages.set(k,{a,n,at:now,used:now});return true}return later},
     draw(v,turns){c.setTransform(D,0,0,D,0,0);c.clearRect(0,0,W,H);if(v.alpha===0)return;const px=v.px,h=px*1.5,y=v.y-h/2,x=v.x-v.cx*px;let done=0;while(done<N&&turns[done]>=1)done++;let up=done;while(up<N&&turns[up]>0)up++;
       const a0=turns[0]||0,L=x-(done||a0>.5?px*(done?1:-Math.cos(a0*Math.PI)):0);c.fillStyle='rgba(4,20,47,'+.5*(v.shadow==null?1:v.shadow)+')';c.fillRect(L+px*.02,y+px*.05,x+px-L,h);
@@ -836,38 +845,46 @@ const snd=(()=>{let ac=null,on=false,nb,rg,last=0;
     page(){if(on)burst(1900,520,.2,.16,.8)},tick(){if(!on||ac.currentTime-last<.034)return;last=ac.currentTime;tone(1500+Math.random()*500,420,.035,.07);burst(3200,1500,.03,.06,2)},thud(){if(on){tone(150,42,.26,.42);burst(420,120,.14,.22)}},click(){if(on)burst(2600,2400,.02,.14,3)},rub(v){if(on)rg.gain.setTargetAtTime(v?.05:0,ac.currentTime,.06)}}})();
 
 /* ---------- the page and its places ---------- */
-let Y=0,MAXY=1,raf=0,lastT=0,running=false,dirty=true,lastMove=0,vy=0,A=null,book=null,introAt=0,slow=0,endKey=0;
+let Y=0,MAXY=1,raf=0,lastT=0,running=false,dirty=true,lastMove=0,vy=0,A=null,book=null,introAt=0,slow=0,endKey=0,late=31,pace=16,trial=null,tidied=0;
 const rooms=[],bands=[],byId={},plv=$('#plv'),psv=$('#psv'),sheet=$('.sheet');
 const ask=()=>{if(!raf&&LIVE)raf=requestAnimationFrame(beat)};kick=()=>{dirty=true;ask()};
 const place=()=>{const y=window.pageYOffset;for(const r of rooms.concat(bands)){const b=r.el.getBoundingClientRect();r.top=b.top+y;r.h=b.height;r.w=b.width}MAXY=root.scrollHeight-window.innerHeight};
 function fit(cv,w=W,h=H){const a=Math.round(w*DP),b=Math.round(h*DP);if(cv.width!==a||cv.height!==b){cv.width=a;cv.height=b;return true}return false}
+/* iPhones before iOS 15.4 have no word for the screen's height with Safari's bars showing, so it's measured, once per width */
+const noBars=!(window.CSS&&CSS.supports&&CSS.supports('height','100svh'));let barsAt=0;
+function bars(){if(!noBars||barsAt===root.clientWidth)return;barsAt=root.clientWidth;const h=plv.offsetHeight,v=Math.min(h,window.innerHeight);root.style.setProperty('--sv',v+'px');root.style.setProperty('--bar',h-v+'px')}
+const density=()=>{DP=Math.max(1,Math.min(window.devicePixelRatio||1,QUAL.dpr,Math.sqrt(QUAL.px/(W*H))))};
 function measure(){
+  bars();
   const w=root.clientWidth,h=plv.offsetHeight||innerHeight,s=psv.offsetHeight||innerHeight;
-  if(w!==W||h!==H||s!==SH){W=w;H=h;SH=Math.min(s,h);PORT=W/SH<.95;DP=Math.max(1,Math.min(window.devicePixelRatio||1,QUAL.dpr,Math.sqrt(QUAL.px/(W*H))));A=layout(W,H,SH);bands.forEach(b=>{b.img=null});rooms.forEach(r=>{r.lp=-9})}
+  if(w!==W||h!==H||s!==SH){W=w;H=h;SH=Math.min(s,h);PORT=W/SH<.95;density();A=layout(W,H,SH);redraw();rooms.forEach(r=>{r.lp=-9})}
   place();dirty=true;ask();
 }
 function photosFor(id){(ROOM[id].need||[]).forEach(k=>{if(PH.pairs[k])want(slugOf(k,0),0,1);else if(meta(k).plan)want(slugOf(k,2),0,1);want(slugOf(k,1),0,1)})}
 
+const redraw=()=>{dirty=true;bands.forEach(b=>{drop(b.img);b.img=null})};
 /* one heartbeat for everything that moves; it stops when nothing does */
 function beat(t){
   raf=0;const gap=t-lastT,dt=running?cl(gap/1000,.001,.1):.016;lastT=t;
   /* frames running late: draw fewer pixels first, then skip the extras */
-  if(running&&gap>31&&gap<1000)slow+=gap>70?3:1;else if(slow>0)slow-=.5;
-  if(slow>26&&!introAt){slow=0;if(DP>1){QUAL.dpr=DP=Math.max(1,DP*.78);QUAL.bits*=.7;QUAL.hd=false;dirty=true;bands.forEach(b=>{b.img=null})}else if(!QUAL.low){QUAL.low=true;QUAL.bits=.4}}
+  if(running&&gap<1000){pace+=(Math.min(gap,120)-pace)*.07;if(gap>late)slow+=gap>70?3:1;else if(slow>0)slow-=.5}
+  /* a phone on low power shows every page at 30 frames a second, however light it is. If fewer pixels didn't help, that's why, so they're given back */
+  if(trial&&running&&++trial.n>50){if(trial.pace<42&&pace>trial.pace*.87){late=44;QUAL.dpr=trial.dpr;QUAL.bits=trial.bits;QUAL.hd=trial.hd;density();redraw()}trial=null;slow=0}
+  if(slow>26&&!introAt&&!trial){slow=0;if(DP>1){if(late<40)trial={n:0,pace,dpr:QUAL.dpr,bits:QUAL.bits,hd:QUAL.hd};QUAL.dpr=DP=Math.max(1,DP*.78);QUAL.bits*=.7;QUAL.hd=false;redraw()}else if(!QUAL.low){QUAL.low=true;QUAL.bits=.4}}
   const y0=Y;Y=window.pageYOffset;vy+=((Y-y0)/dt/H-vy)*.25;let more=false;
   if(sheet)sheet.style.transform='translate3d(0,'+(-(Y*.32)%720)+'px,0)';
   const d=dirty;dirty=false;
   for(const r of rooms){
     const near=Y>r.top-H*2.4&&Y<r.top+r.h+H*1.4,on=Y>r.top-H&&Y<r.top+r.h;
-    if(near&&!r.near&&ROOM[r.id])photosFor(r.id);if(on&&!r.on&&r.id!=='book'){const n=rooms[rooms.indexOf(r)+1];if(n&&ROOM[n.id]&&!QUAL.low)setTimeout(()=>photosFor(n.id),350)}if(!near&&r.near&&r.cv){r.cv.width=r.cv.height=1;r.lp=-9}r.near=near;
+    if(near&&!r.near&&ROOM[r.id])photosFor(r.id);if(on&&!r.on&&r.id!=='book'){const n=rooms[rooms.indexOf(r)+1];if(n&&ROOM[n.id]&&!QUAL.low)setTimeout(()=>photosFor(n.id),350)}if(!near&&r.near){if(r.cv){r.cv.width=r.cv.height=1;r.lp=-9}else if(r.id==='book'&&book&&W<800)book.freePages()}r.near=near;
     if(!on){if(r.on){r.on=false;r.off&&r.off()}continue}
     const raw=(Y-r.top)/Math.max(1,r.h-H);if(!r.on){r.on=true;r.p=raw;r.lp=-9}
     const e=raw-r.p;if(Math.abs(e)*(r.h-H)>.4){r.p+=e*(1-Math.exp(-dt*15));more=true}else r.p=raw;
     if(r.step(r.p,dt,d,raw))more=true;
   }
-  for(const b of bands){const on=Y>b.top-H&&Y<b.top+b.h;if(!on){if(b.cv.width>1&&Math.abs(Y-b.top)>H*3){b.cv.width=b.cv.height=1;b.img=null}continue}
+  for(const b of bands){const on=Y>b.top-H&&Y<b.top+b.h;if(!on){if(b.cv.width>1&&Math.abs(Y-b.top)>H*3){b.cv.width=b.cv.height=1;drop(b.img);b.img=null}continue}
     const v=seg((Y+H-b.top)/(H+b.h),.12,.72);if(fit(b.cv,b.w,b.h)||d||b.v!==v||!b.img){b.v=v;drawBand(b,v)}}
-  dockAndTop();if(d)tidyPhotos(QUAL.keep);
+  dockAndTop();if(d||t-tidied>400){tidied=t;tidyPhotos()}
   if(Math.abs(vy)>.01)more=true;else vy=0;
   running=more||dirty;if(running)ask();
 }
@@ -896,8 +913,12 @@ function pose(s){
   return{px:mix(pc*(1-.12*show),po,o),cx:.5*(1-o),x:mix(W/2,PORT?W/2:W*.625,o),y:mix(SH*.47,PORT?SH*.55-46:SH*.51,o),rx:-.5*show-(PORT?.15:.22)*read+tilt.y,ry:.62*show+tilt.x,rz:-.09*show,float:.3*show,shadow:smooth(seg(s,.55,.72))*(1-seg(s,END+.2,END+.5)),alpha:1};
 }
 const coverBox=v=>{const q=v.px*4.4/(4.4-.0225);return box(v.x-q/2,v.y-q*.75,q,q*1.5)};
-function getBook(){if(book)return book;try{book=makeBook(glc)}catch(e){book=null}if(!book){const n=glc.cloneNode(false);glc.parentNode.replaceChild(n,glc);glc=n;book=makeFlat(glc)}
-  glc.addEventListener('webglcontextlost',e=>{e.preventDefault();const n=glc.cloneNode(false);glc.parentNode.replaceChild(n,glc);glc=n;grab(n);book=makeFlat(n);book.setCover(T('cover_line'));kick()});grab(glc);book.setCover(T('cover_line'));return book}
+/* off screen the comic lets its drawing surface go */
+const restBook=()=>{if(book&&book.on){book.size(1,1,1);book.on=0}};
+let lost=0;
+function getBook(){if(book)return book;try{book=lost>2?null:makeBook(glc)}catch(e){book=null}if(!book){const n=glc.cloneNode(false);glc.parentNode.replaceChild(n,glc);glc=n;book=makeFlat(glc)}
+  /* iPhones take the 3D drawing away while you're in another app: build it again when you're back, and go flat only if that keeps happening */
+  glc.addEventListener('webglcontextlost',e=>{e.preventDefault();if(e.target!==glc)return;lost++;const n=glc.cloneNode(false);glc.parentNode.replaceChild(n,glc);glc=n;book=null;kick()});grab(glc);book.setCover(T('cover_line'));return book}
 /* build the comic and print its first pages while the cover is on screen, so the first scroll is already smooth */
 function warm(){const go=()=>{if(!book&&!introAt){getBook();ask()}};if(!book)window.requestIdleCallback?requestIdleCallback(go,{timeout:1200}):setTimeout(go,300)}
 /* pages follow the scroll on little springs, so a fast flick riffles several at once */
@@ -934,12 +955,12 @@ function bookStep(p,dt,d,raw){
     fit(art);c.setTransform(DP,0,0,DP,0,0);const m=inOut(seg(s,.015,.55));coverState.up=mix(coverState.up,cl(Math.abs(vy)*.5),.12);
     if(introAt)more=introStep(c);else{const still=m===0;c.clearRect(0,0,W,H);if(still)drawCover(c,A,DP,coverState);else{if(!pageParts.back)buildPage(PORT?900:1100,T('cover_line'));drawMorph(c,A,DP,m,coverBox(pose(.55)),coverState)}
       if(!QUAL.low||coverState.up>.02){coverState.t+=dt*(.75+coverState.up*2);more=true}}
-    if(book&&book.on){book.size(1,1,1);book.on=0}for(let j=0;j<NS;j++)turns[j]=vel[j]=0;if(s>.02||!introAt)getReady(0);if(book&&!introAt&&s<.02&&performance.now()-warm.t>220){warm.t=performance.now();if(book.prepare(0,false))more=true}r.art=1;setHud(-1);return more;
+    restBook();for(let j=0;j<NS;j++)turns[j]=vel[j]=0;if(s>.02||!introAt)getReady(0);if(book&&!introAt&&s<.02&&performance.now()-warm.t>220){warm.t=performance.now();if(book.prepare(0,false))more=true}r.art=1;setHud(-1);return more;
   }
   const B=getBook();B.size(W,H,Math.min(DP,QUAL.low?1.25:2.5));B.on=1;
   const[mv,air]=turnPages(s,dt);if(mv)more=true;const v=pose(s);v.px*=1-.035*air;
   tilt.x+=(tilt.tx-tilt.x)*Math.min(1,dt*7);tilt.y+=(tilt.ty-tilt.y)*Math.min(1,dt*7);if(Math.abs(tilt.tx-tilt.x)+Math.abs(tilt.ty-tilt.y)>.0008)more=true;
-  const k=curSpread();if(k>=0)setHud(k);if(B.prepare(Math.max(0,k),air>.02))more=true;
+  const k=curSpread();if(k>=0)setHud(k);flying=air>.02&&Math.abs(vy)>1.1;if(B.prepare(Math.max(0,k),air>.02))more=true;flying=false;
   if(s>HAND+.012){v.alpha=0;B.draw(v,turns,vel);if(r.art){r.art=0;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,art.width,art.height)}return more}
   const g=dive(v,s);B.draw(v,turns,vel);
   if(g||r.art){fit(art);c.setTransform(DP,0,0,DP,0,0);c.clearRect(0,0,W,H);r.art=0;if(g){r.art=1;c.save();c.globalAlpha=g.al;poly(c,g.q);c.clip();oakPlan(c,g.P,FULL(),g.g,g.lw);c.restore()}}
@@ -962,7 +983,7 @@ function introStep(c){
   const q=t>1.78?Math.exp(-(t-1.78)*11):0;c.setTransform(DP,0,0,DP,0,0);c.clearRect(0,0,W,H);c.save();if(q>.02)c.translate(Math.sin(t*95)*5*q,Math.abs(Math.cos(t*80))*9*q);drawCover(c,A,DP,s);c.restore();
   if(t>2.95)root.classList.add('ready');return true;
 }
-function endIntro(){if(!introAt)return;introAt=0;Object.assign(coverState,{pencil:1,pen:1,ink:1,color:1,mast:1,lift:0,hit:0,up:0});root.classList.remove('intro','ready');try{sessionStorage.tkSeen=1}catch(e){}['ink','inkR','inkB','tmp','tmp2','mixer'].forEach(k=>delete coverCache[k]);place();kick();setTimeout(warm,250)}
+function endIntro(){if(!introAt)return;introAt=0;Object.assign(coverState,{pencil:1,pen:1,ink:1,color:1,mast:1,lift:0,hit:0,up:0});root.classList.remove('intro','ready');try{sessionStorage.tkSeen=1}catch(e){}['ink','inkR','inkB','tmp','tmp2','mixer'].forEach(unlay);place();kick();setTimeout(warm,250)}
 warm.t=0;
 function startIntro(){introStep.hit=0;introAt=performance.now()||1;root.classList.add('intro');window.scrollTo(0,0);kick()}
 
@@ -977,7 +998,7 @@ ROOM.reviews={need:[],draw(c,r,p){
 let again=null,home=null;
 function setAgain(){
   const el=$('#again');if(!el)return;const st=$('.stage',el),mine=$('#book .stage'),txt=$('.again-t'),ct=coverText.cloneNode(true);ct.classList.add('ghost');ct.setAttribute('aria-hidden','true');$$('a',ct).forEach(a=>a.tabIndex=-1);$('.pin',el).appendChild(ct);
-  const r={id:'again',el,p:0,lp:-9};rooms.push(r);byId.again=r;home=()=>{if(art.parentNode!==mine){mine.appendChild(glc);mine.appendChild(art);byId.book.lp=-9}};
+  const r={id:'again',el,p:0,lp:-9};rooms.push(r);byId.again=r;home=()=>{if(art.parentNode!==mine){mine.appendChild(glc);mine.appendChild(art);byId.book.lp=-9;byId.book.art=1;kick()}}; /* art=1: the cover is still on it, wipe it first */
   r.step=(p,dt,d,raw)=>{if(art.parentNode!==st){st.appendChild(glc);st.appendChild(art)}const s=cl(p),c=ac,q=pose(.55),B=getBook(),m=1-inOut(seg(s,.34,.97));
     for(let j=0;j<NS;j++)turns[j]=vel[j]=0;fit(art);c.setTransform(DP,0,0,DP,0,0);c.clearRect(0,0,W,H);if(!pageParts.back)buildPage(PORT?900:1100,T('cover_line'));
     txt.style.opacity=1-seg(s,.1,.24);const g=seg(s,.93,.99);ct.style.opacity=g;let more=false;
@@ -985,7 +1006,7 @@ function setAgain(){
     else{const a=1-smooth(seg(s,.03,.34)),k=1-smooth(cl((raw*(r.h-H)+H)/H));B.size(W,H,Math.min(DP,2.5));B.on=1;const v={...q,y:q.y+(PORT?SH*.1:0)*a,ry:-.8*a-k*.8,rx:-.4*a,rz:.13*a,float:.45*a,shadow:a>0?1:0,px:q.px*(1-(PORT?.34:.2)*a)};B.draw(v,turns,vel)}
     if(Y>=MAXY-1.5&&s>.985&&performance.now()-endKey>1500){home();window.scrollTo(0,0);byId.book.on=false}
     return more};
-  r.off=()=>home();
+  r.off=()=>{home();restBook()};
 }
 
 /* ---------- header, phone buttons ---------- */
@@ -1032,8 +1053,9 @@ $('.lang').addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)retu
 
 /* ---------- look closer: before and after under one slider ---------- */
 const look=$('#look'),pics=$('.look-pics');if(!look.showModal){look.showModal=()=>{look.setAttribute('open','');$('button',look).focus()};look.close=()=>{look.removeAttribute('open');look.dispatchEvent(new Event('close'))}}
+const wipe=n=>{while(n.firstChild)n.removeChild(n.firstChild)};
 function openLook(k){
-  const s=SPREADS[Math.max(0,k)];if(!s.pair&&!/^g_/.test(s.id))return;pics.innerHTML='';pics.classList.toggle('many',!s.pair||s.pair==='curb');pics.scrollTop=0;
+  const s=SPREADS[Math.max(0,k)];if(!s.pair&&!/^g_/.test(s.id))return;wipe(pics);pics.classList.toggle('many',!s.pair||s.pair==='curb');pics.scrollTop=0;
   if(s.pair)(s.pair==='curb'?['curb','path']:[s.pair]).forEach(key=>pics.appendChild(compare(key)));
   else spreadPanels(s).forEach(p=>{const i=new Image();i.alt=T('c_'+s.id);const m=meta(p.k),u=slugOf(p.k,1);i.width=m.w;i.height=m.h;i.onerror=()=>{i.onerror=null;i.src=BASE+'assets/jpg/'+u+'.jpg'};i.src=photoUrl(u,QUAL.hd&&m.hd&&!window.TK_DATA);pics.appendChild(i)});
   $('.look-c').textContent=s.pair?T('look_slide'):T('c_'+s.id);look.showModal();root.classList.add('looking');
@@ -1044,7 +1066,7 @@ function compare(key){
   const paint=()=>{const w=Math.round(Math.min(2000,d.clientWidth*Math.min(window.devicePixelRatio||1,2.5)));if(!w)return;const h=Math.round(w/ar);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const c=cv.getContext('2d'),x=i.value/100*w,R={x:0,y:0,w,h};c.clearRect(0,0,w,h);const a=put(c,key,1,b,R,1);c.save();c.beginPath();c.rect(0,0,x,h);c.clip();const z=put(c,key,0,b,R,1);c.restore();d.style.setProperty('--x',i.value);if((!a||!z||[0,1].some(s=>want(slugOf(key,s)).lo))&&d.parentNode&&look.open!==false)setTimeout(paint,120)};
   i.addEventListener('input',paint);d.paint=paint;requestAnimationFrame(paint);[400,1200,2600].forEach(t=>setTimeout(paint,t));return d;
 }
-$('.look-bar button').addEventListener('click',()=>look.close());look.addEventListener('close',()=>{root.classList.remove('looking');pics.innerHTML=''});look.addEventListener('click',e=>{if(e.target===pics)look.close()});
+$('.look-bar button').addEventListener('click',()=>look.close());look.addEventListener('close',()=>{root.classList.remove('looking');wipe(pics)});look.addEventListener('click',e=>{if(e.target===pics)look.close()});
 
 /* the lettering font comes in without holding the page up */
 function withFont(f){const l=$('#gf'),go=()=>{if(document.fonts&&document.fonts.load)document.fonts.load('40px "Protest Strike"').then(a=>{if(a.length)f()},()=>{})};if(!l||l.media==='all')go();else l.addEventListener('load',()=>setTimeout(go,0))}
@@ -1054,9 +1076,9 @@ writeMsg();
 if(LIVE){
   $('#book').style.setProperty('--len',HAND.toFixed(3)); /* as long as its pages need */
   $$('main .room').forEach(el=>{
-    if(el.id==='book'){const r={id:'book',el,p:0,lp:-9,step:bookStep,off(){snd.rub(0)}};rooms.push(r);byId.book=r;ROOM.book={need:[]}}else addRoom(el)});
+    if(el.id==='book'){const r={id:'book',el,p:0,lp:-9,step:bookStep,off(){snd.rub(0);restBook();art.width=art.height=1;this.art=0;firstEl.classList.remove('wait')}}; /* also when a menu link skips the hand-over to the floors */rooms.push(r);byId.book=r;ROOM.book={need:[]}}else addRoom(el)});
   $$('.band').forEach(el=>{const cv=document.createElement('canvas');cv.setAttribute('aria-hidden','true');el.insertBefore(cv,el.firstChild);bands.push({el,key:el.getAttribute('data-band'),cv,c:cv.getContext('2d'),v:-1})});
-  setAgain();QUAL.px=QUAL.low?1.3e6:innerWidth<800?3.3e6:5.2e6;QUAL.keep=QUAL.low?9:innerWidth<800?15:30;measure();
+  setAgain();QUAL.px=QUAL.low?1.3e6:innerWidth<800?3.3e6:5.2e6;QUAL.hold=(QUAL.low?40:QUAL.mid?60:innerWidth<800?90:340)*1048576;measure();
   addEventListener('scroll',()=>{lastMove=performance.now();ask();clearTimeout(settle.t);settle.t=setTimeout(settle,170)},{passive:true});
   let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(measure,60)});addEventListener('orientationchange',()=>setTimeout(measure,250));addEventListener('load',()=>{place();ask()});
   if(matchMedia('(hover:hover) and (pointer:fine)').matches)addEventListener('pointermove',e=>{tilt.tx=(e.clientX/W-.5)*.16;tilt.ty=(e.clientY/H-.5)*.1;ask()},{passive:true});
@@ -1065,12 +1087,12 @@ if(LIVE){
   $('.skip-i').addEventListener('click',endIntro);['wheel','touchmove'].forEach(n=>addEventListener(n,()=>{if(introAt&&performance.now()-introAt>500)endIntro()},{passive:true}));
   $('.replay').addEventListener('click',()=>{home&&home();startIntro()});
   /* the lettering font is part of the drawing, so redraw once it lands */
-  withFont(()=>{pageParts={};['tmp','tmp2'].forEach(k=>delete coverCache[k]);if(book){book.dropPages();book.setCover(T('cover_line'))}kick()});
+  withFont(()=>{pageParts={};['tmp','tmp2'].forEach(unlay);if(book){book.dropPages();book.setCover(T('cover_line'))}kick()});
   if(/\bintro\b/.test(root.className))startIntro();else{ask();setTimeout(warm,500)}
   addEventListener('pageshow',()=>{measure()});
 }else{ /* still page: the finished cover, then the photos */
   const cv=$('#book canvas.art'),draw=()=>{W=root.clientWidth;H=SH=psv.offsetHeight||innerHeight;PORT=W/SH<.95;DP=Math.min(window.devicePixelRatio||1,2);A=layout(W,H,SH);cv.width=W*DP;cv.height=H*DP;const c=cv.getContext('2d');c.scale(DP,DP);drawCover(c,A,DP,{color:1,mast:1,lift:0,t:.6,up:0})};
-  try{draw();withFont(draw);let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(draw,120)})}catch(e){}
+  try{bars();draw();withFont(draw);let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(draw,120)})}catch(e){}
 }
 function settle(){ask()}
 /* a phone set to Spanish starts in Spanish; whatever they pick last is remembered */
