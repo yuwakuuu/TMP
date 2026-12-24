@@ -15,7 +15,8 @@
   function calm() { return !able || still && still.matches || /\btranslated-/.test(root.className); }
 
   var INLINE = /^(A|ABBR|B|BDI|BDO|CITE|CODE|DATA|DEL|DFN|EM|I|INS|KBD|LABEL|MARK|Q|S|SAMP|SMALL|SPAN|STRONG|SUB|SUP|TIME|U|VAR|OUTPUT)$/;
-  var NEVER = "script, style, noscript, template, option, textarea, title, .hide, .example, [contenteditable], [data-words=none]";
+  // Timers repaint every second. Rolling the numbers draws the previous digits over the next tick.
+  var NEVER = "[data-clock], [role=timer], [data-offer-clock], script, style, noscript, template, option, textarea, title, .hide, .example, [contenteditable], [data-words=none]";
   // These bring their words themselves: the start-up, the counter, the stamp in the middle of the screen, the games, Waku's answers.
   var OWN = "#start, [data-money], .said, .hud-why, .ink, .drive, .chase, .run, .st-stage, .waku-plate, .waku-log, .poster canvas, .st-again";
   var NUMBER = /^[^\dA-Za-z]{0,3}\d[\d.,:\s]*(?:[%+x]|k|M|d|h|m|s)?(?:\s\d\d[\d:]*)?[^\dA-Za-z]?$/;
