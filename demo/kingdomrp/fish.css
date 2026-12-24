@@ -1,0 +1,42 @@
+/* The pier one can fish from: fish.js. */
+.pier { overflow: hidden; background-image: url(img/play-harbour.webp); background-size: auto var(--sky); background-repeat: no-repeat; color: #fff; }
+.pier canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.pier p { margin: 0; max-width: none; }
+.pier-best { position: absolute; left: clamp(1rem, 4vw, 4rem); top: 1rem; padding: .35rem .7rem .4rem; background: #000; text-transform: uppercase; font: 400 .875rem/1.3 var(--blocks); z-index: 1; }
+.pier-best:empty { display: none; }
+.pier-hand { position: absolute; left: 50%; bottom: 1.5rem; width: min(24rem, 100% - 2rem); transform: translateX(-50%); display: grid; justify-items: center; }
+.pier-says { padding: .35rem .8rem; margin-bottom: .6rem !important; background: #000; font: 600 1.0625rem/1.3 var(--label); text-align: center; }
+.pier-says:empty { visibility: hidden; }
+.pier-pull { position: relative; width: 100%; height: 16px; background: #000; margin-bottom: 9px; visibility: hidden; }
+.pier-pull::before { content: ""; position: absolute; inset: 3px 0; transform-origin: 0 0; transform: scaleX(var(--k, 0)); background: var(--cash); }
+.pier-pull.high::before { background: var(--lamp); }
+.pier-pull.last::before { background: var(--red); }
+.pier-pull::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(5% - 3px), #000 calc(5% - 3px) 5%); }
+.fights .pier-pull { visibility: visible; }
+.pier-key { width: calc(100% - 10px); min-height: 64px; font-size: 1.5rem; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.pier-key.held { transform: translateY(3px); background: #ffc47c; }
+.pier-key.cold { background: #4a4657; color: #fff; }
+
+/* What came out of the water. */
+.pier-catch { position: absolute; left: 50%; top: 45%; display: grid; justify-items: center; width: min(27rem, 100% - 2rem); padding: 9.4rem 1rem 1.1rem; margin-top: -8.6rem; background: #000; transform: translateX(-50%); text-align: center; visibility: hidden; clip-path: polygon(0 5.2rem, 100% 4rem, 100% 100%, 0 100%); }
+.pier-catch b { font: 900 clamp(1.75rem, 4vw, 2.375rem)/1.1 var(--loud); }
+.pier-catch span { margin-top: .4rem; font: 600 1.0625rem/1.35 var(--label); color: var(--cash); }
+.landed .pier-catch { visibility: visible; animation: slap .16s cubic-bezier(.7,0,1,.6); }
+@keyframes slap { from { opacity: 0; scale: 1.7; } }
+.pier canvas.pier-fish { inset: 45% auto auto 50%; width: min(21rem, 78vw); height: auto; transform: translate(-50%, -88%) rotate(-7deg); visibility: hidden; }
+.landed canvas.pier-fish { visibility: visible; animation: flop .5s cubic-bezier(.3,0,.3,1); }
+@keyframes flop {
+  0% { transform: translate(-50%, 10%) rotate(50deg) scale(.35); }
+  34% { transform: translate(-50%, -96%) rotate(-18deg) scale(1.12); }
+  46% { transform: translate(-50%, -84%) rotate(-3deg) scale(1.03, .95); }
+  70% { transform: translate(-50%, -90%) rotate(-11deg); }
+  100% { transform: translate(-50%, -88%) rotate(-7deg); }
+}
+@media (max-width: 899px) {
+  .pier-hand { bottom: 1rem; }
+  .pier-catch, .pier canvas.pier-fish { top: 48%; }
+  .pier canvas.pier-fish { width: 62vw; }
+  .pier-catch { padding-top: 8.2rem; }
+  .pier-best { left: 0; top: 0; font-size: .75rem; }
+}
+@media (prefers-reduced-motion: reduce) { .landed .pier-catch, .landed canvas.pier-fish { animation: none; } }

@@ -1,0 +1,112 @@
+/* News: one door with three tabs (updates.html, calendar.html, feed.html), and on the start page one strip of all three: the pack, the next
+   date, the last three pictures. What only one of the three pages needs stands in updates.css, calendar.css and feed.css. */
+
+.news-tabs { position: relative; z-index: 3; display: flex; gap: 8px; margin-top: 5.6rem; margin-bottom: -5.6rem; padding: .4rem 4px; overflow-x: auto; scrollbar-width: none; }
+.news-tabs::-webkit-scrollbar { display: none; }
+.news-tabs a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 1.2rem; background: #000; color: #fff; text-decoration: none; white-space: nowrap; font: 600 1.0625rem/1 var(--label); }
+.news-tabs a:hover { color: var(--lamp); }
+.news-tabs [aria-current] { background: var(--lamp); color: #16100a; }
+.news-tabs [aria-current]:hover { color: #16100a; }
+.wide-page:not(.updates) .news-tabs + main { padding-top: 10.8rem; }
+.next-pack { position: relative; background: #000; padding: 14px 0; overflow: hidden; }
+.next-pack [data-pack-cover] { position: absolute; inset: 14px 0 14px auto; width: 66%; clip-path: polygon(9vw 0, 100% 0, 100% 100%, 0 100%); }
+.next-pack [data-pack-cover] img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+.next-pack .wrap { position: relative; display: grid; align-content: center; justify-items: start; min-height: clamp(360px, 33vw, 600px); padding-block: 1.5rem; }
+.next-pack h2 { width: clamp(240px, 27vw, 480px); margin: .4rem 0 1rem -.6rem; }
+.next-pack h2 img { width: 100%; }
+.next-pack .wrap > p { max-width: min(28rem, 23.5vw); }
+.next-pack .pack-when { margin: 0; font: 900 clamp(1.0625rem, 1.6vw, 1.75rem)/1.1 var(--loud); text-transform: uppercase; color: var(--lamp); }
+
+
+@media (max-width: 899px) {
+  .news-tabs { margin-top: 4.6rem; margin-bottom: -4.6rem; }
+  .wide-page:not(.updates) .news-tabs + main { padding-top: 9.4rem; }
+  .next-pack { padding: 9px 0; }
+  .next-pack [data-pack-cover] { position: static; width: auto; clip-path: none; display: block; }
+  .next-pack [data-pack-cover] img { height: min(82vw, 70svh); }
+  .next-pack .wrap { min-height: 0; justify-items: center; text-align: center; margin-top: -110px; padding-bottom: 1.4rem; }
+  .next-pack h2 { order: -1; width: min(330px, 80vw); margin-inline: 0; } .next-pack .pack-when { margin-bottom: .6rem; } .next-pack .wrap > p { max-width: 30rem; }
+}
+
+
+.lately { padding: var(--air) 0; background: var(--tar); }
+.lately ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 2.4rem; margin: 1.6rem 0 2.4rem; }
+.lately .print { box-shadow: 7px 8px 0 #000; }
+.lately .shots img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; object-position: 50% 30%; grid-column: 1 / -1; }
+.lately .shots .tall { object-position: 50% 62%; }        /* of a poster only a strip shows: a little below its middle, where the face mostly is */
+.lately .print-words { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+.lately .bare { display: grid; align-content: end; min-height: 19rem; background: var(--lamp); }
+.lately .bare .print-title { font-size: 2.75rem; line-height: 1.04; text-transform: uppercase; }
+.lately .print-day a::after { content: ""; position: absolute; inset: 0; }        /* the whole print leads to its post */
+.lately .print:hover { transform: none; }
+@media (max-width: 899px) {
+  .lately ol { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(74vw, 20rem); gap: 1.2rem; margin-inline: -1.25rem; padding: .5rem 1.25rem .9rem; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: 1.25rem; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .lately ol::-webkit-scrollbar { display: none; } .lately li { scroll-snap-align: start; }
+}
+
+/* == one post == The preview on the owner's page takes the rules up to ":one post" as they are, with the colours of site.css. */
+.print, .sign, .flyer { position: relative; color: #1a1512; font: 400 1rem/1.5 var(--text); text-align: left; }
+.print *, .sign *, .flyer * { box-sizing: border-box; }
+.print { background: var(--paper); padding: 12px 12px 0; }
+.print-say { padding: .8rem .4rem 1.1rem; }
+.print-say p, .slip p { margin: 0; max-width: none; }
+.print-day { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .7rem; font: 600 .9375rem/1.3 var(--label); }
+.print-day a { color: #6d3c08; text-decoration: none; padding: .35rem 0; }
+.print-day a:hover { text-decoration: underline; }
+.print-day b { font-weight: 600; font-size: .875rem; background: #1a1512; color: #fff; padding: .1rem .5rem .15rem; }
+.print-title { margin: 0; font: 900 1.1875rem/1.15 var(--loud); text-transform: none; letter-spacing: .005em; overflow-wrap: anywhere; text-wrap: balance; }
+.print-words { white-space: pre-line; overflow-wrap: anywhere; }
+.print-title + .print-words { margin-top: .4rem; }
+.print-words a { color: #6d3c08; }
+.shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.shots:has(:nth-child(5)) { grid-template-columns: repeat(5, 1fr); }
+.shot { display: block; background: #1a1512; cursor: zoom-in; }
+.shot img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.shot + .shot img { aspect-ratio: 4 / 3; }
+.shot:first-child { grid-column: 1 / -1; }
+.shot:first-child img { height: auto; max-height: min(720px, 86vh); object-position: 50% 35%; }
+.shot:hover img { filter: brightness(1.08); }
+.bare .print-title { font-size: 2rem; }
+
+/* A sign on the rail for what stays: a plate with four bolts. */
+.sign { background: var(--lamp); color: #16100a; padding: 10px; }
+.sign::before { content: ""; position: absolute; inset: 5px; pointer-events: none; background:
+  linear-gradient(#5b3208 0 0) 0 0 / 8px 8px no-repeat, linear-gradient(#5b3208 0 0) 100% 0 / 8px 8px no-repeat,
+  linear-gradient(#5b3208 0 0) 0 100% / 8px 8px no-repeat, linear-gradient(#5b3208 0 0) 100% 100% / 8px 8px no-repeat; }
+.sign .print-say { padding: .7rem 1.2rem .9rem; text-align: center; }
+.sign .print-day { justify-content: center; }
+.sign .print-day a { color: #16100a; }
+.sign .print-title, .sign.bare .print-title { font-size: clamp(1.75rem, 3.4vw, 2.75rem); line-height: 1.08; text-transform: uppercase; }
+.sign .shots { margin: 0 8px 8px; }
+
+/* A flyer: paper that was wet with paste. Without a picture it is a poster made of its words. */
+.flyer { padding-bottom: 1.6rem; }
+.flyer .shot:first-child { clip-path: polygon(.6% .4%, 34% 0, 68% .5%, 99.6% 0, 100% 46%, 99.3% 99.2%, 61% 100%, 27% 99.4%, 0 100%, .5% 52%); }
+.flyer .shot:first-child img { max-height: 640px; }
+.flyer .shot:first-child { position: relative; }
+.flyer .shot:first-child::after { content: ""; position: absolute; inset: 0; pointer-events: none; background:
+  linear-gradient(97deg, transparent 27%, rgba(255,255,255,.13) 27.4%, rgba(0,0,0,.16) 28%, transparent 29.4%), linear-gradient(8deg, transparent 57%, rgba(255,255,255,.12) 57.4%, rgba(0,0,0,.13) 58%, transparent 58.9%); }
+.tilt-1 .shot:first-child::after, .tilt-4 .shot:first-child::after { transform: scaleX(-1); } .tilt-2 .shot:first-child::after, .tilt-5 .shot:first-child::after { transform: scaleY(-1); }
+.slip { position: relative; margin: -2.6rem 12px 0 -10px; padding: .75rem 1rem .85rem; background: var(--paper); clip-path: polygon(0 3px, 48% 0, 100% 4px, 99.4% 100%, 52% calc(100% - 3px), .8% 100%); }
+.flyer-day { float: right; display: flex; align-items: baseline; gap: .3rem; margin: -.1rem 0 .1rem .8rem; padding: .1rem .6rem .25rem; background: var(--red); color: #fff; text-decoration: none; font: 900 .9375rem/1.3 var(--loud); }
+.flyer-day b { font-weight: 400; font-size: 1.75rem; }
+.slip .print-title { font-size: 1.5rem; }
+.flyer.bare { padding: 0; }
+.flyer.bare .slip { display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; min-height: 25rem; margin: 0; padding: 1.4rem 1.3rem 1.5rem; background: var(--lamp); clip-path: polygon(.5% .4%, 34% 0, 71% .6%, 100% .2%, 99.4% 55%, 100% 99.6%, 58% 100%, 22% 99.4%, 0 100%, .7% 47%); }
+.flyer.bare .flyer-day { float: none; align-self: flex-start; margin: 0; background: #16100a; font-size: 2rem; } .flyer.bare .flyer-day b { font-size: 3.25rem; }
+.flyer.bare .print-title { font-size: 3rem; line-height: 1.02; text-transform: uppercase; }
+.flyer.bare .print-words { margin: 0; font-weight: 700; font-size: 1.0625rem; }
+.flyer.bare.tilt-1 .slip, .flyer.bare.tilt-4 .slip { background: #e9d3a1; } .flyer.bare.tilt-2 .slip, .flyer.bare.tilt-5 .slip { background: var(--paper); }
+.flyer.bare .print-words a { color: inherit; }
+
+.tilt-0 { transform: rotate(-1.1deg); } .tilt-1 { transform: rotate(.7deg); } .tilt-2 { transform: rotate(-.5deg); }
+.tilt-3 { transform: rotate(1.2deg); } .tilt-4 { transform: rotate(-.8deg); } .tilt-5 { transform: rotate(.4deg); }
+.sign { transform: none; }
+.print { box-shadow: 7px 8px 0 rgba(0,0,0,.5); }
+.sign { box-shadow: 0 0 0 5px #000, 7px 12px 0 5px rgba(0,0,0,.5); }
+/* What the flyers hang on: bricks, with a lamp above. */
+.street { --brick: #34262a; background-color: #1b1418; background-image:
+  radial-gradient(70% 120% at 22% -10%, rgba(255,194,61,.2), transparent 70%),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='96' shape-rendering='crispEdges'%3E%3Cg fill='%2334262a'%3E%3Cpath d='M0 0h60v28H0zM64 0h60v28H64zM128 0h60v28h-60zM-32 32h60v28h-60zM32 32h60v28H32zM96 32h60v28H96zM160 32h60v28h-60zM0 64h60v28H0zM64 64h60v28H64zM128 64h60v28h-60z'/%3E%3C/g%3E%3Cpath fill='%233e2c2e' d='M64 0h60v28H64zM160 32h32v28h-32zM0 32h28v28H0zM128 64h60v28h-60z'/%3E%3Cpath fill='%232c2126' d='M32 32h60v28H32zM0 64h60v28H0z'/%3E%3Cpath fill='%23463236' d='M0 0h60v4H0zM128 0h60v4h-60zM96 32h60v4H96zM64 64h60v4H64z'/%3E%3C/svg%3E"); }
+@media (max-width: 899px) { .print { padding: 9px 9px 0; box-shadow: 4px 5px 0 rgba(0,0,0,.5); } .shots { gap: 6px; } }
+/* == :one post == */

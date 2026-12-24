@@ -1,0 +1,177 @@
+/* Take it or earn it: twelve careers, six on each side of the law. Without scripts they are two lists of cards that open.
+   With scripts and room the open card stands in the middle, the names left and right of it, and the city behind it is lit
+   for the side it belongs to: police light at night, or the morning sun. */
+
+.lives { --a: #ff5257; --panel: #0b0a0d; padding: var(--air) 0; background: #0a0c1c; overflow: hidden; isolation: isolate; }
+.lives[data-side="straight"] { --a: var(--lamp); }
+.lives :is(h2, .lead) { text-shadow: 0 3px 0 #000; }
+
+.careers main { padding-top: 0; }
+.careers .lives { min-height: 100svh; padding-top: 5.6rem; background: #000; }
+.careers h1 { font-size: clamp(3.4rem, 7.5vw, 7.5rem); margin: 0; text-shadow: 0 3px 0 #000; }
+.careers .lives-both { background: none; padding: 0; text-shadow: 0 1px 6px #000; }
+
+/* ---- The city behind it ------------------------------------------------------------------------------------------------ */
+
+.lives-sky, .careers .lives-sky :is(div, img) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lives-sky { z-index: -1; }
+.lives-sky img { object-fit: cover; object-position: 50% 50%; }
+/* The sun comes up over the roofs, and goes down the same way. */
+.sky-straight { clip-path: inset(100% 0 0); transition: clip-path .9s cubic-bezier(.3, .8, .3, 1); }
+.lives[data-side="straight"] .sky-straight { clip-path: inset(0); }
+/* A patrol car stands on each side of the page. One turn of the light takes over two seconds. */
+.sky-street::before, .sky-street::after { content: ""; position: absolute; z-index: 1; inset: 0 auto 0 0; width: 46%; background: linear-gradient(90deg, #ff2f3acc, #ff2f3a00); opacity: .3; }
+.sky-street::after { inset: 0 0 0 auto; background: linear-gradient(270deg, #2f6bffcc, #2f6bff00); }
+.lives.lit[data-side="street"] .sky-street::before, .lives.lit[data-side="street"] .sky-street::after { animation: patrol 2.4s ease-in-out infinite; }
+.lives.lit[data-side="street"] .sky-street::after { animation-delay: -1.2s; }
+.lives[data-side="straight"] .sky-street::before, .lives[data-side="straight"] .sky-street::after { opacity: 0; }
+/* Under the headline it is always dark enough to read. */
+.lives-sky::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#07060ccc, #07060c99 18rem, #07060c00 34rem); }
+@keyframes patrol { 0%, 100% { opacity: .06; } 50% { opacity: .42; } }
+
+/* ---- Two lists, for everybody ----------------------------------------------------------------------------------------------- */
+
+.lives-grid { scroll-margin-top: 5.2rem; display: grid; gap: 1.6rem 2rem; margin-top: 2rem; }
+.lives-side { --a: #ff5257; } .lives-straight { --a: var(--lamp); }
+.lives-top { margin-bottom: .8rem; }
+.lives-top h3 { font-size: clamp(2rem, 4vw, 3rem); color: var(--a); text-shadow: 0 3px 0 #000; }
+.lives-top p { margin: .2rem 0 0; font-weight: 700; text-shadow: 0 2px 0 #000; }
+.lives-side > ol { display: grid; gap: 4px; }
+.lives-card { margin: 0; background: none; }
+.lives-card summary { display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: .5rem 1rem; background: var(--panel); cursor: pointer; list-style: none; }
+.lives-card summary::-webkit-details-marker { display: none; }
+.lives-card summary::after { content: ""; flex: none; width: 16px; height: 16px; background: linear-gradient(var(--a) 0 0) 50% / 100% 4px no-repeat, linear-gradient(var(--a) 0 0) 50% / 4px 100% no-repeat; }
+.lives-card[open] summary::after { content: ""; background-size: 100% 4px, 0 0; }
+.lives-card summary h3 { font-size: 1.5rem; line-height: 1.2; }
+.lives-card summary:hover { background: #2a2734; }
+.lives-card[open] summary { background: var(--a); color: #0b0a0d; }
+.lives-card[open] summary::after { --a: #0b0a0d; }
+.lives-card summary:focus-visible { outline-offset: -5px; }
+.lives-card[open] summary:focus-visible { outline-color: #0b0a0d; }
+
+.lives-in { background: var(--panel); display: flow-root; }
+.lives-in > img { width: 100%; aspect-ratio: 7 / 5; object-fit: cover; object-position: 50% 30%; }
+/* Where the frame is narrow, what they hold is what counts. */
+#way-arms img, #way-burgle img { object-position: 84% 30%; } #way-hunt img { object-position: 66% 30%; } #way-work img { object-position: 30% 30%; }
+.lives-say { padding: 1.2rem 1.2rem .4rem; }
+.lives-line { font-family: var(--loud, inherit); font-size: 1.5rem; font-weight: 700; line-height: 1.2; color: var(--a); margin-bottom: .7em; }
+.lives-card dl { display: grid; gap: .9rem; }
+.lives-card dt { font-family: var(--label, inherit); font-weight: 600; color: var(--a); line-height: 1.4; }
+.lives-card dd { line-height: 1.5; max-width: 58ch; }
+.lives-card dd kbd, .lives-both kbd, .lives-note kbd { color: #fff; background: #2a2734; padding: .1em .4em; white-space: nowrap; }
+:is(.lives-card dd, .lives-both, .lives-note) a:not(.key) { color: inherit; text-decoration-color: var(--a); display: inline-block; padding: .55rem 0; margin: -.55rem 0; }
+
+.lives-rail { padding: 1rem 1.2rem 1.4rem; }
+.lives-rail li { padding: .45rem 0; border-top: 2px solid #2a2734; }
+.lives-rail i { font-style: normal; color: var(--dust); }
+.lives-rail i::after { content: "."; }
+
+/* The two enterprises, side by side and equal in weight. */
+.lives-firms { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 1.4rem; }
+.lives-firm { --a: #ff5257; background: var(--panel); border-top: 6px solid var(--a); display: flex; flex-direction: column; }
+.lives-firm.lives-straight { --a: var(--lamp); }
+.lives-firm h4 { margin: 0; padding: 1rem 1.2rem .2rem; font-family: var(--loud, inherit); font-size: 1.5rem; font-weight: 700; line-height: 1.2; color: var(--a); }
+.lives-note { margin: 0; padding: 0 1.2rem 1.2rem; color: var(--dust); line-height: 1.5; }
+.lives-till { padding: .5rem 1.2rem 0; }
+.lives-till .money { margin: 0; font-size: clamp(2rem, 8vw, 2.75rem); color: #8d8899; }
+.runs .lives-till .money { color: var(--cash); }
+.lives-says { margin: .5rem 0 .6rem; min-height: 3em; line-height: 1.5; }
+.lives-till > i { display: block; height: 6px; margin-bottom: 1rem; background: var(--a); transform-origin: 0 50%; }
+.lives-till .key { flex: 1 1 9rem; padding-inline: .8rem; }
+.lives-till .key-hot { font-size: 1.125rem; background: var(--a); color: #0b0a0d; } .lives-till .key-hot:hover { filter: brightness(1.12); }
+.lives-firm .lives-stairs { margin-top: 1.2rem; height: 18rem; }
+@media (min-width: 600px) { .lives-says { min-height: 1.5em; } .lives-firm .lives-stairs { height: 16rem; } .lives-firm .lives-stairs li.on > div { width: 80%; } }
+@media (min-width: 900px) { .lives-firms { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+
+.lives-both { display: grid; grid-template-columns: 1.6fr 1fr; gap: 0 3rem; margin-top: 1.6rem; padding: 1.3rem 1.5rem .3rem; background: var(--panel); }
+
+/* ---- The way up: a flight of steps, and a star that climbs it ----------------------------------------------------------- */
+
+.lives-stairs { --n: 6; position: relative; display: flex; align-items: flex-end; gap: 4px; height: 13.2rem; padding: 0 0 0; margin: 1rem 1.2rem 1.2rem; }
+.lives-stairs li { flex: 1 1 0; min-width: 0; padding: 0; border: 0; }
+.lives-stairs button { display: flex; align-items: flex-start; justify-content: center; width: 100%; height: calc(44px + var(--i) * 14px); padding: .55rem .2rem 0; border: 0; border-radius: 0; background: #37333f; color: #fff; cursor: pointer; font-family: var(--label, inherit); font-size: 1.0625rem; font-weight: 600; line-height: 1.2; box-shadow: inset 0 4px #ffffff38; }
+.lives-stairs button:hover { background: #4b4656; }
+.lives-stairs button.below { background: color-mix(in srgb, var(--a) 62%, #0b0a0d); }
+.lives-stairs button[aria-expanded="true"] { background: var(--a); color: #0b0a0d; }
+.lives-stairs li > :not(button) { display: none; }
+.lives-stairs li.on > div { display: block; position: absolute; left: 0; top: 0; width: 66%; }
+.lives-stairs div b { display: block; font-family: var(--loud, inherit); font-size: 1.5rem; font-weight: 700; line-height: 1.2; }
+.lives-stairs div i { display: block; font-weight: 700; color: var(--a); line-height: 1.35; margin: .1rem 0 .15rem; }
+.lives-stairs div i::after { content: none; }
+.lives-stairs div i::first-letter { text-transform: uppercase; }
+.lives-stairs div span { display: block; line-height: 1.4; }
+.lives-star { position: absolute; left: calc((var(--at) + .5) * 100% / var(--n)); bottom: calc(44px + var(--at) * 14px + 5px); width: 30px; height: 30px; margin-left: -15px; background: var(--lamp); -webkit-mask: var(--star) center / contain no-repeat; mask: var(--star) center / contain no-repeat; transition: left .28s linear, bottom .28s cubic-bezier(.2, 1.9, .5, 1); pointer-events: none; }
+
+@media (max-width: 599px) {
+  .lives-stairs { height: 17rem; } .lives-stairs li.on > div { width: 100%; }
+  .lives-stairs button { height: calc(44px + var(--i) * 8px); } .lives-star { bottom: calc(44px + var(--at) * 8px + 3px); }
+}
+
+/* ---- With scripts, on a phone: two keys, and the list of the side one has chosen ------------------------------------------- */
+
+.lives-grid.lives-on { grid-template-columns: 1fr 1fr; gap: 4px; }
+.lives-on .lives-side { display: contents; }
+.lives-on .lives-top { margin: 0; }
+.lives-on .lives-top p { display: none; }
+.lives-on .lives-top h3 { font-size: clamp(1.75rem, 8vw, 2.5rem); text-shadow: none; }
+.lives-on .lives-top button { width: 100%; min-height: 64px; padding: .5rem 1rem .8rem; border: 0; border-radius: 0; background: var(--panel); color: var(--a); font: inherit; text-transform: inherit; letter-spacing: inherit; cursor: pointer; box-shadow: inset 0 -6px var(--a); }
+.lives-on .lives-top button[aria-pressed="true"] { background: var(--a); color: #0b0a0d; }
+.lives-on .lives-side > ol { grid-column: 1 / -1; grid-row: 2; }
+@media (max-width: 999px) {
+  .lives[data-side="street"] .lives-on .lives-straight > ol, .lives[data-side="straight"] .lives-on .lives-street > ol { display: none; }
+}
+@media (min-width: 600px) {
+  .lives-in { display: grid; grid-template-columns: 5fr 7fr; }
+  .lives-in > img { height: 100%; aspect-ratio: auto; clip-path: polygon(0 0, 100% 0, calc(100% - 2.4rem) 100%, 0 100%); }
+  .lives-rail { grid-column: 1 / -1; }
+}
+@media (max-width: 899px) { .lives-both { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---- With scripts and room: names, stage, names -------------------------------------------------------------------------------- */
+
+@media (min-width: 1000px) {
+  .lives-grid:not(.lives-on) { grid-template-columns: 1fr 1fr; }
+  .lives-grid.lives-on { --names: clamp(11rem, 16.5vw, 17rem); position: relative; grid-template-columns: var(--names) 1fr var(--names); grid-template-rows: auto 1fr; gap: 1rem 14px; min-height: var(--tall, 40rem); }
+  .lives-on .lives-street .lives-top { grid-area: 1 / 1; } .lives-on .lives-straight .lives-top { grid-area: 1 / 3; }
+  .lives-on .lives-top button { min-height: 76px; text-align: left; }
+  .lives-on .lives-straight :is(.lives-top button, .lives-card summary) { text-align: right; justify-content: flex-end; }
+  .lives-on .lives-side > ol { align-content: start; }
+  .lives-on .lives-street > ol { grid-area: 2 / 1; } .lives-on .lives-straight > ol { grid-area: 2 / 3; }
+  .lives-on .lives-card summary { min-height: 58px; }
+  .lives-on .lives-card summary::after { content: none; }
+  /* The open one belongs to the stage: its name reaches over to it. */
+  .lives-on .lives-card[open] summary { margin-right: -14px; cursor: default; }
+  .lives-on .lives-straight .lives-card[open] summary { margin: 0 0 0 -14px; }
+  .lives-on .lives-in { position: absolute; top: 0; bottom: 0; left: calc(var(--names) + 14px); right: calc(var(--names) + 14px); grid-template-columns: 43% 57%; grid-template-rows: 1fr auto; }
+  .lives-on .lives-in > img { position: absolute; inset: 0 auto auto 0; width: 43%; height: calc(100% - 15.4rem); }
+  .lives-on .lives-say { grid-column: 2; padding: 1.5rem 1.6rem .2rem .9rem; }
+  .lives-on .lives-line { font-size: 1.75rem; }
+  .lives-on .lives-card dl { gap: .75rem; }
+  .lives-on .lives-in { animation: come .3s cubic-bezier(.2, .9, .3, 1); }
+  .lives-on .lives-straight .lives-in { animation-name: come-right; }
+}
+@keyframes come { from { transform: translateX(-26px); opacity: 0; } }
+@keyframes come-right { from { transform: translateX(26px); opacity: 0; } }
+@media (min-width: 1400px) { .lives-on .lives-card summary h3 { font-size: 1.75rem; } }
+/* Room beside the headline: the sentence goes there, and all of it fits on one screen. */
+@media (min-width: 1000px) {
+  .lives { padding: clamp(2.5rem, 4.6vw, 4.6rem) 0 clamp(2.5rem, 4vw, 4rem); }
+  .lives-head { display: grid; grid-template-columns: auto minmax(0, 34rem); gap: 0 clamp(1.5rem, 3vw, 3rem); align-items: end; }
+  .lives-head :is(h2, .lead) { margin-bottom: 0; }
+}
+@media (min-width: 1000px) and (max-height: 850px) {
+  .lives-on .lives-top button { min-height: 62px; } .lives-on .lives-card summary { min-height: 50px; }
+  .lives-grid.lives-on { row-gap: 8px; }
+  .lives-on .lives-say { padding-top: 1rem; } .lives-on .lives-line { margin-bottom: .4em; } .lives-on .lives-card dl { gap: .4rem; } .lives-on .lives-card dd { line-height: 1.42; }
+  .lives-stairs { height: 11rem; margin-block: .6rem 1rem; } .lives-stairs button { height: calc(40px + var(--i) * 8px); padding-top: .5rem; }
+  .lives-star { bottom: calc(40px + var(--at) * 8px + 5px); }
+  .lives-on .lives-in > img { height: calc(100% - 12.6rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky-straight, .lives-star { transition: none; }
+  .lives.lit[data-side="street"] .sky-street::before, .lives.lit[data-side="street"] .sky-street::after, .lives-on .lives-in, .lives-on .lives-straight .lives-in { animation: none; }
+  .sky-street::before, .sky-street::after { opacity: .5; }
+}
+/* On a phone everything stands on the picture: it steps back, and the title gets a little air. */
+@media (max-width: 899px) { .careers .lives-sky::after { background: linear-gradient(#0b0a0d99, #0b0a0db3 40%, #0b0a0dd9); } .careers h1 { margin-bottom: .16em; } }

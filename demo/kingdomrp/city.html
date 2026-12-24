@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the city works: KingdomRP Legacy, a Minecraft server</title>
+<meta name="description" content="Seasons, sponsors, crime, jobs, homes, races and City Hall: everything you can do in Gilbertia, explained door by door.">
+<meta name="theme-color" content="#0b0a0d">
+
+<link rel="icon" href="img/icon-64.png" type="image/png">
+<link rel="apple-touch-icon" href="img/icon-224.png">
+<link rel="preload" href="fonts/krp-english.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="letters.css">
+<link rel="stylesheet" href="city.css">
+<link rel="stylesheet" href="star.css">
+<link rel="stylesheet" href="words.css">
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="play.css">
+<script src="words.js"></script>
+<script src="site.js" defer></script>
+<script src="phone.js" defer></script>
+<script src="city.js" defer></script>
+<script src="page.js" defer></script>
+<script src="star.js" defer></script>
+<script src="live.js" defer></script>
+<script src="guide.js" defer></script>
+<script src="waku.js" defer></script>
+
+</head>
+<body class="page wide-page guide">
+<a class="skip" href="#doors">Skip to the page</a>
+
+
+<header class="hud">
+  <a class="hud-home" href="index.html" aria-label="KingdomRP Legacy, the start page"><img src="img/mark-k.webp" width="54" height="68" alt=""><img class="crown" src="img/mark-crown.webp" width="54" height="68" alt=""></a>
+  <nav class="hud-nav" aria-label="Site">
+    <a href="city.html" aria-current="page">City</a>
+    <a href="updates.html">News</a>
+    <a href="boards.html">Boards</a>
+    <a href="store.html">Store</a>
+    <a href="you.html">You</a>
+  </nav>
+  <a class="hud-clock" href="index.html#join" data-clock hidden></a>
+  <a class="hud-light" href="status.html" data-light><span class="hide">Server status:</span><i class="lamp" aria-hidden="true"></i><span data-light-short>Status</span></a>
+</header>
+
+
+<main>
+
+<header class="guide-top">
+  <div class="wrap guide-say">
+    <h1 id="doors">How the city works</h1>
+    <div>
+      <p class="lead">Eight ways to spend an evening in Gilbertia: how each one goes, and what to type.</p>
+      <p class="note">Were you here on v1, v2 or v3? <a href="index.html#legacy">There is a welcome for you.</a></p>
+    </div>
+  </div>
+  <nav aria-label="Eight doors">
+    <ul class="street">
+      <li><a href="#seasons"><img src="img/door-harbour-sunrise.webp" width="420" height="747" alt=""><span>Seasons</span></a></li>
+      <li><a href="#famous"><img src="img/door-casino-car-night.webp" width="420" height="747" alt=""><span>Get famous</span></a></li>
+      <li><a href="#crime"><img src="img/door-warehouse-deal-night.webp" width="420" height="747" alt=""><span>Crime</span></a></li>
+      <li><a href="#families"><img src="img/door-clubs-night.webp" width="420" height="747" alt=""><span>Families</span></a></li>
+      <li><a href="#work"><img src="img/door-farm-golden-hour.webp" width="420" height="747" alt=""><span>Honest money</span></a></li>
+      <li><a href="#home"><img src="img/door-villa-pool-sunset.webp" width="420" height="747" alt=""><span>Home</span></a></li>
+      <li><a href="#play"><img src="img/door-colosseum-inside.webp" width="420" height="747" alt=""><span>Play</span></a></li>
+      <li><a href="#power"><img src="img/door-city-hall-day.webp" width="420" height="747" alt=""><span>Power</span></a></li>
+    </ul>
+  </nav>
+</header>
+
+<section class="map scene" id="map" data-part="drive" aria-labelledby="map-h">
+  <picture class="back"><source media="(max-width: 899px)" srcset="img/shot-road-sunset-tall.webp"><img src="img/shot-street-race-sunset-1920.webp" width="1920" height="1080" loading="lazy" alt="In the game: two cars side by side on Summit Drive, straight into the sunset."></picture>
+  <div class="wrap map-grid">
+    <div class="map-say">
+      <h2 id="map-h">Learn the streets first</h2>
+      <p class="lead">This is Gilbertia as it stands on the server. Pick a place and the way there lights up, or take the car and drive it.</p>
+      <ul class="places">
+        <li data-place="-79,3"><b>The bank</b> <span>Open to everybody</span></li>
+        <li data-place="37,-67"><b>Police</b> <span>Round the corner from the bank</span></li>
+        <li data-place="-95,-68"><b>Casino</b> <span>Civic Street</span></li>
+        <li data-place="-183,-70"><b>Night Club</b> <span>Civic Street, further down</span></li>
+        <li data-place="68,-19"><b>Hospital</b> <span>Sooner or later</span></li>
+        <li data-place="-36,-66"><b>City Hall</b> <span>Where the Mayor works</span></li>
+        <li data-place="-14,77"><b>Supermarket</b> <span>Milk, bread and a till</span></li>
+        <li data-place="107,-70"><b>Stables</b> <span>For places without a road</span></li>
+        <li data-place="-254,-222" data-first><b>Villa Toscana</b> <span>The long way home</span></li>
+      </ul>
+    </div>
+    <figure class="map-frame">
+      <div class="map-view" data-map>
+        <img src="img/map.webp" width="624" height="791" loading="lazy" alt="The city from above at night: straight streets, a square park with a fountain in the middle, large villas in the north, forest all around.">
+      </div>
+      <figcaption><b data-map-name>Villa Toscana</b> <span data-map-far></span></figcaption>
+    </figure>
+  </div>
+</section>
+
+
+<section id="city-map" data-waits="898" hidden></section>
+
+<section class="part" id="seasons" tabindex="-1" aria-labelledby="seasons-h">
+  <header class="room scene">
+    <picture class="back"><source media="(max-width: 899px)" srcset="img/shot-harbour-sunrise-tall.webp"><img src="img/shot-harbour-sunrise-1920.webp" width="1920" height="1080" loading="lazy" alt="In the game: the harbour at sunrise, the lighthouse in the haze."></picture>
+    <div class="wrap">
+    <h2 id="seasons-h">Seasons and passes</h2>
+    <p class="lead">A season lasts two months and tells a story of its own. While you play you climb 100 levels, and every level gives you something.</p>
+    <p class="command">In the game: <kbd>/season</kbd></p>
+    </div>
+  </header>
+  <div class="wrap">
+
+    <h3 class="under">Every pass has three rows</h3>
+    <ul class="rows">
+      <li class="free"><b>Free</b> <span>For everybody. Something on every level: game money, crate keys, tags, titles, a pet at the end.</span></li>
+      <li class="premium"><b>Premium</b> <span>$500,000 in game money, never real money. More of the same, and about twice the price comes back to whoever finishes.</span></li>
+      <li class="member"><b>Supporters</b> <span>A thank-you, part of <a href="store.html#members-h">Gil+</a>, the membership. Coins, two tags, two titles, three keepsakes. No game money, no keys, no pets.</span></li>
+    </ul>
+
+    <div class="pass-pick" data-pass-pick hidden></div>
+    <div class="passes" data-passes tabindex="0" role="region" aria-label="The passes that are out. Scroll sideways.">
+      <article class="pass" aria-labelledby="pass-1">
+        <div class="pass-top">
+          <p class="when">Season 1 <span>January and February</span></p>
+          <h3 id="pass-1">Welcome to Gilbertia</h3>
+          <p class="pass-line">One bag, one bus ticket, no plan.</p>
+          <p>You got off at the last stop with one bag and no plan. Work, hustle or both: everybody up in The Hills started right here.</p>
+          <p class="champ">The champion's title: <b>Key to the City</b></p>
+        </div>
+        <table>
+          <caption class="hide">Welcome to Gilbertia: six of its 100 levels</caption>
+          <thead><tr><td></td><th scope="col">Level 1</th><th scope="col">Level 5</th><th scope="col">Level 10</th><th scope="col">Level 20</th><th scope="col">Level 50</th><th scope="col">Level 100</th></tr></thead>
+          <tbody>
+          <tr class="free"><th scope="row"><span>Free</span></th>
+            <td><i class="i-cash" aria-hidden="true"></i><b>Change from the bus fare</b><span>$70, 40 RP</span></td>
+            <td><i class="i-keep" aria-hidden="true"></i><b>Your bus ticket, one way</b><span>Yours to keep, and $1,000</span></td>
+            <td><i class="i-cash" aria-hidden="true"></i><b>First week's wages</b><span>$5,000, 250 RP</span></td>
+            <td><i class="i-key" aria-hidden="true"></i><b>Nobody claimed these</b><span>2 Common crate keys</span></td>
+            <td><i class="i-title" aria-hidden="true"></i><b>Almost a local</b><span>2 Uncommon crate keys, the title <b>Almost a Local</b>, 1,250 RP</span></td>
+            <td><i class="i-pet" aria-hidden="true"></i><b>The stray that followed you</b><span>A Wolf pet, the title <b>Citizen of Gilbertia</b>, $100,000, 2,500 RP, 20 coins</span></td></tr>
+          <tr class="premium"><th scope="row"><span>Premium</span></th>
+            <td><i class="i-tag" aria-hidden="true"></i><b>A proper welcome</b><span>The tag <b>[New in Town]</b>, $15,000</span></td>
+            <td><i class="i-keep" aria-hidden="true"></i><b>The hotel's old room key</b><span>Yours to keep, and $10,000</span></td>
+            <td><i class="i-key" aria-hidden="true"></i><b>The porter knows a guy</b><span>A Rare crate key, $6,000</span></td>
+            <td><i class="i-cash" aria-hidden="true"></i><b>Signing bonus</b><span>$45,000, 600 RP</span></td>
+            <td><i class="i-pet" aria-hidden="true"></i><b>The fox from behind the bins</b><span>A Fox pet</span></td>
+            <td><i class="i-pet" aria-hidden="true"></i><b>Faster than the bus ever was</b><span>A Swift Horse pet, a Legendary crate key, the tag <b>[Big City]</b>, the title <b>Talk of the Town</b>, $180,000, 6,000 RP, 50 coins</span></td></tr>
+          <tr class="member"><th scope="row"><span>Supporters</span></th>
+            <td class="none"><span>Every fifth level</span></td>
+            <td><i class="i-coin" aria-hidden="true"></i><b>For keeping the lights on</b><span>10 coins</span></td>
+            <td><i class="i-tag" aria-hidden="true"></i><b>A seat kept free for you</b><span>The tag <b>[First Class]</b></span></td>
+            <td><i class="i-keep" aria-hidden="true"></i><b>A snow globe of the bus stop</b><span>Yours to keep</span></td>
+            <td><i class="i-keep" aria-hidden="true"></i><b>A signed bus timetable</b><span>Yours to keep</span></td>
+            <td><i class="i-title" aria-hidden="true"></i><b>Where the bus now stops</b><span>The title <b>Patron of the Last Bus Stop</b>, 40 coins</span></td></tr>
+          </tbody>
+        </table>
+      </article>
+    </div>
+    <p class="note strip-note">Six of its hundred levels, as they are in the game today. RP is for your own level, the one that stays. Coins are for looks only.</p>
+
+    
+    <div data-sheets>
+      <h3 class="under">Locked until their day</h3>
+      <ul class="sheets">
+        <li data-season="2"><i class="i-lock" aria-hidden="true"></i><b>Season 2</b> <span>1 March</span></li>
+        <li data-season="3"><i class="i-lock" aria-hidden="true"></i><b>Season 3</b> <span>1 May</span></li>
+        <li data-season="4"><i class="i-lock" aria-hidden="true"></i><b>Season 4</b> <span>1 July</span></li>
+        <li data-season="5"><i class="i-lock" aria-hidden="true"></i><b>Season 5</b> <span>1 September</span></li>
+      </ul>
+      <p class="note">Each one comes out on its day in 2027, at midnight in Arizona. Asking staff doesn't help. We tried.</p>
+    </div>
+
+    <dl class="know">
+      <div><dt>Everything counts</dt><dd>Working, fishing, fighting, racing, robbing, getting away: all of it is season XP. Up to 4,000 a day, so nobody has to stay up all night.</dd></div>
+      <div><dt>A chapter a week</dt><dd>The season's story goes on for nine weeks, and every week somebody in it has jobs for you. They count on top of the daily limit and stay open until the season ends.</dd></div>
+      <div><dt>An hour a day is enough</dt><dd>That gets you to level 100 in the last two weeks. If you are far behind, everything counts half as much again. Starting a month late still works.</dd></div>
+      <div><dt>What stays</dt><dd>Tags, titles, pets and keepsakes are yours for good. Forgot to take something? It waits for the whole next season. Higher levels also pay you better, but only until the season ends.</dd></div>
+      <div><dt>One champion</dt><dd>Whoever has done the most by the end gets a title and a tag that exist only once. The first one is called Key to the City.</dd></div>
+    </dl>
+    
+    <div class="do-it" data-do="seasons" hidden></div>
+    <p class="next"><a class="key" href="#famous">Next door: get famous</a> <a class="key" href="#doors">All eight doors</a></p>
+  </div>
+</section>
+
+<section class="part" id="famous" tabindex="-1" aria-labelledby="famous-h">
+  <header class="room scene">
+    <picture class="back"><source media="(max-width: 899px)" srcset="img/shot-casino-car-night-tall.webp"><img src="img/shot-casino-car-night-1920.webp" width="1920" height="1080" loading="lazy" alt="In the game: a red Gilbert GT at the kerb in front of the casino at dusk."></picture>
+    <div class="wrap">
+    <h2 id="famous-h">Get famous</h2>
+    <p class="lead">Win a race, lose the police, bring in something legendary, and people start to follow you. Then the brands call.</p>
+    <p class="command">In the game: <kbd>/sponsor</kbd></p>
+    </div>
+  </header>
+  <div class="wrap">
+
+    <div class="calls">
+      <div class="call">
+        <div class="mobile" data-offer>
+          <p class="mobile-top"><span data-o="when">New offer</span> <span data-o="tag">NOODLE</span></p>
+          <h3 data-o="name">The Long Noodle</h3>
+          <p class="hello" data-o="hello" aria-live="polite">"Do a day's work first. Then tell everybody where you ate."</p>
+          <dl>
+            <div><dt>What they want</dt><dd data-o="todo">Do all your daily quests on 3 days</dd></div>
+            <div><dt>Time</dt><dd><span data-o="days">4</span> days</dd></div>
+            <div><dt>When you sign</dt><dd data-o="sign">$300</dd></div>
+            <div><dt>For the work</dt><dd data-o="each">$1,200</dd></div>
+            <div><dt>All done</dt><dd data-o="bonus">$800</dd></div>
+          </dl>
+          <p class="total"><span data-o="money">Clean money</span> <b data-o="total">$2,300</b></p>
+          <p class="buttons" data-offer-keys hidden><button class="key key-hot" type="button" data-sign>Sign it</button> <button class="key" type="button" data-pass-on>Not today</button></p>
+        </div>
+        <p class="fans" data-fans hidden><label for="fans">Your followers: <b data-fans-now>0</b></label><input id="fans" type="range" min="0" max="15" value="0" step="1"></p>
+        <p class="note">Real offers and real terms, in game money. In the game they are under <kbd>/sponsor</kbd>.</p>
+      </div>
+      <dl class="know">
+        <div><dt>Followers</dt><dd>120 for beating other players in a street race, 200 for a heist that paid, 400 for coming first in a server event. Do it behind a mask and nobody knows it was you. Stay away for a week and they start to leave.</dd></div>
+        <div><dt>Sixteen brands</dt><dd>From a noodle bar to the Tourist Board. Wear their name in chat and every deed they asked for pays, with something extra when all of it is done. At most $6,000 a day.</dd></div>
+        <div><dt>Clean or dirty</dt><dd>Clean brands drop you when you go to jail. The others pay in dirty cash and like you better for it.</dd></div>
+        <div><dt>Players sponsor players</dt><dd>Believe in somebody? <kbd>/sponsor player</kbd> pays them $100 to $5,000 for every race or fight they win. The money is set aside when they say yes, so it is there.</dd></div>
+        <div><dt>Your name on a wall</dt><dd>A billboard costs $10,000 a day. Staff read it before it goes up. Type <kbd>/ads</kbd>.</dd></div>
+      </dl>
+    </div>
+
+    <h3 class="under">If you stream for real</h3>
+    <ul class="rows streamers">
+      <li><b>A code of your own</b> <span>Ask with <kbd>/creators</kbd>. YouTube, Twitch, TikTok or Kick. Staff say yes or no.</span></li>
+      <li><b>Whoever uses it</b> <span>gets $1,500 and 250 RP at once. Two crate keys and another $5,000 follow as they play on.</span></li>
+      <li><b>You</b> <span>get $400 for every viewer who comes to play, more for those who come back, and more the longer new players stay. The bigger you are, the higher the daily limit.</span></li>
+      <li><b>The crown</b> <span>goes to the Top Streamer every Sunday evening, for a week: a statue on the square, the billboards, a golden play button at the name. It can't be bought.</span></li>
+    </ul>
+    <p class="note">All of it is game money, and you have to say in every stream and video that you get it.</p>
+    
+    <div class="do-it" data-do="famous" hidden></div>
+    <p class="next"><a class="key" href="#crime">Next door: crime</a> <a class="key" href="#doors">All eight doors</a></p>
+  </div>
+</section>
+
+<section class="part" id="crime" tabindex="-1" aria-labelledby="crime-h">
+  <header class="room scene">
+    <picture class="back"><source media="(max-width: 899px)" srcset="img/shot-warehouse-deal-night-tall.webp"><img src="img/shot-warehouse-deal-night-1920.webp" width="1920" height="1080" loading="lazy" alt="In the game: three people do a deal at night in the gate of a brick warehouse."></picture>
+    <div class="wrap">
+    <h2 id="crime-h">Crime and the law</h2>
+    <p class="lead">The police don't come because you did it. They come because somebody saw it and told them, or because you set off an alarm.</p>
+    <p class="command">In the game: <kbd>/criminal</kbd> <kbd>/heist</kbd> <kbd>/bounty</kbd></p>
+    </div>
+  </header>
+
+<section class="jobs" id="tills" data-part="jobs" data-spot="-79,3" data-spot-name="The bank" aria-labelledby="tills-h">
+  <div class="wrap">
+    <h3 class="big" id="tills-h">Try one here</h3>
+    <p class="lead">Every card is the thing itself, in small. The money stays on this page. In the game there is also the jewelry shop, for up to $75,000, and the armored truck, for up to $250,000.</p>
+    <ol class="cards">
+      <li class="job" data-cash="4200" data-heat="2">
+        <img src="img/item-till.webp" width="360" height="300" loading="lazy" alt="">
+        <div><h3>Knock over a till</h3>
+        <p>On your own. Crouch, click the till with a weapon in your hand and wait for the drawer. Don't look away.</p></div>
+        <dl><dt>Pays</dt><dd class="cash">$2,500 to $6,000</dd><dt>Stars</dt><dd class="stars" data-n="2"><i></i><i></i> <span class="hide">two</span></dd></dl>
+      </li>
+      <li class="job" data-cash="18000" data-heat="2">
+        <img src="img/item-cash.webp" width="360" height="300" loading="lazy" alt="">
+        <div><h3>Open a cash machine</h3>
+        <p>Quicker than a till, with more in it. The alarm goes off three seconds in.</p></div>
+        <dl><dt>Pays</dt><dd class="cash">$10,000 to $30,000</dd><dt>Stars</dt><dd class="stars" data-n="2"><i></i><i></i> <span class="hide">two</span></dd></dl>
+      </li>
+      <li class="job job-big" data-heat="4">
+        <img src="img/item-bank.webp" width="360" height="300" loading="lazy" alt="">
+        <div><h3>Do the bank</h3>
+        <p>A crew of up to four. Hack the keypad, stay with the drill, load the money off the pallets and be somewhere else. If the alarm goes off, four stars become five.</p></div>
+        <dl><dt>Pays</dt><dd class="cash">5 to 10% of what the city has, $2,000,000 at most</dd><dt>Stars</dt><dd class="stars" data-n="4"><i></i><i></i><i></i><i></i> <span class="hide">four</span></dd></dl>
+      </li>
+      <li class="job" data-lose>
+        <img src="img/item-cruiser.webp" width="360" height="300" loading="lazy" alt="">
+        <div><h3>Lose the police</h3>
+        <p>Get out of sight and stay there. A mask helps, a clean job pays extra, and the car should be close.</p></div>
+        <dl><dt>Pays</dt><dd>Nothing. You keep what you have.</dd></dl>
+      </li>
+      <li class="job" data-cash="236">
+        <img src="img/item-parcel.webp" width="360" height="300" loading="lazy" alt="">
+        <div><h3>Carry a parcel</h3>
+        <p>Across the city, against the clock, with nobody shooting. It is a living.</p></div>
+        <dl><dt>Pays</dt><dd class="cash">$108 to $380</dd></dl>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<figure class="wide">
+  <img src="img/shot-bank-vault-800.webp" srcset="img/shot-bank-vault-800.webp 800w, img/shot-bank-vault-1920.webp 1920w" sizes="100vw" width="1920" height="1080" loading="lazy" alt="In the game: the vault of the Gilbertia Bank, two people between pallets of banknotes under the lanterns.">
+  <figcaption class="sub">The vault. This part isn't on the tour.</figcaption>
+</figure>
+
+  <div class="wrap">
+    <dl class="know">
+      <div><dt>One to five stars</dt><dd>Get out of sight and they go away: after 30 seconds with one star, after four minutes with five. A roof helps against the helicopter, water against the dog.</dd></div>
+      <div><dt>The mask</dt><dd>Five black wool make a ski mask. Masked, quick and unseen is a clean job, and a clean job pays extra.</dd></div>
+      <div><dt>Caught</dt><dd>Three minutes in prison at most. You can work, have visitors, or try to break out, once. The bounty on your head stays until you pay it, sit it out or meet a hunter.</dd></div>
+      <div><dt>Dirty money</dt><dd>What you steal, or make on a street corner, is dirty, and no bank takes it. Spin City washes it and keeps 40 cents of every dollar. Your own laundromat or car wash keeps less.</dd></div>
+      <div><dt>Other players</dt><dd>They can rob you in the city. Hands up or fight, you choose, but once you are knocked out nobody asks. They can't hold you longer than five minutes. In your first hour you are safe, unless you start it.</dd></div>
+    </dl>
+
+    <h3 class="under">The trades on this side</h3>
+    <dl class="know">
+      <div id="dealing"><dt>Dealing</dt><dd>Cookies, cake, honey and Product, all of it from your own kitchen. Every customer has a mood and a taste. One bad sign can be chance, two are trouble. You can ask if they are a cop, but honest people mind. Walking away costs nothing.</dd></div>
+      <div id="lab"><dt>A lab</dt><dd>One each, from $50,000, on a plot you own. It turns sugar into Product, and dealers sell it for you at $25,000 a head. A supplier for $250,000 brings the sugar. The crew stops twelve hours after your last visit, and the fuller the safe, the likelier a raid. <kbd>/empire</kbd></dd></div>
+      <div id="corners"><dt>Corners</dt><dd>A family can have up to three dealers of its own, each beside a chest that you keep full. It pays $1,000,000 once for the right, and $500,000 for the first one. They stop eight hours after one of you was there. <kbd>/corner</kbd></dd></div>
+      <div id="homes"><dt>Other people's homes</dt><dd>The city's own people work, come home and sleep. Go in while they are out, crouch and open their chests: cash, now and then a watch or a ring. What a neighbour hears, a neighbour reports.</dd></div>
+      <div id="stolen"><dt>Other people's cars</dt><dd>Click a parked one twice and wait. Sprocket takes up to $15,000 worth of them a day from you. Spray &amp; Go gives you another colour and a clean start, up to three stars.</dd></div>
+      <div id="arms"><dt>Ambrose Nock</dt><dd>Strings, sights, grips, stocks and quivers for bows and crossbows, from $25,000. One of each on a weapon. A sight means less scatter, never more damage.</dd></div>
+      <div><dt>Together</dt><dd>A family is the biggest trade of all. <a href="#families">It has a door of its own.</a></dd></div>
+    </dl>
+  </div>
+
+<section class="ko" id="ko" aria-labelledby="ko-h">
+  <picture>
+    <source media="(max-width: 899px)" srcset="img/ko-760.webp" width="760" height="578">
+    <img src="img/ko-1600.webp" width="1600" height="760" loading="lazy" alt="Somebody lies on the street with stars round their head. A friend crouches next to them.">
+  </picture>
+  <div class="ko-say">
+    <h3 class="big" id="ko-h">Knocked out. Find a friend.</h3>
+    <p>Bare fists put people down here, they don't kill. Not unless somebody goes on hitting. Crouch next to whoever is lying there to help them up. It's good manners.</p>
+  </div>
+</section>
+  
+  <div class="do-it" data-do="crime" hidden></div>
+
+  <div class="wrap">
+    <p class="next"><a class="key" href="#families">Next door: families and territory</a> <a class="key" href="#doors">All eight doors</a></p>
+  </div>
+</section>
+
+<section class="part" id="families" tabindex="-1" aria-labelledby="families-h">
+  <header class="room scene">
+    <picture class="back"><source media="(max-width: 899px)" srcset="img/shot-clubs-night-tall.webp"><img src="img/shot-clubs-night-1920.webp" width="1920" height="1080" loading="lazy" alt="In the game: the clubs on Civic Street in the evening, the name of the SClub in lit letters."></picture>
+    <div class="wrap">
+    <h2 id="families-h">Families and territory</h2>
+    <p class="lead">It starts with a name and five chairs. It can end with eight districts and the middle of the city.</p>
+    <p class="command">In the game: <kbd>/family</kbd> <kbd>/turf</kbd></p>
+    </div>
+  </header>
+  <div class="wrap">
+    <p class="note families-play"><a href="index.html#families">Play the short version first: a minute, and you know how it goes.</a></p>
+
+    
+    <h3 class="under">From a name to a district</h3>
+    <ol class="steps">
+      <li><b data-n="gangs.create-cost">$25,000</b> Start a family, or join one for nothing</li>
+      <li><b>Level <span data-n="unlocks.turf">3</span></b> Do its jobs, three new ones a day</li>
+      <li><b><span data-n="influence.to-claim">100</span> influence</b> Be around in a free district and do business there</li>
+      <li><b data-n="influence.claim-seconds">3 minutes</b> Hold its point</li>
+      <li><b><span data-n="turf.income-per-hour">$600</span> an hour</b> For the family's bank, while one of you plays</li>
+    </ol>
+
+  </div>
+
+<section class="fam fam-in" id="fam-gets" data-part="families" aria-labelledby="fam-gets-h">
+  <div class="wrap fam-gets">
+    <h3 class="big" id="fam-gets-h">What it gets you</h3>
+    <ul class="fam-four" data-fam-four aria-labelledby="fam-gets-h">
+      <li class="four-ground">
+        <h4><img src="img/item-plan.webp" width="360" height="300" loading="lazy" alt="">The ground</h4>
+        <div>
+          <p class="four-big"><b data-n="turf.home-price-bonus">5%</b> better prices for your people when they sell in a district of yours.</p>
+          <p class="four-big"><b data-n="turf.street-tax">8%</b> street tax from everybody else who sells there.</p>
+          <p>The bank only counts while one of you is in the game. A family that is never seen in its own district loses it.</p>
+        </div>
+      </li>
+      <li class="four-shops">
+        <h4><img src="img/item-till.webp" width="360" height="300" loading="lazy" alt="">The shops</h4>
+        <div>
+          <p>Lean on the clerk until the shop pays. These four stand on Main Street.</p>
+          <ul class="four-street" data-fam-shops>
+            <li>Main Street Grill</li>
+            <li>Main Street Shop</li>
+            <li>Main Street Pizza</li>
+            <li>Gilbertia Jewelers</li>
+          </ul>
+          <p class="four-sum" data-fam-sum>They pay every hour. Once most of a district pays you, each shop pays <b data-n="extortion.district-control.payout-bonus">a quarter</b> more.</p>
+          <p>A shop that belongs to a player gets an offer: <b data-n="protection.fee-percent">8%</b> of a day's income for peace. No is an answer too, and then you may come by.</p>
+        </div>
+      </li>
+      <li class="four-people">
+        <h4><img src="img/way-family-560.webp" width="560" height="480" loading="lazy" alt="">The people</h4>
+        <div>
+          <ul class="four-chairs" data-fam-chairs>
+            <li><b>Don</b> <span>Started it, or was handed it. The last word on everything.</span></li>
+            <li><b>Underboss</b> <span>The Don's second. There is only one.</span></li>
+            <li><b>Consigliere</b> <span>The one who is asked first. Also only one.</span></li>
+            <li><b>Capo</b> <span>Brings people in, pays the police, declares war. <span data-n="gangs.max-officers">Three</span> of them to begin with.</span></li>
+            <li><b>Soldier</b> <span>Has earned <span data-n="rank-thresholds">750</span> family XP, or was made one.</span></li>
+            <li><b>Associate</b> <span>Everybody new. Fetches the coffee.</span></li>
+          </ul>
+          <p>You talk where nobody else can read it. From level <span data-n="unlocks.bodyguards">4</span> soldiers may turn up when one of you is hit, and from level <span data-n="unlocks.backup">6</span> you can call them yourself.</p>
+        </div>
+      </li>
+      <li class="four-city">
+        <h4><img src="img/police-officer.webp" width="191" height="362" loading="lazy" alt="">The city</h4>
+        <div>
+          <p>Sergeant Pruitt stands behind the police station and takes envelopes. For the family that pays him most:</p>
+          <ul class="four-bribes" data-fam-bribes>
+            <li><b data-n="bribes.top-family.fewer-reports">40%</b> fewer crimes called in</li>
+            <li><b data-n="bribes.top-family.smaller-fines">35%</b> smaller fines</li>
+            <li><b data-n="bribes.top-family.let-go-chance">15%</b> of arrests end with a handshake</li>
+          </ul>
+          <p>That is the most money can do. What you pay counts for a week, a little less every day, and Internal Affairs count too.</p>
+        </div>
+      </li>
+    </ul>
+
+    <div class="fam-climb" data-fam-climb>
+      <h3>Five chairs, then twenty</h3>
+      <ol>
+        <li data-level="1"><b>Level 1</b> <i>Corner Crew</i> <span>5 people, $400,000 in the bank, no district yet</span></li>
+        <li data-level="3"><b>Level 3</b> <i>Corner Crew</i> <span>5 people, $600,000, 1 district</span></li>
+        <li data-level="10"><b>Level 10</b> <i>Known Names</i> <span>8 people, $4,500,000, 3 districts</span></li>
+        <li data-level="20"><b>Level 20</b> <i>Made Family</i> <span>12 people, $40,000,000, 5 districts</span></li>
+        <li data-level="30"><b>Level 30</b> <i>Crime House</i> <span>14 people, $65,000,000, 6 districts</span></li>
+        <li data-level="50"><b>Level 50</b> <i>Cosa Gilbertia</i> <span>20 people, $150,000,000, 8 districts</span></li>
+      </ol>
+    </div>
+    <p class="fam-last">No family can lock anybody out of the city, and nobody needs one to play. A small one has a prize of its own: <span data-n="commission.small-family.prize">$30,000</span> a week for the best with up to <span data-n="commission.small-family.members">four</span> people.</p>
+  </div>
+</section>
+
+  <div class="wrap">
+    <h3 class="under">How a war goes</h3>
+    <ol class="steps low">
+      <li><b>Up to <span data-n="war.declarations.ahead-hours">24</span> hours before</b> <span>Somebody declares it. That costs <span data-n="war.declarations.cost">$15,000</span>, and you hear of it</span></li>
+      <li><b data-n="war.windows">20:00</b> <span>Every day, and at <span data-n="war.windows">15:00</span> on Saturday and Sunday. It is over after <span data-n="war.window-minutes">45</span> minutes</span></li>
+      <li><b><span data-n="war.capture.seconds">120</span> seconds</b> <span>On your point, and the district is theirs. Stand there too, and it stops</span></li>
+      <li><b data-n="war.rewards.spoils-fraction">A tenth</b> <span>Of the loser's bank goes along with the district, up to <span data-n="war.rewards.spoils-max">$100,000</span></span></li>
+    </ol>
+    <p class="note">The hours are those in Arizona, where the server stands. Nobody can take a district at any other time, or without declaring it first. War starts at family level <span data-n="unlocks.wars">5</span>.</p>
+
+    <h3 class="under">Short answers</h3>
+    <dl class="know">
+      <div><dt>How do I start one?</dt><dd><kbd>/family create</kbd> and a name of <span data-n="gangs.name.min-length">3</span> to <span data-n="gangs.name.max-length">16</span> letters. The money has to be cash.</dd></div>
+      <div><dt>How do I get into one?</dt><dd>Somebody invites you, and you have <span data-n="gangs.invite-minutes">ten</span> minutes to say <kbd>/family accept</kbd>. Whoever leaves a family waits <span data-n="gangs.switch-cooldown-hours">24</span> hours for the next.</dd></div>
+      <div><dt>Who has a say?</dt><dd>The Don, one Underboss, one Consigliere and <span data-n="gangs.max-officers">three</span> Capos. A Don who stays away for <span data-n="gangs.leader-inactive-days">14</span> days is one no longer. <kbd>/family members</kbd></dd></div>
+      <div><dt>What is influence?</dt><dd>How well a district knows you. A sale, a robbery, a shop you leaned on, an evening on the corner: all of it counts, and <span data-n="influence.fade-a-day">a fifth</span> fades every day. <kbd>/turf</kbd></dd></div>
+      <div><dt>Can we lose it without a war?</dt><dd>Yes. Stay below <span data-n="influence.to-keep">50</span> influence for <span data-n="influence.to-keep-warning-hours">48</span> hours and the district is free again.</dd></div>
+      <div><dt>Must we be there at <span data-n="war.windows">20:00</span>?</dt><dd>It helps. Your soldiers stand on the point either way, also when all of you sleep. And the more of them come, the quicker it goes.</dd></div>
+      <div><dt>What does heat do?</dt><dd>Crimes heat a district up, and less comes in. At <span data-n="turf.heat.crackdown-at">100</span> the police shut it for <span data-n="turf.heat.crackdown-minutes">two hours</span> and take some of the bank and the safe. Quiet days cool it.</dd></div>
+      <div><dt>Why does everybody want The Clubs?</dt><dd><span data-n="turf.districts.clubs.income">$1,000</span> an hour, and the best customers at night. But the whole city hears who reaches for them, and the police come every <span data-n="turf.clubs.raid-every-minutes">90</span> minutes or so. You get <span data-n="turf.clubs.raid-warning-seconds">ten</span> seconds' warning.</dd></div>
+      <div><dt>How do shops pay?</dt><dd>Crouch and click the clerk, and lean on them until they give in. Then the shop pays every hour one of you plays. Fetch it before <span data-n="extortion.max-pending-cycles">24</span> payments lie there. <kbd>/turf collect</kbd></dd></div>
+      <div><dt>They want protection money for my shop</dt><dd>Say yes, and <span data-n="protection.fee-percent">8%</span> of a day's income buys peace and <span data-n="protection.shop-discount">3%</span> off at their shops. Say no, and they may shake you down once in <span data-n="protection.shakedown.rest-days">three</span> days, while you are there: half a day's income, <span data-n="protection.shakedown.max">$50,000</span> at most. <kbd>/family protection</kbd></dd></div>
+      <div><dt>Bank or safe?</dt><dd>The bank is for clean money, the safe for the other kind. The Don's cut goes into the safe, up to <span data-n="safe.cut.max-percent">25%</span> of what the people make with crime, and the police are paid out of it. <kbd>/family bank</kbd> <kbd>/family safe</kbd></dd></div>
+      <div><dt>Who runs the city?</dt><dd>On <span data-n="commission.day">Sunday</span> at <span data-n="commission.time">21:00</span> the best week wins: districts, shops, money, work, and how well the police know your envelopes. That family has Downtown, a gold tag and <span data-n="commission.tribute.per-day">$10,000</span> a day. Each week in a row it gets a little harder and pays a little less. <kbd>/family power</kbd></dd></div>
+      <div><dt>There are only two of us</dt><dd>The best family with up to <span data-n="commission.small-family.members">four</span> people has a prize of its own, <span data-n="commission.small-family.prize">$30,000</span> a week.</dd></div>
+      <div><dt>And without a family?</dt><dd>Jobs, homes, races, the ring and the story don't ask for one. You only pay street tax where a family holds the ground: <span data-n="turf.street-tax">8%</span> of what you sell on the corner.</dd></div>
+      <div><dt>Can the strongest family shut us out?</dt><dd>No. It runs the districts, the shops and Downtown. It doesn't run the server, and every Sunday it can be somebody else.</dd></div>
+    </dl>
+  </div>
+
+  
+  <div class="do-it" data-do="families" hidden></div>
+
+  <div class="wrap">
+    <p class="next"><a class="key" href="#work">Next door: honest money</a> <a class="key key-hot" href="index.html#join">How to join</a> <a class="key" href="#doors">All eight doors</a></p>
+  </div>
+</section>
+
+<section class="part" id="work" tabindex="-1" aria-labelledby="work-h">
+  <header class="room scene">
+    <picture class="back"><source media="(max-width: 899px)" srcset="img/shot-farm-golden-hour-tall.webp"><img src="img/shot-farm-golden-hour-1920.webp" width="1920" height="1080" loading="lazy" alt="In the game: a red barn with a windmill behind a field of wheat, late in the afternoon."></picture>
+    <div class="wrap">
+    <h2 id="work-h">Honest money</h2>
+    <p class="lead">A job, a cart, a shop, a dealership. It takes longer than a bank job, and nobody chases you home.</p>
+    <p class="command">In the game: <kbd>/jobs</kbd> <kbd>/business</kbd> <kbd>/ah</kbd> <kbd>/stocks</kbd></p>
+    </div>
+  </header>
+  <div class="wrap">
+
+    <h3 class="under">From a cart to a bank</h3>
+    <ol class="steps">
+      <li><b>$2,500</b> A lemonade cart</li>
+      <li><b>$14,000</b> A noodle cart</li>
+      <li><b>$1,200,000</b> The burger joint</li>
+      <li><b>$15,000,000</b> The Grand Casino</li>
+      <li><b>$1,000,000,000</b> The Gilbert National Bank</li>
+    </ol>
+    <p class="note">You also need a licence from City Hall, from $500. The bigger the place, the more experience it asks for.</p>
+
+    <dl class="know">
+      <div id="jobs"><dt>Nine jobs</dt><dd>Cut wood, dig, fish, hunt, farm, build, drive a taxi, deliver parcels, stand behind a till. Two at a time, 100 levels each, and a paycheck with every level.</dd></div>
+      <div id="business"><dt>Your business</dt><dd>It earns a little by itself, and many times more while you serve the customers. Hire people for the hours you sleep. Rent it, and you fill the shelves yourself. Buy it, and it orders its own goods and sends the money to your bank, as long as you look in once a day.</dd></div>
+      <div><dt>A shop in a chest</dt><dd>Put a sign that says <kbd>[Shop]</kbd> on a chest. It sells while you do something else. Setting it up costs $250.</dd></div>
+      <div><dt>Auctions and shares</dt><dd>Sell what you have to the highest bidder. Whoever is outbid gets the money back at once. On the stock exchange five companies go up, down and sometimes under.</dd></div>
+      <div><dt>Cars</dt><dd>Players sell them at Weston Motors, from about $25,000 for the Sedan to about $400,000 for the Stroud Mauler. Game money only.</dd></div>
+    </dl>
+
+    <h3 class="under">The trades on this side</h3>
+    <dl class="know">
+      <div id="coop"><dt>The Co-op</dt><dd>Hattie and Orrin, by the stables, buy hay, leather and coal by the load. An order pays 30% on top, and up to four of you can fill it together. Leather you tanned yourself brings more than twice as much.</dd></div>
+      <div id="shifts"><dt>City shifts</dt><dd><kbd>/jobs shift</kbd> starts one. A parcel pays $60 and 80 cents a block, half of it if you are late. A taxi is whatever you ride. A horse will do.</dd></div>
+      <div id="hunting"><dt>Hunting</dt><dd>A few clues in the grass lead to the animal. Keep the wind in your face and crouch, or it smells you first. A bow or crossbow is right for the small ones, and one hit has to do.</dd></div>
+      <div id="fishing"><dt>Fishing</dt><dd>Seven waters in and around the city, from the pond in the park to an island. Each has its own fish and its own legend. On weekends there is a cup: twenty minutes, your best five fish.</dd></div>
+      <div id="paper"><dt>The newspaper</dt><dd>It has twelve desks. <kbd>/press</kbd> has the leads: a war, a heist that got away, who bought which house. A story pays $2,000, and up to $6,200 if people read and like it.</dd></div>
+      <div id="cars"><dt>Selling cars</dt><dd>The owner of Weston Motors can hire five people. Each gets a share of what the house earns on a car, 20 to 60%. Ask at the desk.</dd></div>
+    </dl>
+  </div>
+
+<section class="fish" id="pier" data-part="fish" data-spot-name="The harbour" aria-labelledby="pier-h">
+  <div class="wrap fish-say">
+    <h3 class="big" id="pier-h">The pier</h3>
+    <p>Hold to swing back, let go to cast, wait for the bite and reel against the pull. The fish, their weights and what they bring are the game's.</p>
+  </div>
+  <div class="pier"></div>
+</section>
+  
+  <div class="do-it" data-do="work" hidden></div>
+
+  <div class="wrap">
+    <p class="next"><a class="key" href="#home">Next door: a place of your own</a> <a class="key" href="#doors">All eight doors</a></p>
+  </div>
+</section>
+
+<section class="part" id="home" tabindex="-1" aria-labelledby="home-h">
+  <header class="room scene">
+    <picture class="back"><source media="(max-width: 899px)" srcset="img/shot-villa-pool-sunset-tall.webp"><img src="img/shot-villa-pool-sunset-1920.webp" width="1920" height="1080" loading="lazy" alt="In the game: a villa with a pool in the hills, the sun going down behind the palm trees."></picture>
+    <div class="wrap">
+    <h2 id="home-h">A place of your own</h2>
+    <p class="lead">It begins with one room for $150 a week. There is always one free.</p>
+    <p class="command">In the game: <kbd>/plot</kbd> <kbd>/plot room</kbd> <kbd>/printers</kbd></p>
+    </div>
+  </header>
+
+<section class="own" id="own" data-part="showroom" data-spot="-171,-300" data-spot-name="Gilbert Estate" aria-labelledby="own-h">
+  <figure class="wide">
+    <img src="img/shot-villa-garden-day-800.webp" srcset="img/shot-villa-garden-day-800.webp 800w, img/shot-villa-garden-day-1920.webp 1920w" sizes="100vw" width="1920" height="1080" loading="lazy" alt="In the game: a large modern villa behind its garden, with a wide drive.">
+    <figcaption class="sub">Somebody has to trim all that.</figcaption>
+  </figure>
+  <div class="wrap">
+    <h3 class="big" id="own-h">Things that can be yours</h3>
+    <div class="bag">
+      <p class="bag-name">What people own</p>
+      <div class="show" id="show"></div>
+      <ul class="slots">
+        <li><img src="img/item-room.webp" width="360" height="300" loading="lazy" alt=""><b>A room</b><span>$150 a week</span></li>
+        <li><img src="img/item-cart.webp" width="360" height="300" loading="lazy" alt=""><b>Lemonade cart</b><span>$2,500</span></li>
+        <li><img src="img/item-horse.webp" width="360" height="300" loading="lazy" alt=""><b>A horse</b><span>$20,000</span></li>
+        <li><img src="img/item-sedan.webp" width="360" height="300" loading="lazy" alt=""><b>Weston Sedan</b><span>$25,000</span></li>
+        <li><img src="img/item-hauler.webp" width="360" height="300" loading="lazy" alt=""><b>Weston Hauler</b><span>$60,000</span></li>
+        <li><img src="img/item-gt.webp" width="360" height="300" loading="lazy" alt=""><b>Gilbert GT</b><span>$250,000</span></li>
+        <li><img src="img/item-mauler.webp" width="360" height="300" loading="lazy" alt=""><b>Stroud Mauler</b><span>$400,000</span></li>
+        <li><img src="img/item-villa.webp" width="360" height="300" loading="lazy" alt=""><b>A villa</b><span>$12M and up</span></li>
+        <li><img src="img/item-bank.webp" width="360" height="300" loading="lazy" alt=""><b>The bank</b><span>$1 billion</span></li>
+      </ul>
+      <p class="bag-tip">All in game money you made in the game. No car is ever sold for real money.</p>
+    </div>
+    <div class="room" id="stable">
+      <div>
+        <h3 class="under">Wheels or hooves</h3>
+        <p>A car is fast, and a hard crash blows it up. A horse goes everywhere. You train it yourself, and race it through the streets or at the Speedway.</p>
+        <p>People may try to break into your home, and there are rules for that.</p>
+      </div>
+      <img src="img/shot-stables-horses-morning-800.webp" srcset="img/shot-stables-horses-morning-800.webp 800w, img/shot-stables-horses-morning-1920.webp 1920w" sizes="(min-width: 900px) 46vw, 100vw" width="1920" height="1080" loading="lazy" alt="In the game: two riders on their horses in front of the stables, in the morning sun.">
+    </div>
+  </div>
+</section>
+
+  <div class="wrap">
+    <h3 class="under">Printers for the spare room</h3>
+    <ol class="steps">
+      <li><b>$330 an hour</b> Kitchen Inkjet, $60,000</li>
+      <li><b>$825 an hour</b> Office Laser, $150,000</li>
+      <li><b>$1,925 an hour</b> Offset Press, $350,000</li>
+      <li><b>$3,850 an hour</b> Mint Press, $700,000</li>
+    </ol>
+    <p class="note">They print dirty money, and ink costs extra. They aren't quiet: run enough of them and the police hear it.</p>
+
+    <dl class="know">
+      <div><dt>Buy or rent</dt><dd>Houses are for sale, and the big ones for rent as well. Property tax comes once a week. When you move up, your old home counts for 80% of what you paid.</dd></div>
+      <div><dt>Sleep pays</dt><dd>Furniture makes a home comfortable. Whoever is rested earns 5 to 10% more at work.</dd></div>
+      <div><dt>Money you can see</dt><dd>A pallet holds $1,000,000 in cash. It looks good in the living room. Others think so too.</dd></div>
+      <div><dt>Break-ins</dt><dd>Only while somebody who lives there is around or has just left. Burglars get three minutes, take a few things and break nothing. Then comes a day of peace. Locks, an alarm, cameras and a dog help: <kbd>/plot security</kbd>.</dd></div>
+      <div><dt>Going away</dt><dd>Your home waits for three weeks at least, longer the more you have played. Leave enough in the bank for its tax or rent. For a long trip there is <kbd>/plot holiday</kbd>.</dd></div>
+    </dl>
+  </div>
+
+  
+  <div class="do-it" data-do="home" hidden></div>
+
+  <div class="wrap">
+    <p class="next"><a class="key" href="#play">Next door: fight, race, gamble</a> <a class="key" href="#doors">All eight doors</a></p>
+  </div>
+</section>
+
+<section class="part" id="play" tabindex="-1" aria-labelledby="play-h">
+  <header class="room scene">
+    <picture class="back"><source media="(max-width: 899px)" srcset="img/shot-colosseum-inside-tall.webp"><img src="img/shot-colosseum-inside-1920.webp" width="1920" height="1080" loading="lazy" alt="In the game: the sand of the Colosseum from the middle, flags on its wall."></picture>
+    <div class="wrap">
+    <h2 id="play-h">Fight, race, gamble</h2>
+    <p class="lead">For the evenings when you have worked enough, or stolen enough.</p>
+    <p class="command">In the game: <kbd>/duels</kbd> <kbd>/wfc</kbd> <kbd>/car race</kbd> <kbd>/race</kbd> <kbd>/casino</kbd></p>
+    </div>
+  </header>
+  <div class="wrap">
+
+    <h3 class="under" id="ring">A career in the ring</h3>
+    <ol class="steps low">
+      <li><b>Amateur</b></li>
+      <li><b>Prospect</b></li>
+      <li><b>Contender</b></li>
+      <li><b>Main Event</b></li>
+      <li><b>World</b></li>
+    </ol>
+    <p class="note">Six fighters and a champion on every step. Take the belt, defend it, move up. Coach Bo trains you.</p>
+  </div>
+
+<section class="night" id="night" data-spot="-141,-60" data-spot-name="Civic Street" aria-labelledby="night-h">
+  <div class="wrap">
+    <h3 class="big" id="night-h">Civic Street after dark</h3>
+    <p class="lead">The casino, two clubs and a boxing ring, all within shouting distance.</p>
+  </div>
+  <div class="strip">
+    <figure class="most">
+      <img src="img/shot-casino-hall-800.webp" srcset="img/shot-casino-hall-800.webp 800w, img/shot-casino-hall-1920.webp 1920w" sizes="(min-width: 900px) 36vw, 100vw" width="1920" height="1080" loading="lazy" alt="In the game: the hall of the casino, a red carpet between wooden arches under a chandelier.">
+      <figcaption><h3>The casino</h3><p>Slots, roulette, blackjack, craps, poker and horse racing. The games write the house's edge on the screen, and you can set your own limit for a day. One spin a day is free. It is all game money.</p></figcaption>
+    </figure>
+    <figure>
+      <img src="img/shot-clubs-night-800.webp" srcset="img/shot-clubs-night-800.webp 800w, img/shot-clubs-night-1920.webp 1920w" sizes="(min-width: 900px) 36vw, 100vw" width="1920" height="1080" loading="lazy" alt="In the game: the clubs on Civic Street in the evening, the name of the SClub in lit letters.">
+      <figcaption><h3>The clubs</h3><p>The Night Club and the SClub. Music, a bar, and a bouncer who wants to be paid each time you come in: $250, unless the owner is feeling expensive. Hitting people gets you put out.</p></figcaption>
+    </figure>
+    <figure>
+      <img src="img/way-fight-1000.webp" width="1000" height="857" loading="lazy" alt="A fighter in red gloves in front of the letters WFC, under the lamps of the arena.">
+      <figcaption><h3>The ring</h3><p>The Fight League goes from Amateur to World, and you can be the one with the gloves on. The chickens have a league of their own. That is the one people bet game money on, and they have opinions.</p></figcaption>
+    </figure>
+  </div>
+  <div class="wrap clip-row">
+    <img src="img/shot-colosseum-800.webp" srcset="img/shot-colosseum-800.webp 800w, img/shot-colosseum-1920.webp 1920w" sizes="(min-width: 900px) 40vw, 100vw" width="1920" height="1080" loading="lazy" alt="In the game: the Colosseum from outside at dusk, red flags on its wall.">
+    <div>
+      <h3>The Colosseum</h3>
+      <p>One against one, two against two, three against three, everybody against everybody, and a Battle Royale for up to sixteen.</p>
+      <p>Nobody dies in there, they lie down. In the ranked duels everybody gets the same gear, so it's you and not your sword. You climb from Bronze to Champion.</p>
+    </div>
+  </div>
+</section>
+
+  <div class="wrap">
+    <dl class="know">
+      <div id="races"><dt>Street races</dt><dd>They start at Rhea's on Ash Street. No car? She lends you one. Race for fun, for up to $25,000 each, or for the car itself.</dd></div>
+      <div><dt>Horses</dt><dd>Through the streets or round the Speedway. A horse costs $20,000, the rescue mare $2,500.</dd></div>
+      <div><dt>Only game money</dt><dd>The casino, the ring and the chicken fights never take real money, and nothing you win can become any. Yes, chicken fights. You can bet on them.</dd></div>
+    </dl>
+  </div>
+
+
+<section class="wall" id="wall" data-part="wall" data-spot-name="The wall" aria-label="The wall"></section>
+  
+  <div class="do-it" data-do="play" hidden></div>
+
+  <div class="wrap">
+    <p class="next"><a class="key" href="#power">Next door: City Hall and the story</a> <a class="key" href="#doors">All eight doors</a></p>
+  </div>
+</section>
+
+<section class="part" id="power" tabindex="-1" aria-labelledby="power-h">
+  <header class="room scene">
+    <picture class="back"><source media="(max-width: 899px)" srcset="img/shot-city-hall-day-tall.webp"><img src="img/shot-city-hall-day-1920.webp" width="1920" height="1080" loading="lazy" alt="In the game: City Hall at a crossing in the morning, its windows lit."></picture>
+    <div class="wrap">
+    <h2 id="power-h">City Hall and the story</h2>
+    <p class="lead">Some people want a street. Some want the city. Some only want to know what happened here.</p>
+    <p class="command">In the game: <kbd>/gov</kbd> <kbd>/story</kbd> <kbd>/hunt</kbd></p>
+    </div>
+  </header>
+
+<section class="first" id="first" aria-labelledby="first-h">
+  <div class="wrap first-grid">
+    <img src="img/shot-park-cherry-evening-800.webp" srcset="img/shot-park-cherry-evening-800.webp 800w, img/shot-park-cherry-evening-1920.webp 1920w" sizes="(min-width: 900px) 48vw, 100vw" width="1920" height="1080" loading="lazy" alt="In the game: the city park in the evening, a cherry tree in bloom between flowers.">
+    <div>
+      <h3 class="big" id="first-h">When you arrive</h3>
+      <p>First there is a short film. You can skip it, but it has a good song.</p>
+      <p>Then you meet Waku. He asks what you want to be: honest work, crime, races, fights, a home and a business, or just somebody who gets shown around. He gives you one thing to do at a time.</p>
+      <p>For your first hour of play nobody can rob you, break into your home or kill you for your money. That ends early if you start something yourself.</p>
+    </div>
+  </div>
+</section>
+
+<figure class="wide">
+  <img src="img/shot-mayors-mansion-800.webp" srcset="img/shot-mayors-mansion-800.webp 800w, img/shot-mayors-mansion-1920.webp 1920w" sizes="100vw" width="1920" height="1080" loading="lazy" alt="In the game: the mansion of the Mayor after sunset, white columns, a flag and lamps along the drive.">
+  <figcaption class="sub">Fourteen days. Then somebody else gets the keys.</figcaption>
+</figure>
+  <div class="wrap">
+    <h3 class="under" id="mayor">How to become Mayor</h3>
+    <ol class="steps">
+      <li><b>60 Honor</b> Earn a good name</li>
+      <li><b>$1,000,000</b> Pay to stand</li>
+      <li><b>48 hours</b> Make up to three promises</li>
+      <li><b>48 hours</b> Get the most votes</li>
+      <li><b>14 days</b> Keep the promises, or don't</li>
+    </ol>
+    <p class="note">The very first election is cheaper: $25,000 and 20 Honor. Everybody who has played for an hour has one vote.</p>
+
+    <dl class="know">
+      <div><dt>What the Mayor can do</dt><dd>Change real rules: taxes, fines, what is illegal, money for every citizen. A Council of five can say no.</dd></div>
+      <div><dt>Families</dt><dd>The other way to run a city. <a href="#families">They have a door of their own.</a></dd></div>
+      <div><dt>The main story</dt><dd>Fourteen chapters and five endings. It begins with a man called Gilbertson, right where you arrive.</dd></div>
+      <div><dt>Strangers</dt><dd>Thirteen people around the city need a favour. Few of them can explain why.</dd></div>
+      <div><dt>Out of town</dt><dd>Ordinary survival, without police and without protection. Trickz sends you hunting there, and eight of the animals are legends.</dd></div>
+    </dl>
+  </div>
+
+  
+  <div class="do-it" data-do="power" hidden></div>
+
+  <div class="wrap">
+    <p class="next"><a class="key" href="#seasons">Back to the first door</a> <a class="key key-hot" href="index.html#join">How to join</a> <a class="key" href="#doors">All eight doors</a></p>
+  </div>
+</section>
+
+
+<section class="st" id="street" data-part="street" data-spot-name="Civic Street" aria-labelledby="street-h">
+  <div class="wrap st-top">
+    <h2 id="street-h">This city goes on without you</h2>
+    <p class="lead">And it notices the moment you are there. Nobody in it is a player: the game plays them. <span class="st-try">Press somebody.</span></p>
+  </div>
+
+  <div class="st-stage"><noscript><img class="st-still" src="img/street-still.webp" width="1600" height="641" alt="A street in Gilbertia in the evening: somebody runs past a corner shop, the paper man talks to somebody on a bench, a dog walker waits, and the doorman of the Night Club looks at the queue."></noscript></div>
+  <div class="st-hands">
+    
+    <p class="st-after">After dark: <b data-more="cash">+35%</b> cash, <b data-more="xp">+25%</b> XP, <b data-more="police">+70%</b> police.</p>
+  </div>
+
+  <div class="wrap">
+    <h3 class="st-under">All of this works in the game, too</h3>
+    <ul class="st-cards swipe">
+      <li id="st-day">
+        <h4>Everybody has a day</h4>
+        <p>Seventy neighbours, each with a name, a job and habits. The day has six parts, and who is where changes with it: at the stall in the morning, at lunch at noon, in the queue at the Night Club after dark.</p>
+        <p class="st-how"><b>In the game:</b> a day takes 20 minutes. Java, phone or controller: press nothing. Pick a corner and watch who comes.</p>
+      </li>
+      <li id="st-know">
+        <h4>They get to know you</h4>
+        <p>Talk to somebody three times and they know you. After ten you are friends, and once a day a friend has a small gift for you.</p>
+        <p class="st-how"><b>In the game:</b> right-click somebody on Java, tap them with an empty hand on a phone or controller. Again within 12 seconds and you can ask: how they are, what's new, the way, a joke, work.</p>
+      </li>
+      <li id="st-eyes">
+        <h4>They have eyes</h4>
+        <p>What no officer sees is only reported if somebody else sees it, wants to tell and gets to. They see what is in front of them, in the dark less than half as far. But a hold-up is loud and turns every head nearby, and whoever you rob always sees you.</p>
+        <p class="st-how"><b>In the game:</b> on Java, crouch with a weapon and right-click somebody, that's a hold-up. A tap on a phone is a blow, and that is another crime. If somebody calls, you have six seconds: take the phone with an empty hand, crouch with an empty hand to pay ($150 a star), crouch with a weapon to scare them. Or run.</p>
+      </li>
+      <li id="st-mask">
+        <h4>Your face and your name</h4>
+        <p>Behind a ski mask you are a stranger to everybody, and if no officer sees you, the stars don't land on your name. Honor goes from 100 down to minus 100: decent people are greeted, the others hear "I know about you."</p>
+        <p class="st-how"><b>In the game:</b> five black wool make a mask. Put it on and take it off where nobody looks. When somebody asks you something, press an answer: a kind one is 2 honor, a rude one costs 3. The same on Java, phone and controller.</p>
+      </li>
+      <li id="st-scene">
+        <h4>Things happen without you</h4>
+        <p>Every three minutes or so something starts near you by itself: two who fight with a ring of people around them, a row over a parking space, somebody who loses to a lamp post, somebody who runs off with a traffic cone.</p>
+        <p class="st-how"><b>In the game:</b> right-click anybody in it, or tap them with an empty hand. Step in, cheer, call the police, buy the drunk a water for $5, or just watch.</p>
+      </li>
+      <li id="st-stranger">
+        <h4>Strangers and errands</h4>
+        <p>Thirteen strangers wait somewhere in the city at their own hours, each with a story in parts. And any neighbour may have a small job: $60 and 50 cents for every block you walk, up to $250.</p>
+        <p class="st-how"><b>In the game:</b> look for a question mark over somebody's head, from 24 blocks away. Right-click or tap them. For a job, ask a neighbour "Any work going?"</p>
+      </li>
+      <li id="st-news">
+        <h4>The news is about you</h4>
+        <p>What people talk about is what players really did in the last three hours: races won, crimes from two stars up, a new Mayor. Whoever wore a mask stays "somebody".</p>
+        <p class="st-how"><b>In the game:</b> talk to a neighbour twice and press "What's new in town?" The same on Java, phone and controller.</p>
+      </li>
+      <li class="st-small">
+        <details>
+          <summary>The small things</summary>
+          <ul>
+            <li>They wait at the kerb for traffic and step round each other.</li>
+            <li>They look into shop windows, get a coffee, walk the dog and sit down on benches.</li>
+            <li>Two who pass each other stop and say hello. Friends stand in a ring and chat, about the hour, the weather and the news.</li>
+            <li>When it rains, about half of them open an umbrella (Java shows it). The rest run for a roof.</li>
+            <li>Leave your horse on the pavement and somebody will mention it.</li>
+            <li>Drop your rubbish and they point at the nearest bin. After 40 seconds the street sweeper comes.</li>
+            <li>The doorman lets the first in the queue in. Or doesn't. He decides every 35 to 75 seconds.</li>
+            <li>Drunks hiccup, hold on to walls and sit down where there is no bench.</li>
+            <li>Officers on patrol break up fights, nod to you, and tell you to put that weapon away.</li>
+            <li>Riders keep to the right and wait behind a car that is in their way.</li>
+            <li>A neighbour who is killed is away for a quarter of an hour. Then life goes on.</li>
+          </ul>
+        </details>
+      </li>
+    </ul>
+    <p class="note st-note">Drawn for this page from the real city: their names, jobs and words are the game's. The street is squeezed together, and the stranger with the spoon only lives here. What you do here stays on your device.</p>
+  </div>
+</section>
+
+
+<section class="today" id="today" data-part="today" aria-label="Your day in the city"></section>
+</main>
+
+
+<footer class="foot">
+  <div class="wrap">
+    <nav aria-label="All pages">
+    <a href="index.html">Start</a>
+    <a href="join.html">Get in</a>
+    <a href="city.html" aria-current="page">City guide</a>
+    <a href="careers.html">Careers</a>
+    <a href="updates.html">Updates</a>
+    <a href="calendar.html">What's on</a>
+    <a href="feed.html">Feed</a>
+    <a href="boards.html">Boards</a>
+    <a href="store.html">Store</a>
+    <a href="you.html">Your page</a>
+    <a href="status.html">Status</a>
+    <a href="index.html#questions">Questions</a>
+    <a href="rules.html">Rules</a>
+    <a href="privacy.html">Privacy</a>
+    <a data-link="discord" data-if="discord" hidden>Discord</a>
+    <a data-link="mail" data-if="mail" hidden></a>
+    </nav>
+    <p class="by"><span>KingdomRP Legacy. Your kingdom. Your story. Your choice.</span> <span>A TMP production.</span> <a class="sammy" href="index.html#sam" aria-label="#4SAMMY, Project Sam">#4SAMMY</a> <a class="tmp-powered" href="https://tmpbizz.com/" target="_blank" rel="noopener" aria-label="Powered by TMP (opens tmpbizz.com)">Powered by <img src="img/tmp.svg" width="63" height="18" alt=""></a></p>
+    <p class="legal">Pictures taken with shaders. NOT AN OFFICIAL MINECRAFT PRODUCT OR SERVICE. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</p>
+  </div>
+</footer>
+
+<p class="example">Preview</p>
+</body>
+</html>

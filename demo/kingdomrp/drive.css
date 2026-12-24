@@ -1,0 +1,74 @@
+/* The drive: the button on the map, and what stands over the city while one is in the car. drive.js, drive/ */
+
+/* It stays in sight as long as a piece of the map does. */
+.map-view { overflow: clip; display: grid; align-items: end; justify-items: center; }
+.map-view .drive-take { position: sticky; bottom: 1.4rem; z-index: 1; margin: 1.4rem; }
+.drive-take.wait { background: #57536a; color: #fff; font-size: 1.0625rem; cursor: progress; }
+.drive-take:disabled { background: #2c2a34; color: var(--dust); cursor: default; }
+
+.drive { position: fixed; inset: 0; z-index: 31; overflow: hidden; background: var(--ink); color: var(--paper); touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; outline: 0; }
+.drive { transition: clip-path .95s cubic-bezier(.45,0,.15,1); }
+.drive:not(.in) { transition: clip-path .72s cubic-bezier(.3,0,.12,1); }
+.drive canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: none; }
+/* Everything but the picture waits until the map has filled the screen. */
+.drive > :not(canvas):not(.drive-shutter) { opacity: 0; transition: opacity .12s; }
+.drive.in > :not(canvas):not(.drive-shutter) { opacity: 1; transition: opacity .2s 1.15s; }
+
+.drive-top { position: absolute; left: 1rem; top: .7rem; display: flex; align-items: center; gap: .9rem; max-width: calc(100% - 15rem); }
+.drive-top .key { margin: 0 var(--b); flex: none; }
+.drive-task { position: relative; margin: 0; max-width: none; min-height: 48px; display: flex; align-items: center; gap: .9rem; padding: .35rem 1rem .45rem; background: #000; font: 600 1.125rem/1.2 var(--label); overflow: hidden; }
+.drive-task b { font: 400 1.375rem/1 var(--blocks); color: var(--lamp); font-variant-numeric: tabular-nums; }
+.drive-task b:empty { display: none; }
+.drive-task i { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: var(--lamp); transform: scaleX(0); transform-origin: 0 50%; }
+
+.drive-speed { position: absolute; left: 214px; bottom: 20px; margin: 0; padding: .3rem .6rem .35rem; background: #000; font: 400 1rem/1.2 var(--blocks); }
+
+.drive-hint, .drive-card { position: absolute; left: 50%; transform: translateX(-50%); }
+.drive-hint { bottom: 1.4rem; margin: 0; width: max-content; max-width: min(44rem, calc(100% - 2rem)); padding: .3rem .8rem .4rem; background: #000; text-align: center; text-wrap: balance; pointer-events: none; }
+.drive.in > .drive-hint:not(.on) { opacity: 0; transition: opacity .3s; }
+.drive-card { bottom: 1.4rem; z-index: 1; display: flex; align-items: center; gap: 1.2rem; width: max-content; max-width: min(40rem, calc(100% - 30rem)); padding: .8rem .8rem .8rem 1.2rem; background: #000; }
+.drive.in > .drive-card { transition: none; animation: drive-card .26s cubic-bezier(.2,.9,.25,1); }
+@keyframes drive-card { from { transform: translate(-50%, 120%); } }
+.drive-card p { margin: 0; line-height: 1.35; }
+.drive-card b { display: block; font: 900 1.25rem/1.15 var(--loud); color: var(--lamp); }
+.drive-card .key { flex: none; }
+
+.drive-stick { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+.drive.in > .drive-stick { transition: none; }
+.drive-stick::before, .drive-stick i { content: ""; position: absolute; }
+.drive-stick::before { left: -62px; top: -62px; width: 124px; height: 124px; background: rgba(8,6,12,.5); clip-path: polygon(20% 0, 80% 0, 80% 7%, 93% 7%, 93% 20%, 100% 20%, 100% 80%, 93% 80%, 93% 93%, 80% 93%, 80% 100%, 20% 100%, 20% 93%, 7% 93%, 7% 80%, 0 80%, 0 20%, 7% 20%, 7% 7%, 20% 7%); }
+.drive-stick i { left: -23px; top: -23px; width: 46px; height: 46px; background: var(--paper); box-shadow: inset 0 -7px rgba(0,0,0,.25), 0 0 0 4px #000; }
+.drive-keys { position: absolute; right: 1.1rem; bottom: calc(1.7rem + env(safe-area-inset-bottom)); display: none; gap: .9rem; }
+.drive-keys .key { min-width: 76px; min-height: 64px; touch-action: none; }
+@media (pointer: coarse) { .drive-keys { display: flex; } }
+
+/* Two shutters slam shut and open again. */
+.drive-shutter { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.drive-shutter i { position: absolute; left: 0; right: 0; height: 50.5%; background: #000; transition: transform .24s cubic-bezier(.5,0,.9,.5); }
+.drive-shutter i:first-child { top: 0; transform: translateY(-101%); }
+.drive-shutter i:last-child { bottom: 0; transform: translateY(101%); }
+.drive-shutter.on i { transform: none; transition: transform .2s cubic-bezier(.8,0,1,.6) .5s; }
+
+/* What is said in the middle of the page is said above the car here. */
+.driving .said { top: 13%; background: none; }
+.driving .said b { font-size: clamp(2rem, 5vw, 4.25rem); }
+
+/* The corner stays: money, stars and the switch for the sound belong to the drive too. */
+.driving .hud { background: none; }
+.driving .hud-nav, .driving .hud-home, .driving .hud-phone, .driving .hud-light { visibility: hidden; }
+
+.driving .where { inset: auto 1.1rem calc(12.5rem + env(safe-area-inset-bottom)) auto; height: auto; min-width: 0; }
+@media (max-width: 899px), (max-height: 560px) {
+  .drive-top { left: .75rem; top: .6rem; display: block; max-width: calc(100% - 1.5rem); }
+  .drive-top .key { min-height: 44px; }
+  .drive-task { width: max-content; max-width: 100%; margin-top: .85rem; min-height: 40px; font-size: 1rem; padding: .3rem .7rem; }
+  .drive-task b { font-size: 1.125rem; }
+  .drive-speed { left: 12px; bottom: calc(1.7rem + env(safe-area-inset-bottom)); font-size: .8125rem; }
+  .drive-hint { bottom: calc(8rem + env(safe-area-inset-bottom)); }
+  .drive-card { bottom: calc(7.6rem + env(safe-area-inset-bottom)); width: calc(100% - 1.5rem); max-width: 26rem; justify-content: space-between; gap: .8rem; padding: .7rem .7rem .7rem .9rem; }
+  .drive-card b { font-size: 1.125rem; }
+  .driving .where { inset: auto .75rem calc(14.6rem + env(safe-area-inset-bottom)) auto; --from: 3.5rem; }
+  .driving .said { top: 26%; }
+}
+@media (max-height: 560px) { .drive-top { display: flex; } .drive-task { margin-top: 0; } .drive-card { bottom: 1rem; width: max-content; max-width: 50%; } .drive-hint { left: 6.5rem; bottom: 1.2rem; max-width: calc(100% - 20.5rem); transform: none; } .driving .where { bottom: 6.6rem; } }
+@media (prefers-reduced-motion: reduce) { .drive, .drive > *, .drive-shutter i { transition: none !important; animation: none !important; } }

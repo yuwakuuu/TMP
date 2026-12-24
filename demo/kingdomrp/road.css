@@ -1,0 +1,93 @@
+/* The road ahead, on the page with the packs. road.js draws the ground and the car; without it this is a plain list. */
+.road { background: var(--ink); overflow: hidden; padding: 5rem 0 6rem; }
+.road-head { position: relative; z-index: 1; }
+.road-head .lead { margin-bottom: 3.4rem; }
+.road-way { position: relative; }
+.rd-ground { position: absolute; top: -40px; z-index: 0; image-rendering: pixelated; -webkit-mask-image: linear-gradient(transparent, #000 90px, #000 calc(100% - 200px), transparent); mask-image: linear-gradient(transparent, #000 90px, #000 calc(100% - 200px), transparent); }
+.rd-list { position: relative; z-index: 2; padding: 0 0 5rem; }
+.rd-stop { position: relative; }
+
+/* A board beside the road. */
+.rd-frame { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; background: #0f0e14; box-shadow: 0 0 0 6px #0b0a0d, 0 0 0 8px #34313f, 0 18px 0 -2px rgba(0,0,0,.5); overflow: hidden; }
+.rd-frame img { width: 100%; height: 100%; object-fit: cover; transition: filter .5s; }
+.rd-building .rd-frame img { filter: brightness(.62) saturate(.8); }
+.rd-building.rd-by .rd-frame img { filter: brightness(.86) saturate(.92); }
+.rd-planned .rd-frame img { filter: brightness(.2) saturate(.55); }
+.rd-planned.rd-by .rd-frame img { filter: brightness(.8) saturate(.9); }
+/* Where they build: a barrier across the foot of it, and a lamp on top. */
+.rd-work { position: absolute; inset: auto 0 0; height: 16px; background: repeating-linear-gradient(115deg, #16100a 0 16px, var(--lamp) 16px 32px); box-shadow: 0 -4px 0 #0b0a0d; }
+.rd-work::after { content: ""; position: absolute; right: 18px; bottom: 20px; width: 12px; height: 12px; background: #ffb02e; box-shadow: 0 0 0 4px #0b0a0d, 0 0 34px 14px rgba(255,170,40,.55); animation: rd-blink 1.6s steps(1) infinite; animation-play-state: paused; }
+.rd-by .rd-work::after { animation-play-state: running; }
+@keyframes rd-blink { 50% { background: #5a3a10; box-shadow: 0 0 0 4px #0b0a0d; } }
+
+.rd-say { position: relative; margin-top: 8px; padding: 1rem 1.1rem 1.05rem; background: #0b0a0d; }
+.rd-say h3 { font-size: 1.625rem; margin: 0 0 .3rem; }
+.rd-say p { margin: 0; max-width: 40ch; }
+.rd-say p + p { margin-top: .45rem; }
+.rd-say .rd-is { display: flex; align-items: center; gap: .5rem; margin: 0 0 .55rem; font: 600 1rem/1.2 var(--label); max-width: none; }
+.rd-is i { width: 10px; height: 10px; background: #6b6678; flex: none; }
+.rd-out .rd-is i { background: var(--cash); }
+.rd-building .rd-is i { background: var(--lamp); }
+.rd-month { margin-left: .5rem; color: var(--dust); }
+.rd-more { color: var(--lamp); }
+
+/* A shutter, and somebody who rattles at it. */
+.rd-box { border: 0; padding: 0; cursor: pointer; color: inherit; aspect-ratio: 2 / 1; -webkit-tap-highlight-color: transparent; }
+.rd-room { position: absolute; inset: 0; background: linear-gradient(0deg, #fff0c4, #ffc65a 30%, #b9701c 70%); visibility: hidden; }
+.rd-shadow { position: absolute; left: 12%; bottom: 0; width: 76%; height: 100%; }
+.rd-shadow path { fill: #120d0a; }
+.rd-door { position: absolute; inset: 0; display: grid; place-items: center; background: linear-gradient(90deg, rgba(0,0,0,.42), transparent 14%, transparent 86%, rgba(0,0,0,.42)), repeating-linear-gradient(#5d5a6e 0 3px, #454253 3px 13px, #2a2834 13px 18px); box-shadow: inset 0 -10px 0 #2a2834, inset 0 -13px 0 #5d5a6e, 0 6px 0 #0b0a0d; transition: transform .16s cubic-bezier(.6,0,1,.6); }
+.rd-lock { width: 46px; height: 53px; overflow: visible; filter: drop-shadow(0 4px 0 rgba(0,0,0,.55)); transform-origin: 50% 12%; }
+.rd-lock path { fill: var(--lamp); }
+.rd-tag { position: absolute; left: 1.1rem; top: .9rem; font: 900 1.375rem/1 var(--loud); color: #d9d5e2; }
+.rd-number { position: absolute; right: 1.2rem; bottom: 1.1rem; font: 900 5.5rem/.8 var(--loud); color: rgba(217,213,226,.2); }
+.rd-locked .rd-door { filter: brightness(.62); }
+.rd-locked.rd-by .rd-door { filter: none; }
+.rd-box:hover .rd-lock { transform: rotate(-9deg); transition: transform .12s; }
+.rd-rattles .rd-door { animation: rd-rattle .33s linear; }
+.rd-rattles .rd-lock { animation: rd-swing .33s linear; }
+@keyframes rd-rattle { 15% { transform: translate(-3px, -3px); } 30% { transform: translate(3px, 2px); } 45% { transform: translate(-3px, -2px); } 60% { transform: translate(2px, 2px); } 80% { transform: translate(-2px, -3px); } }
+@keyframes rd-swing { 20% { transform: rotate(-22deg); } 45% { transform: rotate(18deg); } 70% { transform: rotate(-12deg); } }
+.rd-lifts .rd-room, .rd-slams .rd-room { visibility: visible; }
+.rd-lifts .rd-door { transform: translateY(-31%); transition: transform .5s cubic-bezier(.3,.9,.4,1); }
+.rd-lifts .rd-shadow { animation: rd-inside 1.8s ease-in-out both; }
+@keyframes rd-inside { from { transform: translateX(-5%); } 45% { transform: translateX(3%); } to { transform: translateX(2%); } }
+.rd-slams .rd-box { animation: rd-thud .3s .09s linear; }
+@keyframes rd-thud { 20% { transform: translateY(5px); } 45% { transform: translateY(-2px); } 70% { transform: translateY(1px); } }
+/* Light on the ground in front of it, while it is open. */
+.rd-locked::after { content: ""; position: absolute; left: -6%; right: -6%; top: 0; aspect-ratio: 1.5 / 1; background: radial-gradient(56% 27% at 50% 67%, rgba(255,190,80,.42), rgba(255,190,80,.14) 50%, transparent); opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 1; }
+.rd-locked.rd-lifts::after { opacity: 1; transition: opacity .5s; }
+/* The day it isn't locked any more: the shutter goes up for good, once. */
+.rd-sheet .rd-door { z-index: 1; }
+.rd-lifted .rd-sheet .rd-door { transform: translateY(-106%); transition: transform 1.5s cubic-bezier(.5,0,.2,1); }
+
+/* Painted on the asphalt, and driving over it. */
+.rd-paint { position: absolute; left: 0; top: 0; z-index: 1; font: 400 2rem/1 var(--blocks); color: rgba(243,239,230,.8); pointer-events: none; transform-origin: 50% 0; }
+.rd-car { position: absolute; left: 0; top: 0; z-index: 3; width: 0; height: 0; pointer-events: none; will-change: transform; }
+.rd-car canvas { position: absolute; left: -24px; top: -44px; width: 48px; height: 88px; image-rendering: pixelated; }
+.rd-car i { position: absolute; left: -150px; top: 40px; width: 300px; height: 380px; background: radial-gradient(50% 100% at 50% 0, rgba(255,240,196,.62), rgba(255,220,150,.2) 45%, transparent 72%); clip-path: polygon(43% 0, 57% 0, 100% 100%, 0 100%); }
+
+@media (min-width: 900px) {
+  .rd-list { display: grid; grid-template-columns: 1fr clamp(230px, 22vw, 330px) 1fr; }
+  .rd-stop { grid-column: 1; justify-self: end; width: min(100%, 540px); padding-bottom: 3.4rem; }
+  .rd-stop:nth-child(even) { grid-column: 3; justify-self: start; }
+  .rd-stop:nth-child(2) { margin-top: 11rem; }
+  .rd-say p { font-size: 1.125rem; }
+}
+@media (max-width: 899px) {
+  .road { padding: 3.4rem 0 3rem; }
+  .rd-list { padding: 0 0 4rem 64px; display: grid; gap: 2.6rem; max-width: 560px; }
+  .rd-stop { grid-row: auto !important; }
+  .rd-frame { aspect-ratio: 2 / 1; }
+  .rd-say h3 { font-size: 1.375rem; }
+  .rd-car canvas { left: -12px; top: -22px; width: 24px; height: 44px; }
+  .rd-car i { left: -70px; top: 20px; width: 140px; height: 210px; }
+  .rd-paint { font-size: .875rem; }
+  .rd-number { font-size: 4rem; }
+}
+@media (prefers-reduced-motion: reduce) { .rd-work::after, .rd-rattles .rd-door, .rd-rattles .rd-lock, .rd-lifts .rd-shadow, .rd-slams .rd-box { animation: none; } .rd-door, .rd-frame img { transition: none !important; } }
+
+/* The plain list. */
+.road:not(.rd-on) .road-way li { padding: .7rem 0; max-width: 60ch; }
+.road:not(.rd-on) .road-way p { margin: 0; }
+.road-when, .road-is { color: var(--dust); margin-left: .6rem; }

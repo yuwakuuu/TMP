@@ -1,0 +1,12 @@
+/* A click is a shot: shots.js. What a hole hangs on holds it, unless it has a position of its own. */
+:where([data-hit]) { position: relative; }
+canvas.hole.hole {
+  position: absolute; left: 0; top: 0; right: auto; bottom: auto; z-index: 1; margin: 0; max-width: none; opacity: 1; transform: none; animation: none;
+  image-rendering: pixelated; backface-visibility: hidden; pointer-events: none;
+}
+.shots { position: fixed; inset: 0; z-index: 60; overflow: hidden; pointer-events: none; }
+.shots > * { position: absolute; left: 0; top: 0; width: 4px; height: 4px; opacity: 0; }
+.shots > b {
+  width: 12px; height: 12px; margin: -6px; background: #fff;
+  box-shadow: 0 -12px var(--lamp), 0 12px var(--lamp), 12px 0 var(--lamp), -12px 0 var(--lamp), 0 -21px 0 -3px #ff9d2e, 21px 0 0 -3px #ff9d2e, -21px 0 0 -3px #ff9d2e, 0 21px 0 -3px #ff9d2e;
+}

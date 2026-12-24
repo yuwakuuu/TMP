@@ -1,0 +1,52 @@
+/* Text that moves: words.js. Only transform and opacity, and only while it happens: afterwards every text is again what the page wrote.
+   The pieces have names of their own (w-t, w-s, w-g), so that no rule for a span or a b ever meets them. */
+
+/* It is about to come into view and hasn't started yet. The place is taken, only the letters aren't there. */
+.w-wait, .w-wait * { -webkit-text-fill-color: transparent !important; -webkit-text-stroke-color: transparent !important; text-shadow: none !important; text-decoration-color: transparent !important; }
+
+w-t { pointer-events: none; white-space: nowrap; text-decoration: inherit; }
+w-s, w-g, w-e, w-c { display: inline-block; pointer-events: none; text-decoration: inherit; text-indent: 0; white-space: pre; }
+w-s { position: relative; }
+
+/* Reading text comes up line by line from behind an edge. */
+.w-read w-s { clip-path: inset(-.12em -.4em -.16em); }
+.w-read w-g { animation: w-rise .32s cubic-bezier(.16, .84, .3, 1) both; }
+@keyframes w-rise { from { transform: translateY(118%); } }
+
+/* A title: one letter after the other, hard, and with the last one the line gives a little. */
+.w-title w-c { animation: w-slam .15s cubic-bezier(.6, 0, 1, .6) both; }
+@keyframes w-slam { from { transform: translateY(-.34em) scale(1.55); opacity: 0; } 55% { opacity: 1; } }
+.w-title.w-hard w-s { animation: w-thud .17s linear both; }
+@keyframes w-thud { 30% { transform: translate(.01em, .055em); } 60% { transform: translate(-.012em, -.02em); } }
+
+/* The name of a place is sprayed on: a cloud of dots in front, the letter behind it. */
+.w-place w-c { position: relative; }
+.w-place w-g { animation: w-dry .2s linear both; }
+.w-place w-c::after { content: ""; position: absolute; inset: 5% -45% 0; background: radial-gradient(circle, currentColor 32%, transparent 36%) 0 0 / .13em .13em, radial-gradient(circle, currentColor 30%, transparent 34%) .05em .08em / .19em .17em; opacity: 0; animation: w-spray .28s ease-out var(--w-d, 0ms) both; }
+@keyframes w-dry { from { opacity: 0; } }
+@keyframes w-spray { 0% { opacity: 0; transform: scale(.35); } 35% { opacity: .85; } 100% { opacity: 0; transform: scale(1.35); } }
+
+/* Labels, the menu, buttons: a run of block letters goes along and leaves the word behind. */
+.w-label w-s { clip-path: inset(-.2em -.05em); }
+.w-label w-g { clip-path: inset(-.2em 0); animation: w-in var(--w-long, .24s) steps(var(--w-n, 8), end) both; }
+.w-label w-e { animation: w-out var(--w-long, .24s) steps(var(--w-n, 8), end) both; }
+.w-label w-s::after { content: attr(data-b); position: absolute; left: 0; top: 0; width: 100%; font-family: var(--blocks); font-weight: 400; letter-spacing: 0; text-align: left; opacity: 0; animation: w-run var(--w-long, .24s) steps(var(--w-n, 8), end) both; }
+@keyframes w-in { from { transform: translateX(-101%); } }
+@keyframes w-out { from { transform: translateX(101%); } }
+@keyframes w-run { from { transform: none; opacity: .9; } 85% { opacity: .9; } to { transform: translateX(100%); opacity: 0; } }
+
+/* Numbers roll: above each digit stand the ones it passes. */
+.w-number w-c { clip-path: inset(.02em -.03em); }
+.w-number w-g { position: relative; animation: w-roll .42s cubic-bezier(.2, .75, .25, 1) both; }
+.w-number w-g::before { content: attr(data-r); position: absolute; left: 0; bottom: 100%; white-space: pre; }
+@keyframes w-roll { from { transform: translateY(calc(var(--w-n) * 100%)); } }
+
+/* What somebody says: word by word. */
+.w-quote w-s { animation: w-word .16s cubic-bezier(.2, .8, .3, 1) both; }
+@keyframes w-word { from { transform: translateY(.3em); opacity: 0; } }
+
+/* A title answers the hand. */
+.w-hop w-c { animation: w-hop .3s cubic-bezier(.3, 0, .4, 1) both; }
+@keyframes w-hop { 40% { transform: translateY(-.13em); } 78% { transform: translateY(.02em); } }
+
+@media print { .w-wait, .w-wait * { -webkit-text-fill-color: currentColor !important; } }

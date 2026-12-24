@@ -1,0 +1,119 @@
+/* The playful parts and the pictures behind the doors of the city guide (city.html), and what the page needs of them before their own files come. */
+
+.jobs { padding: var(--air) 0; background: var(--tar); }
+.cards { display: grid; grid-template-columns: repeat(12, 1fr); gap: 14px; margin-top: 2.4rem; }
+.job { grid-column: span 4; display: grid; grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; background: #000; color: var(--paper); position: relative; }
+.job > img { width: 100%; height: 190px; object-fit: contain; padding: 1rem 1rem .4rem; background: var(--tar-2); }
+.job > div { padding: 1.1rem 1.25rem .2rem; }
+.job h3 { margin-bottom: .45em; }
+.job p { margin-bottom: .8em; }
+.job dl { display: grid; grid-template-columns: auto 1fr; gap: .45rem .9rem; align-items: baseline; padding: .9rem 1.25rem 1.15rem; border-top: 2px solid var(--line); }
+.job dt { color: var(--dust); font-size: .9375rem; }
+.job dd { text-transform: uppercase; font: 400 1.125rem/1.35 var(--blocks); }
+.job dd.stars { align-self: center; }
+.job .cost { color: var(--lamp); }
+.job.job-big > img { object-fit: cover; padding: 0; }
+.job:nth-child(1) { grid-column: span 5; }
+.job:nth-child(2) { grid-column: span 7; }
+.job:nth-child(3) { grid-column: span 7; }
+.job:nth-child(4) { grid-column: span 5; }
+.job:nth-child(5) { grid-column: 1 / -1; }
+.job:nth-child(2), .job:nth-child(3) { grid-template-columns: 38% 1fr; grid-template-rows: 1fr auto; }
+.job:nth-child(2) > img, .job:nth-child(3) > img { grid-row: 1 / span 2; height: 100%; min-height: 230px; padding: 1.2rem; }
+.ko { background: #000; padding: 14px 0; }
+.ko picture img { width: 100%; min-height: 420px; max-height: 88vh; object-fit: cover; }
+.ko-say { position: absolute; left: clamp(1.25rem, 6vw, 7rem); top: 50%; transform: translateY(-50%); max-width: min(31rem, 40vw); }
+.ko .big { font-size: clamp(2.125rem, 2.9vw, 3.375rem); color: #fff; }
+.ko p { margin: 0; text-shadow: 0 1px 0 #000, 0 0 12px #000; }
+.own { background: var(--tar); }
+.own .wrap { padding: var(--air) 0; }
+.own .wide { border-bottom: 14px solid #000; }
+.bag { --b: 5px; margin: var(--b) var(--b) 2.6rem; padding: 1.1rem; background: #c4c1cb; color: #1b1922;
+  box-shadow: inset 0 var(--b) #f4f2f8, inset var(--b) 0 #f4f2f8, inset 0 calc(var(--b) * -1) #75717f, inset calc(var(--b) * -1) 0 #75717f,
+    0 calc(var(--b) * -1) #000, 0 var(--b) #000, calc(var(--b) * -1) 0 #000, var(--b) 0 #000; }
+.bag-name { text-transform: uppercase; font: 400 1.125rem/1.2 var(--blocks); margin: .2rem 0 .9rem .2rem; }
+.bag-tip { margin: 1rem 0 .1rem .2rem; font-weight: 700; max-width: none; }
+.slots { display: grid; grid-template-columns: repeat(9, 1fr); gap: 6px; }
+.slots li { display: grid; justify-items: center; align-content: start; text-align: center; padding: .5rem .3rem .8rem; background: #8f8b99; min-width: 0;
+  box-shadow: inset 0 4px #3b3844, inset 4px 0 #3b3844, inset 0 -4px #f4f2f8, inset -4px 0 #f4f2f8; }
+.slots li:hover { background: #a9a5b4; }
+.slots img { width: 100%; max-width: 132px; }
+.slots b { font: 600 .9375rem/1.2 var(--label); margin: .3rem 0 .35rem; padding: 0 .1rem; }
+.slots span { text-transform: uppercase; font: 400 .8125rem/1.35 var(--blocks); color: #0c0b10; overflow-wrap: anywhere; padding: 0 .35rem; }
+.columns { display: grid; grid-template-columns: 1fr 1fr; gap: 0 clamp(1.5rem, 4vw, 4rem); font-size: 1.125rem; }
+.night { overflow: hidden; background: var(--ink); padding: var(--air) 0; }
+.strip { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); gap: 2.4rem 14px; margin: 2.4rem 0 clamp(3rem, 6vw, 5rem); }
+.strip figure { min-width: 0; position: relative; }
+.strip img { width: 100%; height: clamp(200px, 17vw, 340px); object-fit: cover; }
+.strip .most { grid-row: 1 / span 2; display: flex; flex-direction: column; } .strip .most img { flex: 1; height: 0; min-height: 26rem; }
+.strip figcaption { padding: 1.1rem 2.5rem 0 0; } .strip .most figcaption { padding-left: max(2.5rem, (100vw - 90rem) / 2); }
+.strip h3, .clip-row h3 { font-size: clamp(1.5rem, 2.2vw, 2.125rem); margin-bottom: .5em; }
+.clip-row { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: clamp(1.5rem, 5vw, 5rem); align-items: center; }
+.fish { background: var(--ink); padding: var(--air) 0; overflow: hidden; }
+.fish .big { font-size: clamp(3.25rem, 1.2rem + 8vw, 8rem); line-height: .95; letter-spacing: -.02em; color: var(--lamp); margin-bottom: .3em; }
+.fish p { font-size: 1.125rem; }
+.fish-say { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 clamp(2rem, 6vw, 7rem); }
+.fish-say .big { grid-row: 1 / span 2; }
+.fish-say p { max-width: 44ch; }
+.fish-say .big + p { align-self: end; }
+.fish-item { position: absolute; right: -1.2rem; top: 1.4rem; width: clamp(110px, 16vw, 240px); transform: rotate(-14deg); }
+.first { background: var(--ink); padding: var(--air) 0; }
+.first-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.5rem, 5vw, 5rem); align-items: center; }
+.first img, .clip-row img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.show { display: none; }
+.js .show { display: grid; grid-template-columns: 62% 1fr; height: 27.5rem; margin-bottom: 1.1rem; background: #17151d; color: var(--paper); box-shadow: 0 0 0 5px #000; }
+.pier { display: none; }
+.js .pier { display: block; position: relative; --sky: max(13.75rem, 22.92vw); height: calc(var(--sky) + 17rem); margin: clamp(2.5rem, 5vw, 4.5rem) 0 0; border-top: 14px solid #000; background-color: #128089; }
+.js .fish { padding-bottom: 0; }
+/* The street under the doors: what stands there until street.css comes. */
+.st { padding: 5.5rem 0 5rem; background: var(--ink); }
+.st-stage { position: relative; height: clamp(300px, min(64svh, 40vw + 260px), 640px); overflow: hidden; background: #16151b; }
+.st-still { width: 100%; height: 100%; object-fit: cover; }
+.st-hands { min-height: 82px; }
+.st-cards { display: grid; gap: 14px; }
+@media (max-width: 899px) { .st-hands { min-height: 206px; } }
+
+@media (min-width: 900px) {
+  .job:nth-child(2) > div, .job:nth-child(3) > div { align-self: end; }
+  .job:nth-child(2) h3, .job:nth-child(3) h3 { font-size: clamp(1.5rem, 2.2vw, 2.125rem); }
+}
+
+@media (min-width: 1400px) {
+  .ko-say { left: 228px; }
+}
+
+@media (max-width: 1180px) {
+  .slots { grid-template-columns: repeat(5, 1fr); }
+}
+
+@media (max-width: 899px) {
+  .clip-row, .fish-say, .first-grid, .columns { grid-template-columns: minmax(0, 1fr); }
+  .cards { grid-template-columns: 1fr; width: calc(100% + 2.5rem); margin-inline: -1.25rem; gap: 9px; }
+  .job, .job:nth-child(n) { grid-column: auto; grid-template-columns: 34% minmax(0, 1fr); grid-template-rows: auto auto; }
+  .job > img, .job:nth-child(n) > img { grid-row: 1; height: auto; min-height: 0; max-height: none; align-self: start; padding: 1.2rem 0 0 .9rem; background: none; }
+  .job dl { grid-column: 1 / -1; }
+  .job > div { padding: 1.1rem 1.1rem .1rem .9rem; }
+  .ko picture img { min-height: 0; max-height: none; }
+  .ko-say { position: static; transform: none; max-width: none; padding: 1.4rem 1.25rem 2rem; }
+  .ko p { padding: 0; }
+  .slots { grid-template-columns: repeat(3, 1fr); }
+  .bag { padding: .8rem; margin-inline: calc(var(--b) - .6rem); }
+  .strip { grid-template-columns: minmax(0, 1fr); gap: 1.8rem; }
+  .strip img, .strip .most img { height: auto; min-height: 0; aspect-ratio: 16 / 10; }
+  .strip figcaption, .strip .most figcaption { padding: .9rem 1.25rem 0; }
+  .js .show { grid-template: auto 1fr / 100%; height: 34rem; }
+}
+
+@media (max-width: 374px) {
+  .slots span { font-size: .625rem; padding: 0; }
+}
+
+@media (min-width: 560px) and (max-width: 899px) and (max-height: 500px) {
+  .js .show { grid-template: 1fr / 54% 1fr; height: 16.5rem; }
+}
+
+@media (max-width: 620px) {
+  .js .slots { position: relative; display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; padding-bottom: .5rem; margin-inline: -.8rem; padding-inline: .8rem; scroll-padding-inline: .8rem; }
+  .js .slots li { flex: 0 0 30%; scroll-snap-align: center; }
+  .js .slots span { font-size: .8125rem; padding: 0; }
+}

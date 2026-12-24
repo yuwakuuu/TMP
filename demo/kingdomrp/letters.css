@@ -1,0 +1,19 @@
+/* Our own Old English letters, in the hand of the word Legacy in the logo. They are Legacy's, so they stay rare: the name of a place that
+   fades in or stands on the map, and the one title of a page. Every other heading is loud (site.css). The typeface comes from fonts/make/.
+   Never in capitals only and never below 26 pixels. */
+
+@font-face { font-family: "KRP English"; src: url(fonts/krp-english.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+
+.page h1, .map-frame figcaption b { font-family: var(--place); font-weight: 400; text-transform: none; letter-spacing: 0; font-kerning: normal; }
+
+.page h1 { font-size: clamp(3.75rem, 13vw, 8.5rem); line-height: .95; }
+.wide-page h1 { font-size: clamp(3.75rem, 13vw, 11rem); }
+.lost h1 { font-size: 3.4rem; line-height: 1.02; max-width: 6em; }
+@media (min-width: 900px) { .lost h1 { font-size: min(4.9vw, 6rem); } }
+
+/* Names of places. */
+.map-frame figcaption { align-items: baseline; }
+.map-frame figcaption b { font-size: 2.125rem; line-height: 1.05; }
+
+/* Over a picture: a black edge and a hard shadow. For one word or two, not for a sentence. */
+.ko .big, .lost h1, .said b, .where, .sheet-say h2, .vault-end p { -webkit-text-stroke: .1em #07070a; paint-order: stroke fill; text-shadow: .035em .06em 0 #07070a, .05em .09em 0 #07070a; }
