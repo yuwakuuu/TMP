@@ -30,9 +30,9 @@ window.SITE = {
       "coins-1000": { price: "$4.99", coins: "2,000 coins" },
       "coins-2200": { price: "$9.99", coins: "4,400 coins" },
       "coins-6000": { price: "$24.99", coins: "12,000 coins" },
-      "ultimate":   { price: "$10", coins: "4,000 coins" }
+      "ultimate":   { price: "$9.99", coins: "4,000 coins" }
     },
-    songsAndBuilds: { song: "$3.99", small: "$12.49", big: "$24.99", business: "$39.99", first: 10 }
+    songsAndBuilds: { song: "$3.99", small: "$11.99", big: "$24.99", business: "$39.99", first: 10 }
   },
 
   tebex: "",
@@ -43,7 +43,7 @@ window.SITE = {
     "coins-2200": { name: "2,200 coins", price: "$19.99" },
     "coins-6000": { name: "6,000 coins", price: "$49.99" }
   },
-  ultimate: { price: "$20", coins: "2,000 coins", ready: false, inside: [
+  ultimate: { price: "$19.99", coins: "2,000 coins", ready: false, inside: [
     "One month of Gil+ with no automatic renewal",
     "Seven exclusive Gold Reserve looks: a trail, aura, finisher, victory, join line, chat colour and ULTIMATE badge",
     "Gold paint for every car you own",
