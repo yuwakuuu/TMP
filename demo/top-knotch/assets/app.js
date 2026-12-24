@@ -438,94 +438,114 @@ function makeBook(cv){
   const gl=cv.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:true,powerPreference:'high-performance'});if(!gl)return null;
   const prog=(v,f)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,'#version 300 es\n'+s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}
     gl.bindAttribLocation(p,0,'p');gl.bindAttribLocation(p,1,'n');gl.bindAttribLocation(p,2,'t');gl.linkProgram(p);const u={};for(let i=0,k=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<k;i++){const a=gl.getActiveUniform(p,i).name;u[a]=gl.getUniformLocation(p,a)}return{p,u}};
-  const VS=`in vec3 p;in vec3 n;in vec2 t;uniform mat4 M,P;out vec3 vn,vw;out vec2 vt;void main(){vec4 w=M*vec4(p,1.);vw=w.xyz;vn=mat3(M)*n;vt=t;gl_Position=P*w;}`;
-  const A=prog(VS,`precision highp float;uniform sampler2D A,B;uniform vec4 ua,ub,sd;uniform float mode,gut,lines,eye;in vec3 vn,vw;in vec2 vt;out vec4 o;
+  /* rank: how many sheets this one lies on, right and left of the spine. It settles which one is in front where two almost touch */
+  const VS=`in vec3 p;in vec3 n;in vec2 t;uniform mat4 M,P;uniform vec2 rank;out vec3 vn,vw;out vec2 vt;void main(){vec4 w=M*vec4(p,1.);vw=w.xyz;vn=mat3(M)*n;vt=t;gl_Position=P*w;gl_Position.z-=mix(rank.y,rank.x,smoothstep(-.03,.03,p.x))*.0004*gl_Position.w;}`;
+  const A=prog(VS,`precision highp float;uniform sampler2D A,B;uniform vec4 ua,ub,sd;uniform float mode,gut,lines,eye,crisp;in vec3 vn,vw;in vec2 vt;out vec4 o;
   const vec3 L=vec3(-.3,.42,.857);
   void main(){vec3 n=normalize(vn);vec3 V=normalize(vec3(0.,0.,eye)-vw);
    if(mode>1.5){o=vec4(.03,.03,.04,1.);return;}
    if(mode>.5){float s=.5+.5*sin(vt.y*lines*6.2832);o=vec4(vec3(.95,.93,.89)*mix(.66,1.,s)*(.7+.3*max(dot(n,V),0.)),1.);return;}
-   bool f=dot(n,V)>0.;if(!f)n=-n;
-   vec3 c=f?texture(A,ua.xy+vt*ua.zw).rgb:texture(B,ub.xy+vec2(1.-vt.x,vt.y)*ub.zw).rgb;
-   float d=max(dot(n,L),0.)/.857;c*=.36+.64*min(d,1.12);
-   float g=pow(max(dot(n,normalize(vec3(-.42,.1,1.)+V)),0.),46.)+pow(max(dot(n,normalize(vec3(.55,.1,1.)+V)),0.),46.);c+=g*.13*(1.-abs(n.z)*.55);
-   c*=1.-gut*exp(-vt.x*20.);
-   c*=1.-sd.z*(1.-smoothstep(sd.x-sd.y*.3,sd.x+sd.y,vt.x));
+   /* which side we see comes from the sheet itself, not from the rounded normal: at the fold those two disagree */
+   bool f=gl_FrontFacing;if(!f)n=-n;
+   vec3 c=f?texture(A,ua.xy+vt*ua.zw,crisp).rgb:texture(B,ub.xy+vec2(1.-vt.x,vt.y)*ub.zw,crisp).rgb;
+   /* soft light from the upper left, a satin sheen that slides over the paper as it bends */
+   float d=dot(n,L)/.857,w=max((d+.22)/1.22,0.);c*=.34+.66*min(w,1.08);
+   float a=max(dot(n,normalize(vec3(-.46,.16,1.)+V)),0.),b=max(dot(n,normalize(vec3(.6,.1,1.)+V)),0.),bent=1.-abs(n.z);
+   c+=(pow(a,60.)*.10+pow(b,60.)*.07+pow(a,9.)*.05)*smoothstep(.0,.35,bent);
+   c*=1.-gut*(.5*exp(-vt.x*11.)+.5*exp(-vt.x*46.));
+   c*=1.-sd.z*(1.-smoothstep(sd.x-sd.y*.6,sd.x+sd.y,vt.x));
    o=vec4(c,1.);}`);
-  const G=prog(VS,`precision highp float;uniform vec4 box;uniform float soft,str,cell;in vec2 vt;in vec3 vn,vw;out vec4 o;void main(){vec2 q=vt-box.xy;float d=length(max(abs(q)-box.zw,0.));float a=1.-smoothstep(0.,soft,d);a*=a;
-   vec2 g=mat2(.966,.259,-.259,.966)*gl_FragCoord.xy/cell;float r=length(fract(g)-.5);float R=a*.78;float m=1.-smoothstep(R-.1,R+.02,r);float k=m*str*step(.004,a)*.82;o=vec4(vec3(.016,.078,.184)*k,k);}`);
-  const NU=34,NV=10,VN=(NU+1)*(NV+1),buf=new Float32Array(VN*8),idx=new Uint16Array(NU*NV*6);let q=0;
+  /* the shadow on the table: a wide soft one and a tight one where the book touches */
+  const G=prog(VS,`precision highp float;uniform vec4 box;uniform float soft,str;in vec2 vt;in vec3 vn,vw;out vec4 o;float e(float a,float s){return .5+.5*a/sqrt(a*a+s*s);}
+   float sh(vec2 q,vec2 h,float s){return(e(q.x+h.x,s)-e(q.x-h.x,s))*(e(q.y+h.y,s)-e(q.y-h.y,s));}
+   void main(){vec2 q=vt-box.xy;float k=str*(.5*sh(q,box.zw,soft)+.34*sh(q,box.zw,soft*.2));k*=1.-smoothstep(1.5,1.85,abs(vt.x));o=vec4(vec3(.012,.05,.13)*k,k);}`);
+  const NU=60,NV=12,VN=(NU+1)*(NV+1),buf=new Float32Array(VN*8),idx=new Uint16Array(NU*NV*6),U=new Float32Array(NU+1),E=new Float32Array(NU+1);let q=0;
+  for(let i=0;i<=NU;i++){const s=i/NU;U[i]=s*(.4+.6*s);E[i]=1-Math.exp(-U[i]*24)} /* finer near the spine, where the paper bends most */
   for(let j=0;j<NV;j++)for(let i=0;i<NU;i++){const a=j*(NU+1)+i,b=a+1,c=a+NU+1,d=c+1;idx.set([a,b,d,a,d,c],q);q+=6}
   const mk=()=>{const v=gl.createVertexArray(),b=gl.createBuffer();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,b);[[0,3,0],[1,3,12],[2,2,24]].forEach(([l,n,o])=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,32,o)});return{v,b}};
   const sheet=mk(),ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx,gl.STATIC_DRAW);const loose=mk();gl.bindVertexArray(null);
   const aniso=gl.getExtension('EXT_texture_filter_anisotropic'),sharp=aniso?Math.min(8,gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)):0; /* asked once: asking stalls the graphics card */
-  const newTex=src=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);if(aniso)gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,sharp);return t};
+  const texFor=(w,h)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,Math.floor(Math.log2(Math.max(w,h)))+1,gl.RGBA8,w,h);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);if(aniso)gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,sharp);return t};
+  const fill=(t,x,y,src)=>{gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texSubImage2D(gl.TEXTURE_2D,0,x,y,gl.RGBA,gl.UNSIGNED_BYTE,src)};
+  const newTex=src=>{const t=texFor(src.width,src.height);fill(t,0,0,src);gl.generateMipmap(gl.TEXTURE_2D);return t};
   const blank=(()=>{const c=canvas(4,4),x=c.getContext('2d');x.fillStyle='#f4f1ea';x.fillRect(0,0,4,4);return newTex(c)})();
-  /* page textures are made one at a time, nearest pages first */
-  const TW=QUAL.low?1024:innerWidth<800?1280:devicePixelRatio>1.3?2048:1536,TH=TW*.75,N=SPREADS.length,tex=new Map(),work=canvas(TW,TH);let coverTex=null;
-  function setCover(line){if(coverTex)gl.deleteTexture(coverTex);const q=coverPage(innerWidth<800?900:1100,line);coverTex=newTex(q);drop(q)}
-  function dropPages(){tex.forEach(t=>{t.n=-1})} /* print them again, one at a time */
+  /* Pages are printed on a canvas and handed to the graphics card a strip at a time, a little each frame, so no page turn ever stutters.
+     Textures are reused, never thrown away, while the comic is near. */
+  const phone=innerWidth<800,TW=QUAL.low?1024:phone?(QUAL.mid?1280:1536):devicePixelRatio>1.3?2560:1536,TH=TW*.75,ROWS=8,SH=TH/ROWS,ROOM8=phone?7:8,N=SPREADS.length,tex=new Map(),spare=[];let work=null,band=null,job=null,coverTex=null;
+  function setCover(line){if(coverTex)gl.deleteTexture(coverTex);const q=coverPage(phone?1000:1300,line);coverTex=newTex(q);drop(q)}
+  function dropPages(){tex.forEach(t=>{t.n=-1});if(job){spare.push(job.t);job=null}} /* print them again, one at a time */
   const get=k=>{const t=tex.get(k);if(t)t.used=performance.now();return t?t.t:blank};
+  function start(k,n){
+    if(!work){work=canvas(TW,TH);band=canvas(TW,SH)}const c=work.getContext('2d');c.setTransform(TW/1440,0,0,TW/1440,0,0);c.imageSmoothingQuality='high';drawSpread(c,SPREADS[k]);
+    let t=spare.pop();if(!t&&tex.size>=ROOM8){let o=null,ok;tex.forEach((v,i)=>{if(Math.abs(i-k)>2&&(!o||v.used<o.used)){o=v;ok=i}});if(o){t=o.t;tex.delete(ok)}}
+    job={k,n,t:t||texFor(TW,TH),row:0}}
+  function strips(m){const c=band.getContext('2d');for(;m>0&&job.row<ROWS;m--,job.row++){c.drawImage(work,0,-job.row*SH);fill(job.t,0,TH-(job.row+1)*SH,band)}
+    if(job.row<ROWS)return;gl.bindTexture(gl.TEXTURE_2D,job.t);gl.generateMipmap(gl.TEXTURE_2D);const old=tex.get(job.k),now=performance.now();if(old)spare.push(old.t);tex.set(job.k,{t:job.t,n:job.n,at:now,used:now});job=null}
   function prepare(cur,busy){ /* returns true while there is still something to get ready */
+    if(job){if(Math.abs(job.k-cur)>4){spare.push(job.t);job=null}else{strips(!tex.has(job.k)&&job.k-cur>=0&&job.k-cur<2?ROWS:busy?1:3);return true}}
     const now=performance.now();let later=false;
     for(const d of[0,1,-1,2,3,-2]){const k=cur+d;if(k<0||k>=N)continue;const q=spreadPhotos(SPREADS[k]).length,t=tex.get(k);if(t&&t.n>=q*2)continue;const n=level(k,d);
       if(t){if(t.n>=n)continue;if(busy||(t.n>=0&&n<q*2&&now-t.at<400)){later=true;continue}}else if(d>1&&n<q)continue;
-      const c=work.getContext('2d');c.setTransform(TW/1440,0,0,TW/1440,0,0);drawSpread(c,SPREADS[k]);if(t)gl.deleteTexture(t.t);tex.set(k,{t:newTex(work),n,at:now,used:now});
-      if(tex.size>8){let o=null,ok;tex.forEach((t,i)=>{if(Math.abs(i-cur)>3&&(!o||t.used<o.used)){o=t;ok=i}});if(o){gl.deleteTexture(o.t);tex.delete(ok)}}return true}
+      start(k,n);if(!t&&(d===0||d===1))strips(ROWS);return true}
     return later}
-  const T0=.045,prof=(u,T,open)=>mix(T,T*(1-Math.exp(-u*24)),open)+.011*open*Math.sin(Math.PI*Math.min(1,u*1.45));
-  const X=new Float32Array(NU+1),Z=new Float32Array(NU+1);let tip=[0,0];
-  /* a sheet part-way through its turn: the free edge leads, the spine follows, the lower corner a little ahead */
-  function shape(a,lam,TR,TL,open,lift,skew){let o=0;for(let j=0;j<=NV;j++){const v=j/NV,av=cl(a+skew*(.5-v)*4*a*(1-a));let x=0,z=0,p0=0;
-      for(let i=0;i<=NU;i++){const u=i/NU,t=cl(av*(1+lam)-lam*(1-u)),ph=Math.PI*t*t*(3-2*t);if(i){const m=(ph+p0)/2;x+=Math.cos(m)/NU;z+=Math.sin(m)/NU}p0=ph;X[i]=x;Z[i]=z+mix(prof(u,TR,open),prof(u,TL,open),av)+lift}
-      if(j===0)tip=[X[NU],Z[NU]];
-      for(let i=0;i<=NU;i++){const a0=Math.max(0,i-1),b0=Math.min(NU,i+1),dx=X[b0]-X[a0],dz=Z[b0]-Z[a0],l=Math.hypot(dx,dz)||1;buf[o++]=X[i];buf[o++]=v*1.5-.75;buf[o++]=Z[i];buf[o++]=-dz/l;buf[o++]=0;buf[o++]=dx/l;buf[o++]=i/NU;buf[o++]=v}}}
+  const T0=.045,DT=T0/N,bump=(u,open)=>.011*open*Math.sin(Math.PI*Math.min(1,u*1.45)),prof=(u,T,open)=>mix(T,T*(1-Math.exp(-u*24)),open)+bump(u,open);
+  const X=new Float32Array(VN),Z=new Float32Array(VN);let tip=[0,0];
+  /* A sheet part-way through its turn: the free edge leads, the spine follows, the lower corner a little ahead.
+     It always rides on top of whatever lies under it, the right-hand stack or the left-hand one, and lets go of that shape as it rises.
+     nR, nL: how many sheets thick it lies above the pages on each side. Every sheet uses the same bend, so no two can cross. */
+  function shape(a,lam,TR,TL,open,nR,nL,skew){const hz=TR*(1-open);let o=0;
+    for(let j=0;j<=NV;j++){const v=j/NV,av=cl(a+skew*(.5-v)*4*a*(1-a));let x=0,h=0,p0=0;
+      for(let i=0;i<=NU;i++,o++){const u=U[i],t=cl(av*(1+lam)-lam*(1-u)),ph=Math.PI*t*t*(3-2*t);if(i){const m=(ph+p0)/2,du=u-U[i-1];x+=Math.cos(m)*du;h+=Math.sin(m)*du}p0=ph;
+        const T=x>=0?TR:TL,ax=Math.abs(x),k=h>1?0:Math.exp(-h/.15);X[o]=x;Z[o]=hz+h+(k?k*(prof(ax,T,open)-T*(1-open)+(x>=0?nR:nL)*DT*E[i]):0)}
+      if(j===0)tip=[X[NU],Z[NU]]}
+    o=0;const R=NU+1;for(let j=0;j<=NV;j++)for(let i=0;i<=NU;i++){const c=j*R+i,l=i?c-1:c,r=i<NU?c+1:c,d=j?c-R:c,e=j<NV?c+R:c,ax=X[r]-X[l],az=Z[r]-Z[l],bx=X[e]-X[d],by=1.5*((j<NV?1:0)+(j?1:0))/NV,bz=Z[e]-Z[d];
+      const nx=-az*by,ny=az*bx-ax*bz,nz=ax*by,m=Math.hypot(nx,ny,nz)||1;buf[o++]=X[c];buf[o++]=j/NV*1.5-.75;buf[o++]=Z[c];buf[o++]=nx/m;buf[o++]=ny/m;buf[o++]=nz/m;buf[o++]=U[i];buf[o++]=j/NV}}
   const mul=(a,b)=>{const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s}return o};
   const rot=(ax,a)=>{const c=Math.cos(a),s=Math.sin(a);return new Float32Array(ax===0?[1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1]:ax===1?[c,0,-s,0,0,1,0,0,s,0,c,0,0,0,0,1]:[c,s,0,0,-s,c,0,0,0,0,1,0,0,0,0,1])};
   const mov=(x,y,z)=>new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1]);
   let W=1,H=1,D=1;
   function size(w,h,d){if(w===W&&h===H&&d===D)return;W=w;H=h;D=d;cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
-  /* v: {px pixels per page width, x,y centre on screen, rx,ry,rz tilt, cx book point at the centre, float}   turns: list of 0..1, one per sheet */
+  /* v: {px pixels per page width, x,y centre on screen, rx,ry,rz tilt, cx book point at the centre, float}   turns: list of 0..1, one per sheet   bend: how far the free edge runs ahead */
   const EYE=4.4;
-  function draw(v,turns,vel){
+  function draw(v,turns,bend=.34){
     gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);if(v.alpha===0)return;
     const n=EYE-2.6,f=EYE+2.6,ax=2*v.px/W*EYE,ay=2*v.px/H*EYE,ox=2*v.x/W-1,oy=1-2*v.y/H,za=(f+n)/(f-n),zb=-2*f*n/(f-n);
     const P=new Float32Array([ax,0,0,0, 0,ay,0,0, -ox,-oy,-za,-1, ox*EYE,oy*EYE,za*EYE+zb,EYE]);
     const M=mul(mul(mul(rot(2,v.rz||0),rot(0,v.rx||0)),rot(1,v.ry||0)),mov(-v.cx,0,-T0/2));
     let done=0;while(done<turns.length&&turns[done]>=1)done++;let up=done;while(up<turns.length&&turns[up]>0)up++;
     const total=turns.length,TL=T0*done/total,TR=T0*(total-up)/total,open=smooth(turns[0]||0);
-    /* print-dot shadow on the table */
     gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.useProgram(G.p);gl.uniformMatrix4fv(G.u.P,false,P);const fl=v.float||0;
-    gl.uniformMatrix4fv(G.u.M,false,mul(M,mov(0,0,-.03-fl)));const x0=mix(0,-1,open),wd=(1-x0)/2;gl.uniform4f(G.u.box,x0+wd+.03+fl*.22,-.035-fl*.34,wd-.05,.7);gl.uniform1f(G.u.soft,.15+fl*.8);gl.uniform1f(G.u.str,v.shadow==null?1:v.shadow);gl.uniform1f(G.u.cell,(W<800?6.5:8)*D);
+    gl.uniformMatrix4fv(G.u.M,false,mul(M,mov(0,0,-.03-fl)));gl.uniform2f(G.u.rank,0,0);const x0=mix(0,-1,open),wd=(1-x0)/2;gl.uniform4f(G.u.box,x0+wd+.012+fl*.22,-.03-fl*.34,wd-.012,.73);gl.uniform1f(G.u.soft,.1+fl*.7);gl.uniform1f(G.u.str,v.shadow==null?1:v.shadow);
     gl.bindVertexArray(loose.v);gl.bindBuffer(gl.ARRAY_BUFFER,loose.b);const gq=[];for(const[x,y]of[[-1.9,-1.7],[1.9,-1.7],[1.9,1.5],[-1.9,-1.7],[1.9,1.5],[-1.9,1.5]])gq.push(x,y,0,0,0,1,x,y);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(gq),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,6);
-    gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.useProgram(A.p);gl.uniformMatrix4fv(A.u.P,false,P);gl.uniformMatrix4fv(A.u.M,false,M);gl.uniform1f(A.u.eye,EYE);gl.uniform1i(A.u.A,0);gl.uniform1i(A.u.B,1);gl.uniform4f(A.u.sd,-1,.1,0,0);
+    gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.useProgram(A.p);gl.uniformMatrix4fv(A.u.P,false,P);gl.uniformMatrix4fv(A.u.M,false,M);gl.uniform1f(A.u.eye,EYE);gl.uniform1f(A.u.crisp,-.7);gl.uniform1i(A.u.A,0);gl.uniform1i(A.u.B,1);gl.uniform4f(A.u.sd,-1,.1,0,0);gl.uniform2f(A.u.rank,0,0);
     /* covers under the pages, and the edges of the paper block */
     const tri=[],quad=(a,b,c,d,nx,ny)=>{for(const q of[a,b,c,a,c,d])tri.push(q[0],q[1],q[2],nx,ny,.15,0,q[3])};
     const plate=s=>{const w=1.008,h=.757;for(const[x,y]of[[0,-h],[w,-h],[w,h],[0,-h],[w,h],[0,h]])tri.push(x*s,y,-.004,0,0,1,0,0)};
     plate(1);if(done>0)plate(-1);const plates=tri.length/8;
-    const side=(s,T)=>{if(T<=.0005)return;const zz=u=>prof(u,T,open),e=zz(1);quad([s,-.75,0,0],[s,.75,0,0],[s,.75,e,1],[s,-.75,e,1],s,0);const K=10;for(const y of[-.75,.75])for(let i=0;i<K;i++){const a=i/K,b=(i+1)/K;quad([a*s,y,0,0],[b*s,y,0,0],[b*s,y,zz(b),1],[a*s,y,zz(a),1],0,Math.sign(y))}if(open<1&&s>0)quad([0,-.75,0,0],[0,.75,0,0],[0,.75,zz(0),1],[0,-.75,zz(0),1],-1,0)};
+    const side=(s,T)=>{if(T<=.0005)return;const zz=u=>prof(u,T,open),e=zz(1);quad([s,-.75,0,0],[s,.75,0,0],[s,.75,e,1],[s,-.75,e,1],s,0);const K=16;for(const y of[-.75,.75])for(let i=0;i<K;i++){const a=(i/K)**1.7,b=((i+1)/K)**1.7;quad([a*s,y,0,0],[b*s,y,0,0],[b*s,y,zz(b),1],[a*s,y,zz(a),1],0,Math.sign(y))}if(open<1&&s>0)quad([0,-.75,0,0],[0,.75,0,0],[0,.75,zz(0),1],[0,-.75,zz(0),1],-1,0)};
     side(1,TR);const rEnd=tri.length/8;side(-1,TL);
     gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(tri),gl.DYNAMIC_DRAW);gl.uniform1f(A.u.mode,2);gl.drawArrays(gl.TRIANGLES,0,plates);gl.uniform1f(A.u.mode,1);gl.uniform1f(A.u.lines,Math.max(3,Math.round(TR*v.px/3.4)));gl.drawArrays(gl.TRIANGLES,plates,rEnd-plates);gl.uniform1f(A.u.lines,Math.max(3,Math.round(TL*v.px/3.4)));gl.drawArrays(gl.TRIANGLES,rEnd,tri.length/8-rEnd);
     gl.uniform1f(A.u.mode,0);gl.bindVertexArray(sheet.v);gl.bindBuffer(gl.ARRAY_BUFFER,sheet.b);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);
-    const bind=(a,b,ua,ub)=>{gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,a);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,b);gl.uniform4f(A.u.ua,...ua);gl.uniform4f(A.u.ub,...ub)};
+    const bind=(a,b,ua,ub)=>{gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,b);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,a);gl.uniform4f(A.u.ua,...ua);gl.uniform4f(A.u.ub,...ub)};
     const LH=[0,0,.5,1],RH=[.5,0,.5,1],ONE=[0,0,1,1],go=()=>{gl.bufferData(gl.ARRAY_BUFFER,buf,gl.DYNAMIC_DRAW);gl.drawElements(gl.TRIANGLES,idx.length,gl.UNSIGNED_SHORT,0)};
     const front=j=>j===0?[coverTex||blank,ONE]:[get(j-1),RH],backOf=j=>[get(j),LH];
-    /* sheets in the air: work out their shapes first so they can shade the pages below */
-    const air=[];for(let j=done;j<up;j++){const a=turns[j],vv=Math.min(1,Math.abs(vel[j]||0)/7),lam=j===0?.1+.06*vv:.34+.34*vv;air.push([j,a,lam])}
-    const sh=(a,lam)=>{shape(a,lam,TR,TL,open,0,.1);return tip.slice()};
+    /* sheets in the air: work out their shapes first so they can shade the pages below. The cover is board: it hardly bends */
+    const air=[];for(let j=done;j<up;j++)air.push([j,turns[j],j===0?.1:bend]);
+    const sh=(a,lam)=>{shape(a,lam,TR,TL,open,1,1,.1);return tip.slice()};
     /* right-hand page */
-    if(up<total||turns[total-1]>0){let sd=[-1,.1,0];if(air.length){const[,a,l]=air[air.length-1],t=sh(a,l);sd=[t[0]+t[1]*.1,.05+t[1]*.42,.5*(1-.55*cl(t[1]))*cl(a*12)]}
-      const F0=up<total?front(up):[get(total-1),RH];shape(0,.3,TR,TL,open,0,0);gl.uniform1f(A.u.gut,.42*open);gl.uniform4f(A.u.sd,...sd,0);bind(F0[0],blank,F0[1],ONE);go()}
+    if(up<total||turns[total-1]>0){let sd=[-1,.1,0];if(air.length){const[,a,l]=air[air.length-1],t=sh(a,l);sd=[t[0]+t[1]*.1,.06+t[1]*.5,.46*(1-.6*cl(t[1]))*smooth(cl(a*7))]}
+      const F0=up<total?front(up):[get(total-1),RH];shape(0,.3,TR,TL,open,0,0,0);gl.uniform1f(A.u.gut,.42*open);gl.uniform4f(A.u.sd,...sd,0);bind(F0[0],blank,F0[1],ONE);go()}
     /* left-hand page */
-    if(done>0){let sd=[-1,.1,0];if(air.length){const[,a,l]=air[0],t=sh(a,l);sd=[-t[0]+t[1]*.02,.04+t[1]*.34,.42*(1-.5*cl(t[1]))*cl((1-a)*12)]}
-      const B0=backOf(done-1);shape(1,.3,TR,TL,open,0,0);gl.uniform1f(A.u.gut,.42);gl.uniform4f(A.u.sd,...sd,0);bind(blank,B0[0],ONE,B0[1]);go()}
+    if(done>0){let sd=[-1,.1,0];if(air.length){const[,a,l]=air[0],t=sh(a,l);sd=[-t[0]+t[1]*.02,.05+t[1]*.42,.4*(1-.55*cl(t[1]))*smooth(cl((1-a)*7))]}
+      const B0=backOf(done-1);shape(1,.3,TR,TL,open,0,0,0);gl.uniform1f(A.u.gut,.42);gl.uniform4f(A.u.sd,...sd,0);bind(blank,B0[0],ONE,B0[1]);go()}
     gl.uniform4f(A.u.sd,-1,.1,0,0);
-    air.forEach(([j,a,lam],i)=>{shape(a,lam,TR,TL,open,.003+.0016*(a<.5?air.length-i:i+1),j===0?.03:.1);gl.uniform1f(A.u.gut,j===0?0:.34);const f0=front(j),b0=backOf(j);bind(f0[0],b0[0],f0[1],b0[1]);go()});
+    air.forEach(([j,a,lam])=>{const nR=up-j,nL=j-done+1;shape(a,lam,TR,TL,open,nR,nL,j===0?.03:.1);gl.uniform2f(A.u.rank,nR,nL);gl.uniform1f(A.u.gut,j===0?0:.42);const f0=front(j),b0=backOf(j);bind(f0[0],b0[0],f0[1],b0[1]);go()});
     gl.bindVertexArray(null);
   }
   /* where a point of the open spread lands on screen when the book faces us flat */
   const flat=(v,x,y)=>[v.x+(x-v.cx)*v.px,v.y-y*v.px];
-  const freePages=()=>{tex.forEach(t=>gl.deleteTexture(t.t));tex.clear()};
-  return{size,draw,prepare,setCover,dropPages,freePages,flat,has:k=>tex.has(k),N,gl};
+  const freePages=()=>{tex.forEach(t=>gl.deleteTexture(t.t));tex.clear();spare.splice(0).forEach(t=>gl.deleteTexture(t));if(job){gl.deleteTexture(job.t);job=null}if(work){drop(work);drop(band);work=band=null}};
+  return{size,draw,prepare,setCover,dropPages,freePages,flat,has:k=>tex.has(k),N,gl,shape:(...q)=>{shape(...q);return{X,Z,U,NU,NV}}};
 }
 /* Traced from his photos: where each tile and each plank really sits, in thousandths of the picture.
    A row is [top line, bottom line, [[joint x at the top, joint x at the bottom], ...]]. */
@@ -904,7 +924,7 @@ function addRoom(el){
 }
 
 /* ---------- the comic ---------- */
-const NS=SPREADS.length,S0=1.2,ST=.3,END=S0+ST*(NS-1),HAND=END+.85,turns=new Float64Array(NS),vel=new Float64Array(NS),aim=new Float64Array(NS);
+const NS=SPREADS.length,S0=1.2,ST=.36,END=S0+ST*(NS-1),HAND=END+.85,turns=new Float64Array(NS),vel=new Float64Array(NS),aim=new Float64Array(NS);
 let glc=$('#book canvas.gl'),art=$('#book canvas.art'),ac=art&&art.getContext('2d'),shown=-1,drag=null;const tilt={x:0,y:0,tx:0,ty:0};
 const hud=$('.hud'),coverText=$('.cover-text'),firstEl=$('#floors');
 const coverState={pencil:1,pen:1,ink:1,color:1,mast:1,lift:0,hit:0,t:0,up:0};
@@ -921,14 +941,26 @@ function getBook(){if(book)return book;try{book=lost>2?null:makeBook(glc)}catch(
   glc.addEventListener('webglcontextlost',e=>{e.preventDefault();if(e.target!==glc)return;lost++;const n=glc.cloneNode(false);glc.parentNode.replaceChild(n,glc);glc=n;book=null;kick()});grab(glc);book.setCover(T('cover_line'));return book}
 /* build the comic and print its first pages while the cover is on screen, so the first scroll is already smooth */
 function warm(){const go=()=>{if(!book&&!introAt){getBook();ask()}};if(!book)window.requestIdleCallback?requestIdleCallback(go,{timeout:1200}):setTimeout(go,300)}
-/* pages follow the scroll on little springs, so a fast flick riffles several at once */
+/* Where the scroll says the reader is, counted in pages: 3.4 means the fourth sheet is 40% turned. Between two turns a page lies still for a moment. */
+const pageAt=s=>{if(s<S0)return smooth(seg(s,.86,1.18));const q=cl((s-S0)/ST,0,NS-1),k=Math.floor(q),f=seg(q-k,.12,.88);return 1+k+mix(f,smooth(f),.5)};
+/* A finger that stops keeps the page where it is. Once it lets go, the page falls the way it was going.
+   When the scroll starts again the page picks up from where it lies and catches up with the finger bit by bit, so it never jumps back. */
+let at=0,goal=0,off=0,way=1,touching=false,bend=.34;
+function follow(s){
+  const p=pageAt(s),d=p-at;at=p;
+  if(Math.abs(d)>1.5){off=0;goal=p}
+  else if(d){way=d>0?1:-1;off*=Math.exp(-Math.abs(d)/.35);const g=p+off;goal=way>0?Math.max(goal,g):Math.min(goal,g);if(Math.abs(goal-p)>1)goal=p+cl(goal-p,-1,1);off=goal-p}
+  else if(!touching&&!drag&&p>1&&performance.now()-lastMove>150){const k=Math.floor(p);goal=k+(p-k>(way>0?.36:.64)?1:0);off=goal-p}
+  return goal}
+/* pages ride on little springs, so a fast flick riffles several at once */
 function turnPages(s,dt){
-  const rest=performance.now()-lastMove>150&&!drag;let moving=false,air=0;
-  for(let j=0;j<NS;j++){let a=j?seg(s,S0+(j-1)*ST+.05,S0+(j-1)*ST+.25):smooth(seg(s,.86,1.18));if(rest&&j)a=a>.5?1:0;aim[j]=a}
+  const g=follow(s);let moving=!touching&&g!==Math.round(g)&&g>1,air=0,fast=0;for(let j=0;j<NS;j++)aim[j]=cl(g-j);
   if(drag&&drag.on){const j=drag.j;if(j>0&&j<NS){for(let i=0;i<NS;i++)aim[i]=i<j?1:0;aim[j]=drag.a}}
   const n=Math.max(1,Math.ceil(dt/.009)),h=dt/n;
-  for(let j=0;j<NS;j++){const k=j?290:520,z=j?30:44;for(let i=0;i<n;i++){vel[j]+=((aim[j]-turns[j])*k-vel[j]*z)*h;turns[j]+=vel[j]*h}
-    if(j&&turns[j]>turns[j-1])turns[j]=turns[j-1];if(Math.abs(aim[j]-turns[j])<.0012&&Math.abs(vel[j])<.02){turns[j]=aim[j];vel[j]=0}else moving=true;turns[j]=cl(turns[j]);if(turns[j]>0&&turns[j]<1)air=Math.max(air,Math.sin(turns[j]*Math.PI)*(j?1:0))}
+  for(let j=0;j<NS;j++){const k=j?250:520,z=j?31:44;for(let i=0;i<n;i++){vel[j]+=((aim[j]-turns[j])*k-vel[j]*z)*h;turns[j]+=vel[j]*h}
+    if(j&&turns[j]>turns[j-1])turns[j]=turns[j-1];if(Math.abs(aim[j]-turns[j])<.0008&&Math.abs(vel[j])<.02){turns[j]=aim[j];vel[j]=0}else moving=true;turns[j]=cl(turns[j]);if(j)fast=Math.max(fast,Math.abs(vel[j]));if(turns[j]>0&&turns[j]<1)air=Math.max(air,Math.sin(turns[j]*Math.PI)*(j?1:0))}
+  /* the quicker the turn, the more the paper bends, but never in a jolt */
+  bend+=(.34+.26*smooth(cl(fast/9))-bend)*(1-Math.exp(-dt*7));
   return[moving,air];
 }
 const curSpread=()=>{let k=-1;for(let j=0;j<NS;j++)if(turns[j]>.5)k=j;return k};
@@ -955,14 +987,14 @@ function bookStep(p,dt,d,raw){
     fit(art);c.setTransform(DP,0,0,DP,0,0);const m=inOut(seg(s,.015,.55));coverState.up=mix(coverState.up,cl(Math.abs(vy)*.5),.12);
     if(introAt)more=introStep(c);else{const still=m===0;c.clearRect(0,0,W,H);if(still)drawCover(c,A,DP,coverState);else{if(!pageParts.back)buildPage(PORT?900:1100,T('cover_line'));drawMorph(c,A,DP,m,coverBox(pose(.55)),coverState)}
       if(!QUAL.low||coverState.up>.02){coverState.t+=dt*(.75+coverState.up*2);more=true}}
-    restBook();for(let j=0;j<NS;j++)turns[j]=vel[j]=0;if(s>.02||!introAt)getReady(0);if(book&&!introAt&&s<.02&&performance.now()-warm.t>220){warm.t=performance.now();if(book.prepare(0,false))more=true}r.art=1;setHud(-1);return more;
+    restBook();for(let j=0;j<NS;j++)turns[j]=vel[j]=0;at=goal=off=0;if(s>.02||!introAt)getReady(0);if(book&&!introAt&&s<.02&&performance.now()-warm.t>220){warm.t=performance.now();if(book.prepare(0,false))more=true}r.art=1;setHud(-1);return more;
   }
-  const B=getBook();B.size(W,H,Math.min(DP,QUAL.low?1.25:2.5));B.on=1;
+  const B=getBook();B.size(W,H,Math.min(DP,QUAL.low?1.25:3));B.on=1;
   const[mv,air]=turnPages(s,dt);if(mv)more=true;const v=pose(s);v.px*=1-.035*air;
   tilt.x+=(tilt.tx-tilt.x)*Math.min(1,dt*7);tilt.y+=(tilt.ty-tilt.y)*Math.min(1,dt*7);if(Math.abs(tilt.tx-tilt.x)+Math.abs(tilt.ty-tilt.y)>.0008)more=true;
   const k=curSpread();if(k>=0)setHud(k);flying=air>.02&&Math.abs(vy)>1.1;if(B.prepare(Math.max(0,k),air>.02))more=true;flying=false;
-  if(s>HAND+.012){v.alpha=0;B.draw(v,turns,vel);if(r.art){r.art=0;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,art.width,art.height)}return more}
-  const g=dive(v,s);B.draw(v,turns,vel);
+  if(s>HAND+.012){v.alpha=0;B.draw(v,turns,bend);if(r.art){r.art=0;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,art.width,art.height)}return more}
+  const g=dive(v,s);B.draw(v,turns,bend);
   if(g||r.art){fit(art);c.setTransform(DP,0,0,DP,0,0);c.clearRect(0,0,W,H);r.art=0;if(g){r.art=1;c.save();c.globalAlpha=g.al;poly(c,g.q);c.clip();oakPlan(c,g.P,FULL(),g.g,g.lw);c.restore()}}
   return more;
 }
@@ -1003,7 +1035,7 @@ function setAgain(){
     for(let j=0;j<NS;j++)turns[j]=vel[j]=0;fit(art);c.setTransform(DP,0,0,DP,0,0);c.clearRect(0,0,W,H);if(!pageParts.back)buildPage(PORT?900:1100,T('cover_line'));
     txt.style.opacity=1-seg(s,.1,.24);const g=seg(s,.93,.99);ct.style.opacity=g;let more=false;
     if(m<1){B.size(1,1,1);drawMorph(c,A,DP,m,coverBox(q),coverState);coverState.t+=dt*.75;more=true}
-    else{const a=1-smooth(seg(s,.03,.34)),k=1-smooth(cl((raw*(r.h-H)+H)/H));B.size(W,H,Math.min(DP,2.5));B.on=1;const v={...q,y:q.y+(PORT?SH*.1:0)*a,ry:-.8*a-k*.8,rx:-.4*a,rz:.13*a,float:.45*a,shadow:a>0?1:0,px:q.px*(1-(PORT?.34:.2)*a)};B.draw(v,turns,vel)}
+    else{const a=1-smooth(seg(s,.03,.34)),k=1-smooth(cl((raw*(r.h-H)+H)/H));B.size(W,H,Math.min(DP,2.5));B.on=1;const v={...q,y:q.y+(PORT?SH*.1:0)*a,ry:-.8*a-k*.8,rx:-.4*a,rz:.13*a,float:.45*a,shadow:a>0?1:0,px:q.px*(1-(PORT?.34:.2)*a)};B.draw(v,turns,bend)}
     if(Y>=MAXY-1.5&&s>.985&&performance.now()-endKey>1500){home();window.scrollTo(0,0);byId.book.on=false}
     return more};
   r.off=()=>{home();restBook()};
@@ -1080,6 +1112,7 @@ if(LIVE){
   $$('.band').forEach(el=>{const cv=document.createElement('canvas');cv.setAttribute('aria-hidden','true');el.insertBefore(cv,el.firstChild);bands.push({el,key:el.getAttribute('data-band'),cv,c:cv.getContext('2d'),v:-1})});
   setAgain();QUAL.px=QUAL.low?1.3e6:innerWidth<800?3.3e6:5.2e6;QUAL.hold=(QUAL.low?40:QUAL.mid?60:innerWidth<800?90:340)*1048576;measure();
   addEventListener('scroll',()=>{lastMove=performance.now();ask();clearTimeout(settle.t);settle.t=setTimeout(settle,170)},{passive:true});
+  addEventListener('touchstart',()=>{touching=true},{passive:true});['touchend','touchcancel'].forEach(n=>addEventListener(n,e=>{touching=!!(e.touches&&e.touches.length);lastMove=performance.now();ask();clearTimeout(settle.t);settle.t=setTimeout(settle,170)},{passive:true}));
   let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(measure,60)});addEventListener('orientationchange',()=>setTimeout(measure,250));addEventListener('load',()=>{place();ask()});
   if(matchMedia('(hover:hover) and (pointer:fine)').matches)addEventListener('pointermove',e=>{tilt.tx=(e.clientX/W-.5)*.16;tilt.ty=(e.clientY/H-.5)*.1;ask()},{passive:true});
   $$('.hud [data-turn]').forEach(b=>b.addEventListener('click',()=>goSpread(Math.max(0,curSpread())+ +b.getAttribute('data-turn'))));$('.closer').addEventListener('click',()=>openLook(curSpread()));
