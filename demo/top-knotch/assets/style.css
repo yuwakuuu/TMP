@@ -128,7 +128,7 @@ a{color:inherit}button,input,textarea{font:inherit;color:inherit}
  background-image:linear-gradient(rgba(22,80,161,.2) 1px,transparent 1px),linear-gradient(90deg,rgba(22,80,161,.2) 1px,transparent 1px),linear-gradient(rgba(22,80,161,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(22,80,161,.08) 1px,transparent 1px);background-size:90px 90px,90px 90px,18px 18px,18px 18px}
 .est h2{font-size:2.8rem;font-size:clamp(2.4rem,10.6vw,4.2rem)}.est-l>p{margin:.8rem 0 1.4rem;max-width:34em}
 .picks{border:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:1.5rem;min-width:0}
-.picks label{position:relative;display:inline-flex;align-items:center;min-height:46px;padding:.4rem .85rem;border:2px solid var(--ink);background:#fff;font-weight:600;cursor:pointer;-webkit-user-select:none;user-select:none;transition:transform .12s}.picks label:active{transform:scale(.96)}
+.picks label{position:relative;display:inline-flex;flex:1 1 auto;align-items:center;justify-content:center;min-height:46px;padding:.4rem .7rem;border:2px solid var(--ink);background:#fff;font-weight:600;cursor:pointer;-webkit-user-select:none;user-select:none;transition:transform .12s}.picks label:active{transform:scale(.96)}
 .picks input{position:absolute;opacity:0;left:0;top:0;width:100%;height:100%;cursor:pointer}
 .picks label.on{background:var(--bp);border-color:var(--bp);color:#fff}.picks label:focus-within{outline:4px solid var(--amber);outline-offset:2px}
 @media(hover:hover){.picks label:hover:not(.on){background:var(--tint)}}

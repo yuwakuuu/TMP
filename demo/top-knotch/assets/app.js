@@ -308,7 +308,7 @@ function glint(c,L,s){const[x,y]=handAt(L,s.pose,[TIP[0]-14,TIP[1]-8]),e=s.flash
 
 /* the front of the printed comic, as an image */
 let pageL=null,pageParts={};
-const pageLine=(c,line)=>{c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';let f=88;c.font=FONT(f);const w=c.measureText(line).width;if(w>880)c.font=FONT(f*880/w);c.fillText(line,500,1412)};
+const pageLine=(c,line)=>{c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';let f=88;c.font=FONT(f);const w=c.measureText(line).width;if(w>800)c.font=FONT(f*800/w);c.fillText(line,500,1412)};
 function buildPage(px,line){ /* on wide screens with room to spare at the sides, for the moment the cover shrinks to a page */
   pageL=pageL||pageLayout();const D=px/1000,ox=PORT?0:600,w=1000+2*ox,L={...pageL,W:w,hx:pageL.hx+ox,bx:pageL.bx+ox,rw:1000,rx:ox},a=canvas(w*D,1500*D),c=a.getContext('2d');c.scale(D,D);backdrop(c,L,'col');c.translate(ox,0);pageLine(c,line);pageParts={line,back:a,L,ox:ox*D,D}}
 function coverPage(px,line){
