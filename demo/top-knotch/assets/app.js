@@ -323,26 +323,28 @@ function drawMorph(c,A,D,m,R,s){
 const SPREADS=[
  {id:'title'},
  ...['red','stamp','stove','sink','back','curb','front','tree'].flatMap(k=>[{id:k,pair:k,st:0},{id:k,pair:k,st:1}]),
- {id:'g_floor',L:[[.46,['oak1']],[.54,['redfloor1','redfloor2'],[.5]]],R:[[.56,['darkfloor2','darkfloor1'],[.42]],[.44,['oak2']]]},
- {id:'g_rooms',L:[[.5,['mustard1']],[.5,['mustard2']]],R:[[.5,['green1']],[.5,['green2']]]},
- {id:'g_hall',L:[[.58,['hall0','hall1'],[.52]],[.42,['grey1']]],R:[[.58,['hall2','hall3'],[.5]],[.42,['grey2','grey3'],[.5]]]},
- {id:'g_ext',L:[[1,['redwalk']]],R:[[.5,['stamp2']],[.5,['stamp3']]]},
- {id:'g_trim',L:[[1,['oakroom1']]],R:[[1,['oakroom2']]]},
- {id:'g_kitchen',L:[[.38,['hex1']],[.35,['hex2']],[.27,['hex3']]],R:[[.56,['white1','white2'],[.5]],[.44,['blacktile']]]},
- {id:'g_light',L:[[.6,['lantern']],[.4,['solar','motion','sconce'],[.34,.68]]],R:[[.36,['darkfan']],[.34,['ringfan','whitefan'],[.5]],[.30,['steelfan','tvmount'],[.6]]]},
- {id:'g_yard',L:[[1,['yard2']]],R:[[1,['yard3']]]},
- {id:'next',L:[],R:[[1,['oak1']]]},
+ {id:'g_floor',L:[['oak1'],['oak2']],R:[['redfloor2'],'s']},
+ {id:'g_rooms',L:[['mustard1'],['mustard2']],R:[['green1'],['green2']]},
+ {id:'g_hall',L:[['hall1','hall2'],['grey1']],R:[['hall3','hall4'],['grey2']]},
+ {id:'g_ext',L:[['redwalk'],'s'],R:[['stamp2'],['stamp3']]},
+ {id:'g_trim',L:[['oakroom1'],['oakroom2']],R:[['tvmount'],'s']},
+ {id:'g_kitchen',L:[['hex1'],['hex3']],R:[['white1','white2'],['blacktile']]},
+ {id:'g_fan',L:[['darkfan'],['ringfan'],'s'],R:['c',['whitefan'],['steelfan']]},
+ {id:'g_light',L:[['lantern'],'s'],R:[['solar'],['motion']]},
+ {id:'g_yard',L:[['yard2'],['yard3']],R:['s']},
+ {id:'next',L:[],R:['',['oak1']]},
 ];
 const MG=26,GUT=14; /* page margin and gap between panels */
-/* turn rows into four-sided panels with slightly slanted upright gaps */
+/* Rows of whole photos: every panel takes the shape of its photo, so nothing gets cut away. What's left of the page is blueprint, with the title ('s') or the sentence ('c') on it. */
 function panels(rows,px){
-  const out=[],X0=px?720+GUT/2:MG,X1=px?1440-MG:720-GUT/2,H=1080-MG*2;let y=MG;
-  rows.forEach(([h,keys,cuts=[]],ri)=>{const y0=y,y1=y+H*h-(ri<rows.length-1?GUT:0);const xs=[0,...cuts,1];
-    keys.forEach((k,i)=>{const sl=q=>q===0||q===1?0:16*(ri%2?-1:1),a=mix(X0,X1,xs[i])+(i?GUT/2:0),b=mix(X0,X1,xs[i+1])-(i<keys.length-1?GUT/2:0),s0=sl(xs[i]),s1=sl(xs[i+1]);
-      out.push({k,q:[[a+s0,y0],[b+s1,y0],[b-s1,y1],[a-s0,y1]],box:{x:Math.min(a+s0,a-s0),y:y0,w:Math.max(b+s1,b-s1)-Math.min(a+s0,a-s0),h:y1-y0}})});y+=H*h});
+  const out=[],X0=px?720+GUT/2:MG,PW=720-MG-GUT/2,PH=1080-MG*2,gaps=GUT*(rows.length-1),row=ks=>(PW-GUT*(ks.length-1))/ks.reduce((n,k)=>n+shape(k),0),sum=rows.reduce((n,k)=>n+(Array.isArray(k)?row(k):0),0),free=rows.some(k=>!Array.isArray(k));
+  let f=(PH-gaps)/sum,z=1,y=MG;if(f<.94){z=f;f=1}else if(free&&f>1)f=1;const rest=PH-gaps-sum*f*z;
+  rows.forEach((ks,ri)=>{if(!Array.isArray(ks)){if(rest>40)out.push({t:ks,box:{x:X0,y,w:PW,h:rest}});y+=rest+GUT;return}
+    const h=row(ks)*f*z,all=ks.reduce((n,k)=>n+shape(k),0),w0=(PW-GUT*(ks.length-1))*z;let x=X0+(PW-PW*z)/2;
+    ks.forEach((k,i)=>{const w=w0*shape(k)/all,l=i?8:0,r=i<ks.length-1?8:0;out.push({k,q:[[x+l,y],[x+w+r,y],[x+w-r,y+h],[x-l,y+h]],box:{x:x-l,y,w:w+l+r,h}});x+=w+GUT*z});y+=h+GUT});
   return out;
 }
-const spreadPanels=s=>s._p||(s._p=[...panels(s.L,0),...panels(s.R,1)]);
+const spreadAll=s=>s._p||(s._p=[...panels(s.L,0),...panels(s.R,1)]),spreadPanels=s=>spreadAll(s).filter(p=>p.k);
 const spreadPhotos=s=>s.pair?(s.pair==='curb'?[['curb',s.st],['path',s.st]]:[[s.pair,s.st]]):s.L&&s.id!=='next'?spreadPanels(s).map(p=>[p.k,s.plan===p.k?2:1]):[];
 /* how ready a double page is: 1 for each photo we only have small, 2 for each real one */
 const level=(k,d)=>{let n=0;for(const[a,b]of spreadPhotos(SPREADS[k])){const o=want(slugOf(a,b),0,d);n+=o.ok?o.lo?1:2:0}return n};
@@ -362,7 +364,7 @@ function drawSpread(c,s){
   }
   if(s.id==='next'){ /* the page that opens up into the first job */
     paper(c,0,0,1440,1080,27,58,230);c.fillStyle='#fff';c.textAlign='left';c.textBaseline='alphabetic';c.font=FONT(116);const y=wrap(c,T('next_t'),58,300,600,120);c.fillStyle=C.amber;c.font=FONT(52);wrap(c,T('next_p'),58,y-20,590,62);
-    const q=spreadPanels(s)[0],b=q.box,z=spanOf(viewFor('oak1',W/H,...oakLook()),FULL()),a=spanOf(viewFor('oak1',b.w/b.h,...oakLook()),b);oakPlan(c,a,b,(PORT?19:26)*a.w/z.w,4);line(q.q);return;
+    const q=spreadPanels(s)[0],b=q.box,z=oakSpan(),a=spanOf(viewFor('oak1',b.w/b.h,...oakLook()),b);oakPlan(c,a,b,(PORT?19:26)*a.w/z.w,4);line(q.q);return;
   }
   if(s.pair){
     const st=s.st,k=s.pair,box=(R,view)=>{c.save();c.beginPath();c.rect(R.x,R.y,R.w,R.h);c.clip();paper(c,R.x,R.y,R.w,R.h,27,R.x,R.y);put(c,R.key||k,st,view,R);c.restore();line([[R.x,R.y],[R.x+R.w,R.y],[R.x+R.w,R.y+R.h],[R.x,R.y+R.h]])};
@@ -375,6 +377,9 @@ function drawSpread(c,s){
     if(k==='curb')tag(c,1440-MG-24,MG+24,T(st?'after':'before'),st,1);
     return;
   }
+  if(s.L.concat(s.R).some(k=>!Array.isArray(k))||spreadAll(s).some(p=>p.box.w<600&&p.box.h>400))for(const x of[MG,720+GUT/2])paper(c,x,MG,720-MG-GUT/2,1080-MG*2,27,MG,MG);
+  for(const p of spreadAll(s))if(p.t){const b=p.box;let n=p.t==='s'?Math.min(130,b.h*.62):Math.min(74,b.h*.42),L;const say=T(p.t+'_'+s.id);do{c.font=FONT(n);L=[''];say.split(' ').forEach(w=>{const o=L[L.length-1],m=o?o+' '+w:w;if(o&&c.measureText(m).width>b.w-64)L.push(w);else L[L.length-1]=m});n-=2}while(n>30&&(L.length*n*1.06>b.h-24||L.some(t=>c.measureText(t).width>b.w-64)));
+    c.fillStyle=p.t==='s'?'#fff':C.amber;c.textAlign='left';c.textBaseline='middle';const lh=n*1.06,y0=b.y+b.h/2-(L.length-1)*lh/2+n*.04;L.forEach((t,i)=>c.fillText(t,b.x+32,y0+i*lh))}
   for(const p of spreadPanels(s)){const m=meta(p.k);c.save();poly(c,p.q);c.clip();paper(c,p.box.x,p.box.y,p.box.w,p.box.h,27,p.box.x,p.box.y);put(c,p.k,s.plan===p.k?2:1,viewFor(p.k,p.box.w/p.box.h,m.focus[0],m.focus[1]),p.box);c.restore();line(p.q)}
 }
 /* The comic, in 3D. A small page-turning renderer written for this page: no library.
@@ -517,12 +522,27 @@ function stones(){const r=rng(17),P=[];let y=196,h=34;while(y<1080){for(let x=-6
     return{p:q,cx:a[0],cy:a[1],v:0,j:r()}}).filter(s=>s.p.length>2)}
 
 /* the oak floor as a drawing: the last panel of the comic, and the first thing the floor room shows, so one can become the other */
-const oakLook=()=>PORT?[.36,.5]:[.5,.62];let _oak=null;
+const oakLook=()=>[.5,.62],oakFrames=()=>twoUp(shape('oak1'),shape('oak2')),oakSpan=()=>PORT?oakFrames()[0]:spanOf(viewFor('oak1',W/H,...oakLook()),FULL());let _oak=null;
 function oakPlan(c,P,R,g,lw,L=_oak||(_oak=cells(OAK))){paper(c,R.x,R.y,R.w,R.h,g,P.x,P.y);c.save();c.beginPath();c.rect(R.x,R.y,R.w,R.h);c.clip();c.strokeStyle='#fff';c.lineWidth=lw;c.globalAlpha=.75;c.beginPath();L.forEach(s=>{if(s.v>=1)return;s.p.forEach((q,i)=>{const x=P.x+q[0]/1000*P.w,y=P.y+q[1]/1000*P.h;i?c.lineTo(x,y):c.moveTo(x,y)});c.closePath()});c.stroke();c.restore()}
 /* The rooms. Each one shows a job being done, and the scroll does the work. */
 let W=0,H=0,SH=0,DP=1,PORT=true; /* set by the engine */
 const box=(x,y,w,h)=>({x,y,w,h}), lr=(a,b,t)=>box(mix(a.x,b.x,t),mix(a.y,b.y,t),mix(a.w,b.w,t),mix(a.h,b.h,t));
 const FULL=()=>box(0,0,W,H);
+/* An upright phone is the wrong shape for most photos: filling it would cut half of each one away. So there every photo hangs whole,
+   in a frame of its own shape, between the top bar and the words. Everywhere else the photos fill the screen. */
+const shape=k=>{const m=meta(k);return m.w/m.h}, TALL=()=>W/H<.95;
+const wallBox=()=>{const y=Math.max(76,SH*.1+10);return box(12,y,W-24,SH-166-y)};
+const fitIn=(a,R)=>{const w=Math.min(R.w,R.h*a),h=w/a;return box(R.x+(R.w-w)/2,R.y+(R.h-h)/2,w,h)};
+/* two photos on one sheet, the main one on top */
+const twoUp=(a,b)=>{const U=wallBox(),g=12,w=Math.min(U.w,(U.h-g)*.63*a),r=Math.min(U.w,(U.h-g-w/a)*b),y=U.y+(U.h-w/a-g-r/b)/2;return[box(U.x+(U.w-w)/2,y,w,w/a),box(U.x+(U.w-w)/2,y+w/a+g,r,r/b)]};
+/* run a scene inside a frame as if the frame were the screen; free lets things fly in from outside it */
+let OX=0,OY=0;
+function inFrame(c,F,f,free){const o=[W,H,SH,OX,OY];c.save();if(!free){c.beginPath();c.rect(F.x,F.y,F.w,F.h);c.clip()}c.translate(F.x,F.y);W=F.w;H=SH=F.h;OX+=F.x;OY+=F.y;f(c);[W,H,SH,OX,OY]=o;c.restore()}
+const hung=(key,f,free)=>PORT?x=>{const F=fitIn(shape(key),wallBox());inFrame(x,F,f,free);frame(x,F)}:f;
+/* one more photo popping onto the sheet, whole */
+function card(c,key,B,q,state=1,P=B){
+  if(q<1){c.save();c.globalAlpha*=.6*(1-q);c.strokeStyle='#fff';c.lineWidth=1.3;c.beginPath();c.rect(B.x,B.y,B.w,B.h);c.moveTo(B.x,B.y);c.lineTo(B.x+B.w,B.y+B.h);c.moveTo(B.x+B.w,B.y);c.lineTo(B.x,B.y+B.h);c.stroke();c.restore()} /* the empty spot, marked on the plan */
+  if(q<=0)return;const e=back(q,1.5),x=B.x+B.w/2,y=B.y+B.h/2;c.save();c.translate(x,y);c.scale(e,e);c.translate(-x,-y);pic(c,key,state,P,B);c.lineWidth=PORT?3:4;c.strokeStyle='#fff';c.strokeRect(B.x,B.y,B.w,B.h);c.restore()}
 /* where the whole picture lands when its part v fills box R */
 const spanOf=(v,R)=>{const w=R.w/(v[2]-v[0]),h=R.h/(v[3]-v[1]);return box(R.x-v[0]*w,R.y-v[1]*h,w,h)};
 /* draw a picture whose full size is box P, but only the part inside R */
@@ -534,8 +554,8 @@ const clipTo=(c,R,f)=>{c.save();c.beginPath();c.rect(R.x,R.y,R.w,R.h);c.clip();f
 function flip(r,name,on,dt,secs=.5){const m=r.m,v=m[name]||0,n=cl(v+(on?dt:-dt)/secs);if(n!==v)r.busy=1;if(on&&v===0)r.hit=name;return m[name]=n}
 /* a framed picture on the blueprint, with dimension lines like an architect's sheet */
 function frame(c,R,q=1){if(q<=0)return;c.save();c.globalAlpha=q;c.strokeStyle='#fff';c.lineWidth=PORT?3:4;c.strokeRect(R.x,R.y,R.w,R.h);c.lineWidth=1.3;const o=PORT?13:20,t=5,e=outC(cl(q)),mx=R.x+R.w/2,my=R.y+R.h/2;c.beginPath();
-  const hx=R.w/2*e,hy=R.h/2*e;c.moveTo(mx-hx,R.y-o);c.lineTo(mx+hx,R.y-o);c.moveTo(R.x+R.w+o,my-hy);c.lineTo(R.x+R.w+o,my+hy);if(q>.9)for(const x of[R.x,R.x+R.w]){c.moveTo(x-t,R.y-o+t);c.lineTo(x+t,R.y-o-t);c.moveTo(x,R.y-o+t+2);c.lineTo(x,R.y-4)}
-  if(q>.9)for(const y of[R.y,R.y+R.h]){c.moveTo(R.x+R.w+o-t,y+t);c.lineTo(R.x+R.w+o+t,y-t);c.moveTo(R.x+R.w+4,y);c.lineTo(R.x+R.w+o+t,y)}c.stroke();c.restore()}
+  const hx=R.w/2*e,hy=R.h/2*e;const side=R.x+R.w+o+t<W;c.moveTo(mx-hx,R.y-o);c.lineTo(mx+hx,R.y-o);if(side){c.moveTo(R.x+R.w+o,my-hy);c.lineTo(R.x+R.w+o,my+hy)}if(q>.9)for(const x of[R.x,R.x+R.w]){c.moveTo(x-t,R.y-o+t);c.lineTo(x+t,R.y-o-t);c.moveTo(x,R.y-o+t+2);c.lineTo(x,R.y-4)}
+  if(q>.9&&side)for(const y of[R.y,R.y+R.h]){c.moveTo(R.x+R.w+o-t,y+t);c.lineTo(R.x+R.w+o+t,y-t);c.moveTo(R.x+R.w+4,y);c.lineTo(R.x+R.w+o+t,y)}c.stroke();c.restore()}
 const roomLeft=()=>SH-(SH*.1+28)-166;
 const mainBox=a=>{if(PORT){const h=Math.min((W-44)/a,roomLeft()*.58);return box(16,SH*.1+28,h*a,h)}const h=Math.min(H*.72,W*.6/a),w=h*a;return box(W-w-64,(H-h)/2+8,w,h)};
 const insetBox=(a,M)=>{if(PORT){const h=Math.min(roomLeft()-M.h-16,(W-44)/a),w=h*a;return box(16,M.y+M.h+16,w,h)}const w=Math.min(M.x-48-64,W*.26),h=w/a;return box(48,M.y,w,h)};
@@ -547,13 +567,14 @@ function dotReveal(c,cx,cy,t,draw){
   const a=scratch(),x=a.getContext('2d');x.setTransform(DP,0,0,DP,0,0);x.globalCompositeOperation='source-over';x.clearRect(0,0,W,H);draw(x);x.globalCompositeOperation='destination-in';x.fillStyle='#000';
   x.beginPath();const ca=Math.cos(.26),sa=Math.sin(.26),R=Math.hypot(W,H)/2+g,in0=f-g*8;if(in0>0){x.moveTo(cx+in0+g,cy);x.arc(cx,cy,in0+g*.6,0,TAU)}
   for(let v=-R;v<R;v+=g)for(let u=-R;u<R;u+=g){const px=W/2+u*ca-v*sa,py=H/2+u*sa+v*ca;if(px<-g||px>W+g||py<-g||py>H+g)continue;const d=Math.hypot(px-cx,py-cy);if(d<in0||d>f)continue;const q=cl((f-d)/(g*8))*g*.76;x.moveTo(px+q,py);x.arc(px,py,q,0,TAU)}
-  x.fill();x.globalCompositeOperation='source-over';c.drawImage(a,0,0,W,H)}
-let _scr=null;const scratch=()=>{const w=Math.round(W*DP),h=Math.round(H*DP);if(!_scr||_scr.width!==w||_scr.height!==h){drop(_scr);_scr=canvas(w,h)}return _scr};
+  x.fill();x.globalCompositeOperation='source-over';const w=Math.min(a.width,Math.round(W*DP)),h=Math.min(a.height,Math.round(H*DP));c.drawImage(a,0,0,w,h,0,0,w/DP,h/DP)}
+let _scr=null;const scratch=()=>{const w=Math.round(A.W*DP),h=Math.round(A.H*DP);if(!_scr||_scr.width!==w||_scr.height!==h){drop(_scr);_scr=canvas(w,h)}return _scr};
 /* slide from one full picture to the next, like panels on a strip */
 function push(c,t,a,b,vert){const e=inOut(cl(t)),g=PORT?12:20;if(e<=0)return a(c);if(e>=1)return b(c);c.save();if(vert){c.translate(0,-e*(H+g));a(c);c.translate(0,H+g);clipTo(c,FULL(),()=>b(c))}else{c.translate(-e*(W+g),0);clipTo(c,FULL(),()=>a(c));c.translate(W+g,0);clipTo(c,FULL(),()=>b(c))}c.restore()}
 
 /* a before and after job. q runs 0..1: work, finish, step back and look at it framed */
 function job(c,r,o){
+  if(PORT)return jobHung(c,r,o);
   const m=meta(o.key),as=m.w/m.h,B=m.rect,A=FULL(),pull=inOut(seg(o.q,.68,.88)),w=seg(o.q,.03,.6),fx=mix(o.pan[0],o.pan[1],smooth(seg(o.q,.03,.62)));
   const v0=viewFor(o.key,W/H,fx,o.fy||.5,PORT?1:1.04,B),P0=spanOf(v0,A),M=mainBox(as),P=lr(P0,M,pull),R=lr(A,M,pull),done=flip(r,o.key+'D',o.q>.63,r.dt,.55);
   clipTo(c,R,()=>{
@@ -564,6 +585,17 @@ function job(c,r,o){
   frame(c,R,seg(pull,.6,1));
   const q=back(seg(o.q,.84,.95),1.1);if(q>0){const bA=(m.w*(B[2]-B[0]))/(m.h*(B[3]-B[1])),I=insetBox(bA,M);if(I.h>50){c.save();c.globalAlpha=cl(q*2);c.translate((1-q)*-60,0);const vb=spanOf(B,I);clipTo(c,I,()=>pic(c,o.key,0,vb,I,0));c.strokeStyle='#fff';c.lineWidth=PORT?3:4;c.strokeRect(I.x,I.y,I.w,I.h);label(c,I.x,I.y,T('before'));c.restore();label(c,M.x,M.y,T('after'),1)}}
   return{v0,P,R}}
+/* the same job on a phone: whole photos from the first moment. The work goes on inside the frame, and how it was stays underneath */
+function jobHung(c,r,o){
+  const m=meta(o.key),as=m.w/m.h,B=m.rect,bA=as*(B[2]-B[0])/(B[3]-B[1]),tall=as<1,U=wallBox(),F0=tall?fitIn(bA,U):twoUp(bA,bA)[0],F1=tall?fitIn(as,U):twoUp(as,bA)[0],pull=inOut(seg(o.q,.68,.84)),R=lr(F0,F1,pull),P=lr(spanOf(B,F0),F1,pull),w=seg(o.q,.03,.6),done=flip(r,o.key+'D',o.q>.63,r.dt,.55);let over;
+  inFrame(c,R,x=>{const L=FULL(),Q=box(P.x-R.x,P.y-R.y,P.w,P.h);
+    if(!o.ghost&&done<1)pic(x,o.key,0,Q,L);
+    if(done<1)over=o.work(x,Q,L,w,B);
+    if(done>0){x.globalAlpha=smooth(done);pic(x,o.key,1,Q,L);x.globalAlpha=1;if(done<1&&o.glow){x.fillStyle=`rgba(255,214,107,${.42*Math.sin(done*Math.PI)})`;x.fillRect(0,0,L.w,L.h)}}});
+  frame(c,R);if(over)inFrame(c,R,over,1);
+  const q=tall||o.late?seg(o.q,.84,.95):seg(o.q,.01,.09),I=tall?box(F1.x+8,F1.y+F1.h-8-F1.w*.4/bA,F1.w*.4,F1.w*.4/bA):twoUp(as,bA)[1];
+  if(q>0){c.save();c.globalAlpha=cl(q*2);card(c,o.key,I,cl(q),0,spanOf(B,I));c.restore();if(q>=1)label(c,I.x,I.y,T('before'))}
+  if(o.q>.86)label(c,R.x,R.y,T('after'),1)}
 /* pieces that pop into place once the work reaches them */
 function popIn(c,r,list,P,R,key,hit,state=1){
   const pt=q=>[P.x+q[0]/1000*P.w,P.y+q[1]/1000*P.h],done=new Path2D();let any=0;const mov=[];
@@ -573,68 +605,77 @@ function popIn(c,r,list,P,R,key,hit,state=1){
 }
 
 const ROOM={
-/* ---- lights: the drawing we just stepped into gets switched on ---- */
-lights:{need:['lantern','darkfan','ringfan','whitefan','steelfan','solar','motion','sconce'],draw(c,r,p){
-  const A=FULL(),m=meta('lantern'),fx=mix(m.focus[0],.34,smooth(seg(p,.12,.29))),v=viewFor('lantern',W/H,fx,.5),P=spanOf(v,A),on=flip(r,'lamp',p>.045,r.dt,.95),bx=P.x+.692*P.w,by=P.y+.5*P.h;
-  const PB=PORT?box(16,SH*.125+8,W-32,Math.min(W*1.16,SH*.56)):box(W*.37,H*.1,W*.58,H*.8);
-  const k=seg(p,.27,.33),F=lr(A,PB,inOut(k));
-  const lamp=x=>{if(on<1)pic(x,'lantern',2,P,A);dotReveal(x,bx,by,on,y=>{pic(y,'lantern',1,P,A)});
-    if(on>0){const f=on<.5?(Math.sin(on*60)>-.2?1:.35):1,g=x.createRadialGradient(bx,by,0,bx,by,Math.max(W,H)*.42),a=(.62*(1-on)+.2)*f;g.addColorStop(0,`rgba(255,226,150,${a})`);g.addColorStop(1,'rgba(255,214,107,0)');x.fillStyle=g;x.fillRect(0,0,W,H)}};
-  if(p<.27){lamp(c);return}
-  /* fans: each sweep of the blades wipes in the next one */
-  const fans=['darkfan','ringfan','whitefan','steelfan'],q=seg(p,.31,.72)*4,i=Math.min(3,Math.floor(q)),f=i>=3&&q>=4?1:q-i,view=key=>{const M=meta(key);return spanOf(viewFor(key,F.w/F.h,M.focus[0],M.focus[1]),F)},hub=key=>{const s=view(key),M=meta(key);return[s.x+M.focus[0]*s.w,s.y+M.focus[1]*s.h]};
-  const grid=seg(p,.75,.80);
-  if(grid<1){c.save();if(grid>0)c.globalAlpha=1-grid;
-    const sw=smooth(seg(f,.12,.72)),old=i===0?null:fans[i-1],nu=fans[i],h1=hub(nu),h0=i?hub(old):h1,cx=mix(h0[0],h1[0],sw),cy=mix(h0[1],h1[1],sw),turn=(i+sw)*TAU/5*2;
-    clipTo(c,F,()=>{if(old)pic(c,old,1,view(old),F);else{if(k<1||sw<1){const vl=viewFor('lantern',F.w/F.h,.34,.5),PL=spanOf(vl,F);pic(c,'lantern',1,PL,F)}}
-      if(sw>0){c.save();if(sw<1){const RR=Math.hypot(W,H);c.beginPath();for(let b=0;b<5;b++){const a=b*TAU/5+turn;c.moveTo(cx,cy);c.arc(cx,cy,RR,a-sw*TAU/5,a);c.closePath()}c.clip()}pic(c,nu,1,view(nu),F);c.restore()}});
-    if(sw>0&&sw<1){const L=Math.hypot(F.w,F.h)*.62,a0=Math.sin(sw*Math.PI);c.save();c.globalAlpha=cl(a0*2.4)*(grid?1-grid:1);c.translate(cx,cy);c.rotate(turn);for(let b=0;b<5;b++){c.rotate(TAU/5);c.beginPath();c.moveTo(L*.12,-9);c.lineTo(L*.26,-L*.055);c.lineTo(L*.96,-L*.075);c.quadraticCurveTo(L*1.02,0,L*.96,L*.03);c.lineTo(L*.26,L*.02);c.lineTo(L*.12,9);c.closePath();c.fillStyle='rgba(13,56,119,.93)';c.fill();c.lineWidth=2.5;c.strokeStyle='#fff';c.stroke();c.beginPath();c.moveTo(L*.28,-L*.02);c.lineTo(L*.93,-L*.03);c.lineWidth=1;c.stroke()}c.beginPath();c.arc(0,0,L*.13,0,TAU);c.fillStyle=C.bpd;c.fill();c.lineWidth=2.5;c.stroke();c.beginPath();c.arc(0,0,L*.06,0,TAU);c.stroke();c.restore()}
-    frame(c,F,k*(1-grid));c.restore()}
-  /* three small jobs, each with its own switch */
-  if(p>.72){const G=PORT?10:16,ch=(PB.h-G)/2;['solar','motion','sconce'].forEach((key,j)=>{const s=flip(r,'s'+j,p>.735+j*.035,r.dt,.42);if(s<=0)return;const cw=j<2?(PB.w-G)/2:PB.w,e=back(s,1.5),B=box(PB.x+(j%2)*(cw+G),PB.y+(j>1)*(ch+G),cw,ch),M=meta(key),lit=flip(r,'l'+j,p>.8+j*.055,r.dt,.5),V=spanOf(viewFor(key,cw/ch,M.focus[0],M.focus[1]),B);c.save();c.translate(B.x+cw/2,B.y+ch/2);c.scale(e,e);c.translate(-B.x-cw/2,-B.y-ch/2);clipTo(c,B,()=>{pic(c,key,1,V,B);if(lit<1){c.fillStyle=`rgba(9,43,94,${.8*(1-(lit<.4?(Math.sin(lit*70)>0?.7:0):smooth(seg(lit,.4,1))))})`;c.fillRect(B.x,B.y,cw,ch)}});c.lineWidth=PORT?3:4;c.strokeStyle='#fff';c.strokeRect(B.x,B.y,cw,ch);c.restore()})}
+/* ---- lights: the porch lanterns get switched on, then four fans are hung one after another ---- */
+lights:{need:['lantern','darkfan','ringfan','whitefan','steelfan','solar','motion'],draw(c,r,p){
+  const U=PORT?wallBox():box(W*.37,H*.09,W*.58,H*.82),g=PORT?8:16,tw=(U.w-g*3)/4,th=tw*.75,MB=box(U.x,U.y,U.w,U.h-th-g*(PORT?1.6:1.4)),fans=['darkfan','ringfan','whitefan','steelfan'],hold=key=>fitIn(shape(key),MB);
+  const on=flip(r,'lamp',p>.045,r.dt,.95),k=seg(p,.25,.32),F0=PORT?hold('lantern'):lr(FULL(),hold('lantern'),inOut(k)),go=p>.34,q=seg(p,.34,.76)*4,i=Math.min(3,Math.floor(q)),f=q>=4?1:q-i,sw=go?smooth(seg(f,.06,.56)):0,out=seg(p,.79,.83);
+  if(out<1){c.save();c.globalAlpha=1-out;
+    if(!go){
+      inFrame(c,F0,x=>{const R=FULL(),P=spanOf(viewFor('lantern',W/H,PORT?.5:mix(meta('lantern').focus[0],.5,smooth(seg(p,.12,.3))),.5),R),bx=P.x+.692*P.w,by=P.y+.5*P.h;
+        if(on<1)pic(x,'lantern',2,P,R);dotReveal(x,bx,by,on,y=>{pic(y,'lantern',1,P,R)});
+        if(on>0){const f=on<.5?(Math.sin(on*60)>-.2?1:.35):1,l=x.createRadialGradient(bx,by,0,bx,by,Math.max(W,H)*.42),a=(.62*(1-on)+.2)*f;l.addColorStop(0,`rgba(255,226,150,${a})`);l.addColorStop(1,'rgba(255,214,107,0)');x.fillStyle=l;x.fillRect(0,0,W,H)}});
+      frame(c,F0,PORT?1:k)}
+    else{ /* each sweep of the blades brings the next fan, whole, in a frame of its own shape */
+      const nu=fans[i],old=i?fans[i-1]:'lantern',F=lr(hold(old),hold(nu),sw);
+      inFrame(c,F,x=>{const R=FULL(),see=key=>spanOf(viewFor(key,W/H,meta(key).focus[0],meta(key).focus[1]),R),hub=key=>{const v=see(key),m=meta(key);return[v.x+m.focus[0]*v.w,v.y+m.focus[1]*v.h]},h1=hub(nu),h0=hub(old),cx=mix(h0[0],h1[0],sw),cy=mix(h0[1],h1[1],sw),turn=(i+sw)*TAU/5*2;
+        if(sw<1)pic(x,old,1,see(old),R);
+        if(sw>0){x.save();if(sw<1){const RR=Math.hypot(W,H);x.beginPath();for(let b=0;b<5;b++){const a=b*TAU/5+turn;x.moveTo(cx,cy);x.arc(cx,cy,RR,a-sw*TAU/5,a);x.closePath()}x.clip()}pic(x,nu,1,see(nu),R);x.restore()}
+        if(sw>0&&sw<1){const L=Math.hypot(W,H)*.62;x.save();x.globalAlpha=cl(Math.sin(sw*Math.PI)*2.4);x.translate(cx,cy);x.rotate(turn);for(let b=0;b<5;b++){x.rotate(TAU/5);x.beginPath();x.moveTo(L*.12,-9);x.lineTo(L*.26,-L*.055);x.lineTo(L*.96,-L*.075);x.quadraticCurveTo(L*1.02,0,L*.96,L*.03);x.lineTo(L*.26,L*.02);x.lineTo(L*.12,9);x.closePath();x.fillStyle='rgba(13,56,119,.93)';x.fill();x.lineWidth=2.5;x.strokeStyle='#fff';x.stroke();x.beginPath();x.moveTo(L*.28,-L*.02);x.lineTo(L*.93,-L*.03);x.lineWidth=1;x.stroke()}x.beginPath();x.arc(0,0,L*.13,0,TAU);x.fillStyle=C.bpd;x.fill();x.lineWidth=2.5;x.stroke();x.beginPath();x.arc(0,0,L*.06,0,TAU);x.stroke();x.restore()}});
+      frame(c,F)}
+    /* four places along the bottom: drawn on the plan until that fan is up */
+    const t=smooth(seg(p,.27,.33));if(t>0)fans.forEach((key,j)=>{const S=box(U.x+j*(tw+g),U.y+U.h-th,tw,th),B=fitIn(shape(key),S),got=flip(r,'f'+j,go&&q>j+.42,r.dt,.36),x=S.x+tw/2,y=S.y+th/2;c.save();c.globalAlpha=t*(1-out);
+      if(got<1){c.strokeStyle='#fff';c.lineWidth=PORT?1.5:2;c.strokeRect(B.x,B.y,B.w,B.h);c.translate(x,y);c.rotate(Y*.004+j);const l=B.h*.42;c.beginPath();for(let b=0;b<5;b++){const a=b*TAU/5;c.moveTo(Math.cos(a-.1)*l*.25,Math.sin(a-.1)*l*.25);c.lineTo(Math.cos(a-.2)*l,Math.sin(a-.2)*l);c.lineTo(Math.cos(a+.2)*l,Math.sin(a+.2)*l);c.lineTo(Math.cos(a+.1)*l*.25,Math.sin(a+.1)*l*.25)}c.moveTo(l*.2,0);c.arc(0,0,l*.2,0,TAU);c.stroke()}
+      c.restore();if(got>0){c.save();c.globalAlpha=1-out;if(got<1){const e=back(got,1.5);c.translate(x,y);c.scale(e,e);c.translate(-x,-y)}card(c,key,B,1);if(go&&i===j&&got>=1){c.lineWidth=PORT?4:6;c.strokeStyle=C.amber;c.strokeRect(B.x,B.y,B.w,B.h)}c.restore()}});
+    c.restore()}
+  /* two motion lights, each with its own switch */
+  if(p>.8){const w=PORT?Math.min(U.w,(U.h-12)*2/3):U.w*.54,h=w*.75;['solar','motion'].forEach((key,j)=>{const s=flip(r,'s'+j,p>.825+j*.04,r.dt,.42),B=PORT?box(U.x+(U.w-w)/2,j?U.y+U.h-h:U.y,w,h):box(j?U.x+U.w-w:U.x,j?U.y+U.h-h:U.y,w,h);if(s<=0)return;const lit=flip(r,'l'+j,p>.88+j*.05,r.dt,.5);card(c,key,B,s);
+    if(lit<1){c.fillStyle=`rgba(9,43,94,${.8*s*(1-(lit<.4?(Math.sin(lit*70)>0?.7:0):smooth(seg(lit,.4,1))))})`;c.fillRect(B.x,B.y,w,h)}if(s>=1)frame(c,B)})}
 }},
 /* ---- paint: a drawn room, rolled into the real one ---- */
-paint:{need:['mustard1','green1','hall0','hall1','hall2'],draw(c,r,p){
-  const A=FULL(),n=PORT?3:5,at=(key,z=1)=>{const m=meta(key);return spanOf(viewFor(key,W/H,m.focus[0],m.focus[1],z),A)};
+paint:{need:['mustard1','mustard2','green1','green2','hall1','hall2','hall3'],draw(c,r,p){
+  const n=PORT?3:5,at=(key,z=1)=>{const m=meta(key);return spanOf(viewFor(key,W/H,m.focus[0],m.focus[1],z),FULL())};
   const roll=(key,under,q,col,dark,flipd)=>{ /* lanes, one after another, down then up */
-    const P=at(key);under(c);const lw=W/n,x=q*n;for(let j=0;j<n;j++){const f=cl(x-j);if(f<=0)continue;const J=flipd?n-1-j:j,down=(j%2===0)!==!!flipd,e=smooth(f),y=down?-60+e*(H+120):H+60-e*(H+120),x0=J*lw,xl=J?x0-10:-9,xr=J<n-1?x0+lw+10:W+9,rag=s=>Math.sin(s*.55+J*7)*2.6+Math.sin(s*1.9+J)*1.8;
+    const A=FULL(),P=at(key);under(c);const lw=W/n,x=q*n;for(let j=0;j<n;j++){const f=cl(x-j);if(f<=0)continue;const J=flipd?n-1-j:j,down=(j%2===0)!==!!flipd,e=smooth(f),y=down?-60+e*(H+120):H+60-e*(H+120),x0=J*lw,xl=J?x0-10:-9,xr=J<n-1?x0+lw+10:W+9,rag=s=>Math.sin(s*.55+J*7)*2.6+Math.sin(s*1.9+J)*1.8;
       c.save();c.beginPath();const S=44,y0=down?-9:H+9;for(let s=0;s<=S;s++)c.lineTo(xl+rag(s),mix(y0,y,s/S));for(let s=S;s>=0;s--)c.lineTo(xr+rag(s+60),mix(y0,y,s/S));c.closePath();c.clip();pic(c,key,1,P,A);
       if(f<1){const L=H*.42,g=c.createLinearGradient(0,y,0,down?y-L:y+L);g.addColorStop(0,col);g.addColorStop(.35,col);g.addColorStop(1,dark);c.fillStyle=g;c.fillRect(xl-8,down?y-L:y,xr-xl+16,L)}c.restore();
       if(f<1){r.noise=1;roller(c,x0+lw/2,y,lw*1.02,col,y)}}};
   const strip3=(c2)=>{ /* the hallway, in the order it happened */
-    const q=seg(p,.7,.97),ks=['hall0','hall1','hall2'];if(PORT){const x=q<.5?inOut(seg(q,.06,.42)):1+inOut(seg(q,.54,.92)),g=10;ks.forEach((key,i)=>{const B=box((i-x)*(W+g),0,W,H),m=meta(key);if(B.x>W||B.x<-W)return;clipTo(c2,B,()=>pic(c2,key,1,spanOf(viewFor(key,W/H,m.focus[0]+(i-x)*.06,m.focus[1]),B),B));c2.fillStyle='#fff';c2.fillRect(B.x-g,0,g,H)})}
+    const q=seg(p,.7,.97),ks=['hall1','hall2','hall3'];if(PORT){const x=q<.5?inOut(seg(q,.1,.42)):1+inOut(seg(q,.58,.92)),U=wallBox();ks.forEach((key,i)=>{const B=fitIn(shape(key),U);B.x+=(i-x)*W*.93;if(B.x>W||B.x+B.w<0)return;pic(c2,key,1,B,B);frame(c2,B)})}
     else{const g=22,h=H*.76,w=Math.min(h*.72,(W-96-g*2)/3),x0=(W-w*3-g*2)/2;ks.forEach((key,i)=>{const e=i?back(seg(q,-.04+i*.3,.16+i*.3),1.1):1;if(e<=0)return;const B=box(x0+i*(w+g),H*.1+(1-e)*H,w,h),m=meta(key);clipTo(c2,B,()=>pic(c2,key,1,spanOf(viewFor(key,w/h,m.focus[0],m.focus[1]),B),B));frame(c2,B,cl(e))})}};
-  if(p<.4)roll('mustard1',x=>pic(x,'mustard1',2,at('mustard1'),A),seg(p,.03,.33),'#a9690c','rgba(169,105,12,0)');
-  else if(p<.62)roll('green1',x=>pic(x,'mustard1',1,at('mustard1'),A),seg(p,.4,.6),'#23463a','rgba(35,70,58,0)',1);
-  else push(c,seg(p,.64,.7),x=>pic(x,'green1',1,at('green1'),A),x=>{x.clearRect(0,0,W,H);strip3(x)},1);
+  const amber=x=>roll('mustard1',y=>pic(y,'mustard1',2,at('mustard1'),FULL()),seg(p,.03,.33),'#a9690c','rgba(169,105,12,0)'),green=x=>roll('green1',y=>pic(y,'mustard1',1,at('mustard1'),FULL()),seg(p,.4,.6),'#23463a','rgba(35,70,58,0)',1);
+  const walls=x=>{if(!PORT)return p<.4?amber(x):green(x);const M=twoUp(shape('mustard1'),shape('mustard2')),G=twoUp(shape('green1'),shape('green2')),F=lr(M[0],G[0],smooth(seg(p,.39,.42)));inFrame(x,F,p<.4?amber:green);frame(x,F);
+    const a=flip(r,'c0',p>.3&&p<.42,r.dt,.36),b=flip(r,'c1',p>.56,r.dt,.42);if(p<.42)card(x,'mustard2',M[1],a);else card(x,'green2',G[1],b)};
+  if(p<.62)walls(c);else push(c,seg(p,.64,.7),walls,x=>{if(!PORT)x.clearRect(0,0,W,H);strip3(x)},1);
 }},
 /* ---- kitchen: every tile goes up where it sits in the photo ---- */
 kitchen:{need:['sink','stove','hex1','hex2'],draw(c,r,p){
   const wall=(key,q,pan)=>x=>{const L=r.m['c'+key]||(r.m['c'+key]=cells(TILE[key]));const mx=Math.max(...L.map(s=>s.r));job(x,r,{key,q,pan,glow:1,work(c2,P,R,w,v0){
-      const edge=PORT?mix(-40,(v0[0]+(v0[2]-v0[0])*mix(.55,1.35,w))*1000,seg(w,0,.12)):mix(-60,1250,w);popIn(c2,r,L,P,R,key,s=>edge>s.cx+(mx-s.r)*22+((s.i*37+s.r*61)%50))}})};
+      const edge=TALL()?mix(-40,(v0[0]+(v0[2]-v0[0])*mix(.55,1.35,w))*1000,seg(w,0,.12)):mix(-60,1250,w);popIn(c2,r,L,P,R,key,s=>edge>s.cx+(mx-s.r)*22+((s.i*37+s.r*61)%50))}})};
   if(p<.47)wall('sink',seg(p,0,.45),[.1,.9])(c);
   else if(p<.9)push(c,seg(p,.47,.52),wall('sink',1,[.1,.9]),wall('stove',seg(p,.51,.88),[.16,.8]));
-  else{ /* honeycomb turn into the hex tile kitchen */
-    const t=seg(p,.9,.985);wall('stove',1,[.16,.8])(c);const m=meta('hex1'),P=spanOf(viewFor('hex1',W/H,mix(.42,.6,seg(p,.9,1)),m.focus[1]),FULL()),s=PORT?44:64,dx=s*Math.sqrt(3),R=FULL();c.save();c.beginPath();const rim=new Path2D();
+  else if(PORT){const two=twoUp(shape('hex1'),shape('hex2'));push(c,seg(p,.9,.93),wall('stove',1,[.16,.8]),x=>{inFrame(x,two[0],y=>{paper(y,0,0,W,H,19,0,0);comb(y,seg(p,.92,.98))});frame(x,two[0]);card(x,'hex2',two[1],flip(r,'hx',p>.965,r.dt,.42))})}
+  else{wall('stove',1,[.16,.8])(c);comb(c,seg(p,.9,.985))}
+  /* honeycomb turn into the hex tile kitchen */
+  function comb(c,t){const m=meta('hex1'),P=spanOf(viewFor('hex1',W/H,mix(.42,.6,seg(p,.9,1)),m.focus[1]),FULL()),s=PORT?34:64,dx=s*Math.sqrt(3),R=FULL();c.save();c.beginPath();const rim=new Path2D();
     for(let j=-1,y=0;y<H+s*2;y+=s*1.5,j++)for(let x=(j&1?dx/2:0)-dx;x<W+dx;x+=dx){const q=cl(t*2.3-(x/W*.6+(1-y/H)*.7));if(q<=0)continue;const z=s*back(q,1.4)*1.03;for(let a=0;a<6;a++){const X=x+Math.cos(a*TAU/6+TAU/12)*z,Y=y+Math.sin(a*TAU/6+TAU/12)*z;a?c.lineTo(X,Y):c.moveTo(X,Y);if(q<1){a?rim.lineTo(X,Y):rim.moveTo(X,Y)}}c.closePath();if(q<1)rim.closePath()}
     c.clip();pic(c,'hex1',1,P,R);c.restore();c.lineWidth=2.5;c.strokeStyle='#fff';c.stroke(rim)}
 }},
 /* ---- floors: planks slide home one at a time ---- */
-floors:{need:['oak1','redfloor2','darkfloor1'],draw(c,r,p){
-  const A=FULL(),L=r.m.oak||(r.m.oak=cells(OAK)),fx=PORT?mix(.36,.6,smooth(seg(p,.02,.5))):.5,P=spanOf(viewFor('oak1',W/H,fx,oakLook()[1]),A),pt=q=>[P.x+q[0]/1000*P.w,P.y+q[1]/1000*P.h];
-  const oak=x=>{
-    const w=seg(p,.03,.5),tot=20;if(w<1||L.some(s=>s.v<1))oakPlan(x,P,A,PORT?19:26,1.2,L);
+floors:{need:['oak1','oak2','redfloor2'],draw(c,r,p0){
+  const p=p0*.8,L=r.m.oak||(r.m.oak=cells(OAK));
+  const oakScene=x=>{const A=FULL(),P=spanOf(viewFor('oak1',W/H,.5,oakLook()[1]),A),pt=q=>[P.x+q[0]/1000*P.w,P.y+q[1]/1000*P.h];
+    const w=seg(p,.03,.43),tot=20;if(w<1||L.some(s=>s.v<1))oakPlan(x,P,A,PORT?19:26,1.2,L);
     const done=new Path2D(),mov=[];let any=0;L.forEach(s=>{const v=s.v,on=w*(tot+1.4)>s.r+s.i/s.n*1.1;s.v=cl(v+(on?r.dt:-r.dt*1.6)/.42);if(s.v!==v)r.busy=1;if(v<.8&&s.v>=.8)r.ticks+=2;if(s.v<=0)return;if(s.v>=1){s.p.forEach((q,i)=>{const a=pt(q);i?done.lineTo(...a):done.moveTo(...a)});done.closePath();any=1}else mov.push(s)});
     if(any){x.save();x.clip(done);pic(x,'oak1',1,P,A);x.restore()}
     mov.forEach(s=>{const e=back(s.v,1.25),l=Math.hypot(s.dir[0]*P.w,s.dir[1]*P.h),d=(1-e)*W*(PORT?1.15:.7);x.save();x.translate(s.dir[0]*P.w/l*d,s.dir[1]*P.h/l*d-(1-e)*10);poly(x,s.p.map(pt));x.save();x.clip();const back0=box(-W*2,-H,W*5,H*3);pic(x,'oak1',1,P,back0);x.restore();x.lineWidth=2;x.strokeStyle='#fff';x.stroke();x.restore()});
     x.save();x.beginPath();OAK_WALL.forEach(w2=>{w2.forEach((q,i)=>{const a=pt(q);i?x.lineTo(...a):x.moveTo(...a)});x.closePath()});x.globalAlpha=smooth(seg(w,0,.07));x.clip();pic(x,'oak1',1,P,A);x.restore();
   };
-  const red=x=>{const m=meta('redfloor2'),P2=spanOf(viewFor('redfloor2',W/H,.5,.62),A),q=seg(p,.6,.78),n=PORT?8:12,vx=P2.x+.86*P2.w,vy=P2.y-1.1*P2.h,yb=P2.y+P2.h,top=P2.y+.262*P2.h;pic(x,'redfloor2',2,P2,A);
+  const oak=x=>{if(!PORT)return oakScene(x);const F=oakFrames();inFrame(x,F[0],oakScene,1);frame(x,F[0],smooth(seg(p,0,.02)));card(x,'oak2',F[1],flip(r,'o2',p>.42,r.dt,.42))};
+  const red=hung('redfloor2',x=>{const A=FULL(),P2=spanOf(viewFor('redfloor2',W/H,.5,.62),A),q=seg(p,.6,.78),n=PORT?8:12,vx=P2.x+.86*P2.w,vy=P2.y-1.1*P2.h,yb=P2.y+P2.h,top=P2.y+.262*P2.h;pic(x,'redfloor2',2,P2,A);
     if(q>0){x.save();x.globalAlpha=smooth(cl(q*5));clipTo(x,box(0,0,W,Math.max(0,top)),()=>pic(x,'redfloor2',1,P2,A));x.restore()}
     for(let i=0;i<n;i++){const f=cl(q*(n+3)/3.4-i/3.4*1.0),e=outC(f);if(f<=0)continue;const X=j=>mix(-W*1.4,W*1.02,j/n),lx=(j,y)=>vx+(X(j)-vx)*(y-vy)/(yb-vy),y0=mix(H*1.05,top,e);x.save();poly(x,[[lx(i,y0)-.6,y0],[lx(i+1,y0)+.6,y0],[lx(i+1,H+20)+.6,H+20],[lx(i,H+20)-.6,H+20]]);x.save();x.clip();pic(x,'redfloor2',1,P2,A);x.restore();if(f<1){x.lineWidth=2;x.strokeStyle='#fff';x.stroke()}x.restore()}
-    if(q>=1)pic(x,'redfloor2',1,P2,A)};
-  const last=x=>{const m=meta('darkfloor1'),t=flip(r,'room',p>.865,r.dt,1),P3=spanOf(viewFor('darkfloor1',W/H,mix(.4,.52,seg(p,.8,1)),m.focus[1]),A);if(t<1)pic(x,'darkfloor1',2,P3,A);dotReveal(x,W*.5,H,t,y=>pic(y,'darkfloor1',1,P3,A))};
-  if(p<.54)oak(c);else if(p<.8)push(c,seg(p,.54,.6),oak,red);else push(c,seg(p,.8,.86),red,last);
+    if(q>=1)pic(x,'redfloor2',1,P2,A)});
+  if(p<.54)oak(c);else push(c,seg(p,.54,.6),oak,red);
 }},
 /* ---- patios: a new coat, poured, then stone by stone ---- */
 patios:{need:['red','stamp','redwalk'],draw(c,r,p){
@@ -642,8 +683,8 @@ patios:{need:['red','stamp','redwalk'],draw(c,r,p){
       const line=()=>{c2.moveTo(...a[0]);for(let i=1;i<a.length;i++){const o=a[i-1],b=a[i];c2.quadraticCurveTo(o[0],o[1],(o[0]+b[0])/2,(o[1]+b[1])/2)}c2.lineTo(...a[n])};
       c2.save();c2.beginPath();line();c2.lineTo(P.x+P.w,-99);c2.lineTo(P.x,-99);c2.closePath();c2.clip();pic(c2,'red',1,P,R);c2.lineJoin='round';c2.beginPath();line();c2.lineWidth=PORT?34:46;c2.strokeStyle='rgba(120,14,8,.5)';c2.stroke();c2.beginPath();line();c2.lineWidth=PORT?16:22;c2.strokeStyle='#c8331f';c2.stroke();c2.restore();
       c2.save();c2.translate(0,PORT?-7:-10);c2.beginPath();line();c2.lineWidth=PORT?3:4;c2.strokeStyle='rgba(255,255,255,.85)';c2.stroke();c2.restore();if(w<1)r.noise=1}});
-  const stone=q=>x=>{const L=r.m.st||(r.m.st=stones());job(x,r,{key:'stamp',q,pan:[.2,.72],fy:.55,work(c2,P,R,w,v0){const u=PORT?(v0[0]+(v0[2]-v0[0])*mix(-.2,1.5,w))*1000:mix(-120,1300,w);popIn(c2,r,L,P,R,'stamp',s=>u>s.cx+s.j*110+(1000-s.cy)*.07)}})};
-  const walk=x=>{const m=meta('redwalk'),t=seg(p,.88,.99),P=spanOf(viewFor('redwalk',W/H,.5,mix(.35,.6,t),1.02),FULL()),A=FULL(),n=9;pic(x,'redwalk',2,P,A);for(let i=0;i<n;i++){const f=outC(cl(t*2.2-(n-1-i)*.13));if(f<=0)continue;const h=H/n;clipTo(x,box(i%2?W*(1-f):0,i*h-.5,W*f,h+1),()=>pic(x,'redwalk',1,P,A))}};
+  const stone=q=>x=>{const L=r.m.st||(r.m.st=stones());job(x,r,{key:'stamp',q,pan:[.2,.72],fy:.55,work(c2,P,R,w,v0){const u=TALL()?(v0[0]+(v0[2]-v0[0])*mix(-.2,1.5,w))*1000:mix(-120,1300,w);popIn(c2,r,L,P,R,'stamp',s=>u>s.cx+s.j*110+(1000-s.cy)*.07)}})};
+  const walk=hung('redwalk',x=>{const t=seg(p,.88,.99),P=spanOf(viewFor('redwalk',W/H,.5,mix(.35,.6,t),PORT?1:1.02),FULL()),A=FULL(),n=9;pic(x,'redwalk',2,P,A);for(let i=0;i<n;i++){const f=outC(cl(t*2.2-(n-1-i)*.13));if(f<=0)continue;const h=H/n;clipTo(x,box(i%2?W*(1-f):0,i*h-.5,W*f,h+1),()=>pic(x,'redwalk',1,P,A))}});
   if(p<.43)pour(seg(p,0,.41))(c);else if(p<.84)push(c,seg(p,.43,.485),pour(1),stone(seg(p,.475,.82)));else push(c,seg(p,.84,.895),stone(1),walk);
 }},
 /* ---- yards: strip raked, path cleared ---- */
@@ -685,9 +726,9 @@ function boards(c,r,key,P,q){
     if(v<1){c.save();poly(c,a);c.clip();paper(c,0,0,W,H,PORT?19:26,P.x,P.y);c.restore();poly(c,a);c.lineWidth=PORT?1.6:2;c.strokeStyle='#fff';c.stroke()}
     if(v>0&&v<1){const e=back(v,1),d=(1-e)*1.12;c.save();c.translate((B[0]-A[0])*d,(B[1]-A[1])*d-(1-cl(e))*22);poly(c,a);c.save();c.clip();pic(c,key,1,P,FAR());c.restore();c.lineWidth=PORT?2.5:3.5;c.strokeStyle='#fff';c.stroke();c.restore()}
     if(k>0&&k<1)nails(c,A,B,k,PORT?4:6)})}
-ROOM.trim={need:['oakroom1','oakroom2'],draw(c,r,p){const A=FULL();
-  const one=x=>boards(x,r,'oakroom1',spanOf(viewFor('oakroom1',W/H,PORT?mix(.5,.66,smooth(seg(p,.12,.42))):.6,.66,PORT?1.1:1),A),seg(p,.08,.4));
-  const two=x=>boards(x,r,'oakroom2',spanOf(viewFor('oakroom2',W/H,PORT?mix(.2,.72,smooth(seg(p,.6,.94))):.5,.76),A),seg(p,.55,.94));
+ROOM.trim={need:['oakroom1','oakroom2'],draw(c,r,p){
+  const one=hung('oakroom1',x=>boards(x,r,'oakroom1',spanOf(viewFor('oakroom1',W/H,.6,.66),FULL()),seg(p,.08,.4)),1);
+  const two=hung('oakroom2',x=>boards(x,r,'oakroom2',spanOf(viewFor('oakroom2',W/H,.5,.76),FULL()),seg(p,.55,.94)),1);
   push(c,seg(p,.46,.54),one,two)}};
 
 /* the TV mount: wall plate, arm, television */
@@ -697,34 +738,35 @@ const MOUNT=(()=>{const g=[
   [[[1234,0],[1300,0],[1300,150],[1072,1291],[888,1291],[908,1165],[912,1100],[926,912],[894,908],[922,730],[966,548],[996,552],[1062,364],[1080,366],[1075,420],[1130,230],[1170,130]]]];
  const area=p=>p.reduce((s,q,i)=>{const n=p[(i+1)%p.length];return s+q[0]*n[1]-n[0]*q[1]},0);
  return g.map(s=>s.map(p=>{const o=p.map(q=>[q[0]/1.3,q[1]/1.291]);return area(o)<0?o.reverse():o}))})();
-ROOM.tv={need:['tvmount'],draw(c,r,p){
-  const A=FULL(),P=spanOf(viewFor('tvmount',W/H,PORT?mix(.2,.76,smooth(seg(p,.2,.66))):.5,PORT?.52:.56,1.02),A),pt=onPic(P),all=flip(r,'all',p>.76,r.dt,.8);
+ROOM.tv={need:['tvmount'],draw(c0,r,p){hung('tvmount',c=>{
+  const A=FULL(),P=spanOf(viewFor('tvmount',W/H,.5,.56,PORT?1:1.02),A),pt=onPic(P),all=flip(r,'all',p>.76,r.dt,.8);
   const path=g=>{const o=new Path2D();g.forEach(s=>{s.map(pt).forEach((q,i)=>i?o.lineTo(...q):o.moveTo(...q));o.closePath()});return o};
   if(all<1){paper(c,0,0,W,H,PORT?19:26,P.x,P.y);c.strokeStyle='#fff';c.lineWidth=PORT?1.7:2.2;c.lineJoin='round';MOUNT.forEach(g=>c.stroke(path(g)));
     MOUNT.forEach((g,i)=>{const v=flip(r,'m'+i,p>[.1,.33,.54][i],r.dt,.45);if(v<=0)return;const e=back(v,1.3),o=path(g);c.save();c.translate([-.75,-.05,1][i]*W*(1-e),[0,-.5,0][i]*H*(1-e));c.save();c.clip(o);pic(c,'tvmount',1,P,FAR());c.restore();c.lineWidth=PORT?2.5:3.5;c.stroke(o);c.restore()});
     const k=flip(r,'mk',(r.m.m0||0)>=1,r.dt,.6);if(k>0&&k<1){const a=pt([36,380]),b=pt([36,785]);for(const q of[a,b])nails(c,[q[0]+6,q[1]],[q[0]+26,q[1]],k,1)}}
-  if(all>0){const q=pt([560,560]);dotReveal(c,q[0],q[1],all,y=>pic(y,'tvmount',1,P,A))}}};
+  if(all>0){const q=pt([560,560]);dotReveal(c,q[0],q[1],all,y=>pic(y,'tvmount',1,P,A))}},1)(c0)}};
 
 /* junk in the front yard, traced on the before photo */
 const JUNK=[[[580,95],[765,108],[765,262],[683,268],[680,225],[655,208],[585,215]],[[295,133],[340,100],[395,95],[462,108],[462,125],[478,150],[522,148],[524,158],[497,186],[470,172],[420,172],[375,170],[340,140]],[[1178,152],[1255,150],[1310,165],[1335,155],[1385,138],[1410,142],[1405,155],[1350,172],[1312,195],[1250,215],[1230,235],[1205,228],[1175,205],[1168,170]],[[930,125],[985,120],[1000,140],[985,155],[945,152]],[[905,335],[960,320],[1005,310],[1050,330],[1075,350],[1040,385],[990,410],[920,410],[900,370]],[[1178,235],[1222,245],[1215,285],[1195,290]],[[358,180],[395,178],[400,215],[370,222]],[[515,410],[548,405],[550,440],[520,442]],[[105,225],[130,200],[180,192],[215,220],[218,240],[120,262]]]
  /* from: where to look for the weeds that go in its place */
  .map((p,i)=>{const o=p.map(q=>[180+q[0]*.3125,11.8+(380+q[1]*.41166)*.9882]),x=o.map(q=>q[0]),y=o.map(q=>q[1]),x0=Math.min(...x),x1=Math.max(...x),y0=Math.min(...y),y1=Math.max(...y);return{p:o,from:[[0,-72],[50,-60],[0,-72],[0,-48],[65,0],[45,0],[0,48],[36,0],[-50,0]][i],cx:(x0+x1)/2,cy:(y0+y1)/2,w:x1-x0,h:y1-y0,i}});
 ROOM.trash={need:['front'],draw(c,r,p){
-  job(c,r,{key:'front',q:p,pan:PORT?[.46,.46]:[.5,.5],fy:.5,ghost:1,work(c2,P,R,w){
-    const k=PORT?W/480:Math.min(1.7,W/900),LEN=304*k,yG=PORT?SH-184:H-92,X0=PORT?W*.5-LEN*.5:W*.46-LEN*.5,X=w<.4?mix(-LEN-50,X0,outC(seg(w,0,.17))):mix(X0,W+70,inC(seg(w,.68,1))),go=(X-X0)/(W+70-X0),pt=onPic(P),land=JUNK.length;
+  job(c,r,{key:'front',q:p,pan:[.5,.5],fy:.5,ghost:1,late:1,work(c2,P,R,w){
+    const k=PORT?W/480:Math.min(1.7,W/900),LEN=304*k,yG=PORT?H+16+134*k:H-92,X0=PORT?W*.5-LEN*.5:W*.46-LEN*.5,X=w<.4?mix(-LEN-50,X0,outC(seg(w,0,.17))):mix(X0,W+70,inC(seg(w,.68,1))),go=(X-X0)/(W+70-X0),pt=onPic(P),land=JUNK.length;
     sweep(c2,r,'front',P,R,w>.68?mix(X0/W-.1,1.56,cl(go)):-1,2,()=>JUNK.forEach((s,j)=>{if(w<=.19+j*.043)return;c2.save();poly(c2,s.p.map(pt));c2.clip();pic(c2,'front',0,box(P.x-s.from[0]/1000*P.w,P.y-s.from[1]/1000*P.h,P.w,P.h),FAR());c2.restore()}));
-    const load=[];let bump=0;
+    const haul=c2=>{const load=[];let bump=0;
     JUNK.forEach((s,j)=>{const t=seg(w,.19+j*.043,.19+j*.043+.13);if(t<=0){return}const a=s.p.map(pt);
       const f=flip(r,'j'+j,t>=1,r.dt,.25);bump+=Math.sin(f*Math.PI);
-      const A=pt([s.cx,s.cy]),slot=[24+(j*37)%128,-(j<4?92:j<7?108:122)-(j%2)*7],size=Math.max(s.w/1000*P.w,s.h/1000*P.h),z=mix(1,Math.min(1.25,(j<3?54:36)*k/size),smooth(t))+(t<1?.55*Math.sin(Math.PI*t):0),e=t<1?smooth(t):1,B=[X+slot[0]*k,yG+slot[1]*k],x=mix(A[0],B[0],e),y=mix(A[1],B[1],e*e)-Math.sin(Math.PI*t)*(PORT?SH*.13:H*.2),turn=((j*53%10)/10-.5)*2.4*e;
+      const A=pt([s.cx,s.cy]),slot=[24+(j*37)%128,-(j<4?92:j<7?108:122)-(j%2)*7],size=Math.max(s.w/1000*P.w,s.h/1000*P.h),z=mix(1,Math.min(1.25,(j<3?54:36)*k/size),smooth(t))+(t<1?.55*Math.sin(Math.PI*t):0),e=t<1?smooth(t):1,B=[X+slot[0]*k,yG+slot[1]*k],x=mix(A[0],B[0],e),y=mix(A[1],B[1],e*e)-Math.sin(Math.PI*t)*H*.2,turn=((j*53%10)/10-.5)*2.4*e;
       load.push(()=>{c2.save();c2.translate(x,y);c2.rotate(turn);c2.scale(z,z);c2.translate(-A[0],-A[1]);poly(c2,a);c2.save();c2.clip();pic(c2,'front',0,P,FAR());c2.restore();c2.lineWidth=(t<1?3:2)/z;c2.lineJoin='round';c2.strokeStyle=t<1?'#fff':C.navy;c2.stroke();c2.restore()})});
-    if(w>.68&&w<1)r.noise=1;if(w>0&&w<1)truck(c2,X,yG+Math.min(1,bump)*3*k,k,X/k/25,()=>{const air=[];load.forEach((f,j)=>{const t=seg(w,.19+j*.043,.19+j*.043+.13);if(t>=1)f();else air.push(f)});return()=>air.forEach(f=>f())})}})}};
+    if(w>.68&&w<1)r.noise=1;if(w>0&&w<1)truck(c2,X,yG+Math.min(1,bump)*3*k,k,X/k/25,()=>{const air=[];load.forEach((f,j)=>{const t=seg(w,.19+j*.043,.19+j*.043+.13);if(t>=1)f();else air.push(f)});return()=>air.forEach(f=>f())})};
+    if(PORT)return haul;haul(c2)}})}};
 /* his truck, side on. x is the tailgate, y the ground. load() draws what is in the bed and gives back what is still in the air */
 function truck(c,x,y,k,spin,load){
   c.save();c.translate(x,y);c.scale(k,k);c.lineJoin='round';
   const cab=P2('M168-46V-128Q168-134 174-134H214Q220-134 224-129L250-94L288-88Q298-86 298-76V-46Z'),bed=P2('M4-120H164V-46H4Z'),wheels=[62,236],fs=(p,f,l=4)=>{c.fillStyle=f;c.fill(p);if(l){c.lineWidth=l;c.strokeStyle=C.navy;c.stroke(p)}},rc=(a,b,w,h,f,l=3.4)=>{c.beginPath();c.rect(a,b,w,h);c.fillStyle=f;c.fill();if(l){c.lineWidth=l;c.strokeStyle=C.navy;c.stroke()}};
   c.strokeStyle='#fff';c.lineWidth=13;c.stroke(cab);c.stroke(bed);wheels.forEach(q=>{c.beginPath();c.arc(q,-25,25,0,TAU);c.stroke()});
-  rc(6,-118,156,72,'#5f3c14');c.save();c.setTransform(DP,0,0,DP,0,0);const rest=load();c.restore();
+  rc(6,-118,156,72,'#5f3c14');c.save();c.setTransform(DP,0,0,DP,OX*DP,OY*DP);const rest=load();c.restore();
   rc(2,-102,162,15,'#d9a35c');rc(2,-84,162,15,'#d9a35c');rc(2,-66,162,17,'#d9a35c');[8,58,108,152].forEach(q=>rc(q,-122,9,76,'#b9803c'));
   rc(2,-48,292,13,C.navy,0);fs(cab,C.red);c.fillStyle='#b3170d';c.fillRect(170,-62,126,15);fs(P2('M180-122H211L233-94H180Z'),'#cfe0f7',3.4);c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.moveTo(188,-101);c.lineTo(199,-116);c.moveTo(198,-101);c.lineTo(209,-116);c.stroke();
   c.strokeStyle=C.navy;c.lineWidth=2.4;c.beginPath();c.moveTo(177,-88);c.lineTo(177,-50);c.moveTo(222,-88);c.lineTo(222,-50);c.moveTo(205,-79);c.lineTo(217,-79);c.stroke();rc(287,-79,10,13,C.amber,2.6);rc(284,-50,20,11,'#c8d2e2',3);
@@ -918,7 +960,7 @@ const goSpread=(k,soft=true)=>{const y=byId.book.top+(S0+cl(k,0,NS-1)*ST)*H;if(k
 const scrollTo2=(y,soft)=>{try{window.scrollTo({top:y,left:0,behavior:soft?'smooth':'auto'})}catch(e){window.scrollTo(0,y)}};
 /* the last panel of the comic opens up and becomes the next room */
 function dive(v,s){
-  const p=spreadPanels(SPREADS[NS-1])[0],b=p.box,v0=viewFor('oak1',b.w/b.h,...oakLook()),a=spanOf(v0,b),z=spanOf(viewFor('oak1',W/H,...oakLook()),FULL()),e=inOut(seg(s,END+.12,HAND-.03));if(e<=0)return null;
+  const p=spreadPanels(SPREADS[NS-1])[0],b=p.box,v0=viewFor('oak1',b.w/b.h,...oakLook()),a=spanOf(v0,b),z=oakSpan(),e=inOut(seg(s,END+.12,HAND-.03));if(e<=0)return null;
   const u=(v0[0]+v0[2])/2,w=(v0[1]+v0[3])/2,X=a.x+u*a.w,Yc=a.y+w*a.h,p1=z.w/a.w*720,px=v.px*Math.pow(p1/v.px,e),q0=[v.x+((X-720)/720-v.cx)*v.px,v.y-(540-Yc)/720*v.px],q1=[z.x+u*z.w,z.y+w*z.h];
   v.x=mix(q0[0],q1[0],e)-((X-720)/720-v.cx)*px;v.y=mix(q0[1],q1[1],e)+(540-Yc)/720*px;v.px=px;const f=(x,y)=>[v.x+((x-720)/720-v.cx)*px,v.y-(540-y)/720*px],o=f(a.x,a.y);
   return{e,al:smooth(seg(e,.12,.42)),g:(PORT?19:26)*a.w*px/720/z.w,lw:mix(4*px/720,1.2,e),P:box(o[0],o[1],a.w*px/720,a.h*px/720),q:p.q.map(g=>f(g[0],g[1]))};
@@ -940,7 +982,8 @@ function bookStep(p,dt,d,raw){
   const k=curSpread();if(k>=0)setHud(k);flying=air>.02&&Math.abs(vy)>1.1;if(B.prepare(Math.max(0,k),air>.02))more=true;flying=false;
   if(s>HAND+.012){v.alpha=0;B.draw(v,turns,bend);if(r.art){r.art=0;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,art.width,art.height)}return more}
   const g=dive(v,s);B.draw(v,turns,bend);
-  if(g||r.art){fit(art);c.setTransform(DP,0,0,DP,0,0);c.clearRect(0,0,W,H);r.art=0;if(g){r.art=1;c.save();c.globalAlpha=g.al;poly(c,g.q);c.clip();oakPlan(c,g.P,FULL(),g.g,g.lw);c.restore()}}
+  if(g||r.art){fit(art);c.setTransform(DP,0,0,DP,0,0);c.clearRect(0,0,W,H);r.art=0;if(g){r.art=1;c.save();c.globalAlpha=g.al;poly(c,g.q);c.clip();oakPlan(c,g.P,FULL(),g.g,g.lw);c.restore();if(PORT){c.save();c.globalAlpha=g.al;poly(c,g.q);c.lineWidth=3;c.strokeStyle='#fff';c.stroke();c.restore()}}}
+  if(PORT)glc.style.opacity=g?1-smooth(seg(g.e,.5,.96)):1;
   return more;
 }
 const getReady=k=>{for(let i=k;i<k+3;i++)spreadPhotos(SPREADS[i]).forEach(([a,b])=>want(slugOf(a,b),0,i>k))};
