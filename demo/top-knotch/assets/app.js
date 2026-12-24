@@ -159,11 +159,12 @@ const idle=t=>{const n=t%4.3;return{sq:.0045*Math.sin(t*1.7),head:1*Math.sin(t*.
 const RIDGE1=[[0,.64],[.05,.56],[.1,.6],[.17,.40],[.21,.45],[.27,.24],[.31,.33],[.35,.29],[.41,.46],[.47,.41],[.53,.55],[.6,.50],[.68,.66],[.76,.61],[.86,.74],[.94,.70],[1,.78]];
 const RIDGE2=[[0,.86],[.07,.72],[.13,.78],[.2,.62],[.26,.70],[.34,.74],[.44,.84],[.55,.80],[.64,.72],[.72,.60],[.77,.66],[.83,.48],[.88,.57],[.93,.50],[1,.62]];
 /* foot: where his boots are. G: where the house stands. hs, bs: the size of the man and of the building */
-function layout(W,H,SH){
+/* words: how much room the words under him take on a phone */
+function layout(W,H,SH,words=0){
   const port=W/SH<.95, k=port?Math.min(W/390,SH/600):Math.min(W/1440,SH/860);
   if(port){
     const z=(W-32)/word('KNOTCH').w, my=Math.max(54,SH*.078), mh=120*z*2+9*k, low=my+mh;
-    const foot=SH-Math.min(206*cl(k,.94,1.12),SH*.335), top=low-6*k, sx=W-16-150*k, full=(W-12)/(SPAN[1]-SPAN[0]);
+    const foot=SH-(words||Math.min(206*cl(k,.94,1.12),SH*.335)), top=low-6*k, sx=W-16-150*k, full=(W-12)/(SPAN[1]-SPAN[0]);
     /* as tall as he can be with the hammer on the screen and his hat off the word Remodeling: beside it, or else under it */
     const at=h=>cl(W*.45,6-SPAN[0]*h,Math.max(6-SPAN[0]*h,W-6-SPAN[1]*h));let hs=Math.min(Math.max(foot-top,150)/1000,full);while(hs>.15&&at(hs)+HATR*hs>sx+3)hs-=.002;hs=Math.max(hs,Math.min((foot-low-37*k)/1000,full));
     const G=foot-24*k, bs=Math.min((G-low-10*k)/850,W*1.12/1440);
@@ -270,6 +271,8 @@ function penStage(c,L,D,q){
 
 /* ---------- everything together ---------- */
 const coverCache={},unlay=k=>{const a=coverCache[k];if(a&&a.getContext)a.width=a.height=0;delete coverCache[k]};
+/* forget every drawing kept for the cover, letters too, so the next one is made from nothing */
+const freshArt=()=>{for(const k in coverCache)unlay(k);for(const k in spr)delete spr[k]};
 function coverLayers(L,D){
   const key=[L.W,L.H,L.SH,D].join();if(coverCache.key!==key){for(const k in coverCache)unlay(k);coverCache.key=key}return coverCache;
 }
@@ -358,8 +361,10 @@ function drawSpread(c,s){
   c.fillStyle='#fff';c.fillRect(0,0,1440,1080);
   if(s.id==='title'){
     paper(c,0,0,720,1080,27,58,230);
-    c.fillStyle='#fff';c.textAlign='left';c.textBaseline='alphabetic';let f=150;c.font=FONT(f);const n=['Luis R.','Contreras','Jr.'];const w=Math.max(...n.map(t=>c.measureText(t).width));f=Math.min(150,150*600/w);c.font=FONT(f);n.forEach((t,i)=>c.fillText(t,58,230+i*f*.98));
-    c.fillStyle=C.amber;c.font=FONT(50);const y1=wrap(c,T('book_role'),58,230+3*f,600,58);c.fillStyle='#fff';wrap(c,T('book_years'),58,y1+16,600,58);
+    c.fillStyle='#fff';c.textAlign='left';c.textBaseline='alphabetic';let f=150;c.font=FONT(f);const n=['Luis R.','Contreras','Jr.'];const w=Math.max(...n.map(t=>c.measureText(t).width));f=Math.min(150,150*600/w);c.font=FONT(f);n.forEach((t,i)=>c.fillText(t,58,190+i*f*.98));
+    c.fillStyle=C.amber;c.font=FONT(50);const y1=wrap(c,T('book_role'),58,190+3*f,600,58);c.fillStyle='#fff';const one=(t,y,g)=>{do c.font=FONT(g--);while(c.measureText(t).width>604);c.fillText(t,58,y)};one(T('book_years'),y1+16,50);
+    c.lineJoin='round';for(let i=0;i<5;i++){starPath(c,58+52+i*112,862,56);c.lineWidth=16;c.strokeStyle=C.navy;c.stroke();c.fillStyle=C.amber;c.fill()}
+    c.fillStyle='#fff';c.font=FONT(76);c.fillText(T('book_rate'),58,994);one(T('book_rev'),1046,47);
     /* what he does, in the order he gave it */
     const L=T('sv').concat(T('sv_more')),x=778,ww=598,z=i=>i?1:1.36,hi=(o,i)=>o.length*f*z(i)*1.02+(i?30:58);f=60;let rows;do{rows=L.map((t,i)=>{c.font=FONT(f*z(i));const o=[''];t.split(' ').forEach(q=>{const n=o[o.length-1],m=n?n+' '+q:q;if(n&&c.measureText(m).width>ww)o.push(q);else o[o.length-1]=m});return o});f-=2}while(rows.reduce((a,o,i)=>a+hi(o,i),0)>1000);
     const tall=rows.reduce((a,o,i)=>a+hi(o,i),0);let y=(1080-tall)/2;c.textBaseline='alphabetic';rows.forEach((o,i)=>{const n=f*z(i);if(!i){c.fillStyle=C.amber;c.fillRect(x-22,y,ww+44,hi(o,i)-14)}else if(i>1){c.fillStyle='#9db9e2';c.fillRect(x,y-1.5,ww,3)}c.fillStyle=C.navy;c.font=FONT(n);o.forEach((t,j)=>c.fillText(t,x,y+(i?15:20)+n*.86+j*n*1.02));y+=hi(o,i)});
@@ -867,11 +872,13 @@ function fit(cv,w=W,h=H){const a=Math.round(w*DP),b=Math.round(h*DP);if(cv.width
 /* iPhones before iOS 15.4 have no word for the screen's height with Safari's bars showing, so it's measured, once per width */
 const noBars=!(window.CSS&&CSS.supports&&CSS.supports('height','100svh'));let barsAt=0;
 function bars(){if(!noBars||barsAt===root.clientWidth)return;barsAt=root.clientWidth;const h=plv.offsetHeight,v=Math.min(h,window.innerHeight);root.style.setProperty('--sv',v+'px');root.style.setProperty('--bar',h-v+'px')}
+/* the headline is always two lines, so this holds before its font has landed too */
+const words=()=>{const h=$('h1',coverText);return coverText.offsetHeight-h.offsetHeight+2*parseFloat(getComputedStyle(h).fontSize)+30};
 const density=()=>{DP=Math.max(1,Math.min(window.devicePixelRatio||1,QUAL.dpr,Math.sqrt(QUAL.px/(W*H))))};
 function measure(){
   bars();
   const w=root.clientWidth,h=plv.offsetHeight||innerHeight,s=psv.offsetHeight||innerHeight;
-  if(w!==W||h!==H||s!==SH){W=w;H=h;SH=Math.min(s,h);PORT=W/SH<.95;density();A=layout(W,H,SH);redraw();rooms.forEach(r=>{r.lp=-9})}
+  if(w!==W||h!==H||s!==SH){W=w;H=h;SH=Math.min(s,h);PORT=W/SH<.95;density();root.classList.toggle('short',PORT&&SH<600);A=layout(W,H,SH,words());redraw();rooms.forEach(r=>{r.lp=-9})}
   place();dirty=true;ask();
 }
 function photosFor(id){(ROOM[id].need||[]).forEach(k=>{if(PH.pairs[k])want(slugOf(k,0),0,1);else if(meta(k).plan)want(slugOf(k,2),0,1);want(slugOf(k,1),0,1)})}
@@ -1034,9 +1041,18 @@ function startIntro(){introStep.hit=0;introAt=performance.now()||1;root.classLis
 
 /* ---------- 75 stars ---------- */
 const starPath=(c,x,y,r)=>{c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;c.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}c.closePath()};
+/* 75 stars light up one by one, fly together into the five he's got, and then the reviews go by */
 ROOM.reviews={need:[],draw(c,r,p){
-  const top=$('.rev-t').offsetTop+$('.rev-t').offsetHeight,bot=$('.rev-b').offsetTop,cols=PORT?10:15,rows=PORT?8:5,bw=PORT?W-32:W-96,s=Math.min(bw/cols,(bot-top-(PORT?26:46))/rows),x0=PORT?16:48,y0=top+((bot-top)-s*rows)/2,v=r.m.v||(r.m.v=new Float32Array(75)),q=seg(p,.02,.82)*76;
-  c.lineJoin='round';c.strokeStyle='#fff';for(let i=0;i<75;i++){const x=x0+s*(PORT?i%10+.5:(i/5|0)+.5),y=y0+s*(PORT?(i/10|0)+.5:i%5+.5),a=v[i];v[i]=cl(a+(q>i+.5?r.dt:-r.dt*2)/.3);if(v[i]!==a)r.busy=1;if(!a&&v[i])r.ticks++;c.lineWidth=PORT?1.3:2;starPath(c,x,y,s*.4);c.stroke();if(v[i]>0){const e=back(v[i],3);starPath(c,x,y,s*.44*e);c.fillStyle=C.amber;c.fill();c.lineWidth=PORT?1.8:3;c.strokeStyle=C.navy;c.stroke();c.strokeStyle='#fff'}}
+  const m=r.m,el=r.el;if(!m.t){m.t=$('.rev-t',el);m.five=$('.five',el);m.rows=$$('.revs',el);m.cap=$('.cap',el);m.in=$('.rev-in',el);m.v=new Float32Array(75)}
+  const pin=el.firstElementChild.getBoundingClientRect(),q=m.five.getBoundingClientRect(),go=seg(p,.29,.43),big=q.height;
+  const top=m.t.offsetTop+m.t.offsetHeight,bot=m.cap.offsetTop,cols=PORT?10:15,rows=PORT?8:5,bw=PORT?W-32:W-96,s=Math.min(bw/cols,(bot-top-(PORT?26:40))/rows),x0=PORT?16:48,y0=top+((bot-top)-s*rows)/2,lit=seg(p,.01,.25)*76;
+  m.t.style.opacity=1-seg(go,0,.3);m.in.style.opacity=seg(go,.55,.9);el.classList.toggle('told',go>.5);
+  /* the two rows of cards pass each other */
+  const run=seg(p,.45,.99);m.rows.forEach((u,i)=>{const far=Math.max(0,u.scrollWidth-W),x=i?run-1:-run;u.style.transform='translate3d('+(x*far).toFixed(1)+'px,0,0)'});
+  c.lineJoin='round';const star=(x,y,z,a,w)=>{if(a<1){c.lineWidth=w*.7;c.strokeStyle='#fff';starPath(c,x,y,z*.91);c.stroke()}if(a>0){starPath(c,x,y,z*back(a,3));c.lineWidth=w*2;c.strokeStyle=C.navy;c.stroke();c.fillStyle=C.amber;c.fill()}},gap=q.width/5;let home=0;
+  for(let i=0;i<75;i++){const x=x0+s*(PORT?i%10+.5:(i/5|0)+.5),y=y0+s*(PORT?(i/10|0)+.5:i%5+.5),a=m.v[i];m.v[i]=cl(a+(lit>i+.5?r.dt:-r.dt*2)/.3);if(m.v[i]!==a)r.busy=1;if(!a&&m.v[i])r.ticks++;
+    const k=i%5,o=((i*37)%75)/75,t=inOut(cl(go*1.7-o*.7));if(t>=1&&home&(1<<k))continue;if(t>=1)home|=1<<k;
+    const X=q.left-pin.left+gap*(k+.5),Yb=q.top-pin.top+big*.53;star(mix(x,X,t),mix(y,Yb,t)-Math.sin(t*Math.PI)*(PORT?26:60)*(.4+o),mix(s*.44,gap*.5,t),go>0?1:m.v[i],PORT?mix(1.8,2.6,t):mix(3,4.5,t))}
 }};
 
 /* ---------- and round again: the comic closes, comes up to meet you, and you're back at the cover ---------- */
@@ -1084,14 +1100,16 @@ $('.snd').addEventListener('click',e=>{snd.toggle();e.currentTarget.setAttribute
 /* links to a room land a little way in, where the work has started */
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;setMenu(false);if(!LIVE)return;const id=a.getAttribute('href').slice(1),r=byId[id];
   if(id==='book-open'){e.preventDefault();lastMove=performance.now();goSpread(SPREADS.findIndex(s=>s.pair),false);return}if(id==='book'){e.preventDefault();window.scrollTo(0,0);return}
-  if(r){e.preventDefault();place();window.scrollTo(0,r.top+(r.h-H)*(id==='reviews'?.86:.075));return}
+  if(r){e.preventDefault();place();window.scrollTo(0,r.top+(r.h-H)*(id==='reviews'?.448:.075));return}
   const n=document.getElementById(id);if(n){e.preventDefault();window.scrollTo(0,n.getBoundingClientRect().top+window.pageYOffset);if(id==='estimate'){n.tabIndex=-1;n.focus({preventScroll:true})}}});
+/* the words about his reviews show once the stars have landed, so a keyboard stop in there brings the page to them */
+if(LIVE)$('.rev-in').addEventListener('focusin',()=>{const r=byId.reviews;if(r&&!r.el.classList.contains('told')){place();window.scrollTo(0,r.top+(r.h-H)*.448)}});
 
 /* ---------- Spanish and English, swapped in place ---------- */
 function setLang(l){
   lang=l;root.lang=l;document.title=T('title');$$('[data-i]').forEach(n=>{n.textContent=T(n.getAttribute('data-i'))});
   $$('[data-ia]').forEach(n=>{const a=n.getAttribute('data-ia').split(':');n.setAttribute(a[0],T(a[1]))});
-  $$('.picks label').forEach((n,i)=>{$('span',n).textContent=T('pk')[i]});$$('[data-list]').forEach(u=>{T('sv').concat(T('sv_more')).forEach((t,i)=>{u.children[i].textContent=t})});$$('[data-sms]').forEach(a=>{a.href=smsLink(T('msg_hi')+' '+T('msg_blank'))});
+  $$('.picks label').forEach((n,i)=>{$('span',n).textContent=T('pk')[i]});$$('[data-list]').forEach(u=>{T('sv').concat(T('sv_more')).forEach((t,i)=>{u.children[i].textContent=t})});T('revs').forEach((row,j)=>row.forEach((q,i)=>{const n=$$('.revs')[j].children[i];$('b',n).textContent=q[0];$('span',n).textContent=q[1];if(q.length>2)$('small',n).textContent=q[2]+', '+q[3]}));$$('[data-sms]').forEach(a=>{a.href=smsLink(T('msg_hi')+' '+T('msg_blank'))});
   const o=$('.lang');o.lang=o.hreflang=l==='en'?'es':'en';writeMsg();const k=shown;shown=-9;if(LIVE){setHud(k);pageParts={};if(book){book.dropPages();book.setCover(T('cover_line'))}kick()}
 }
 $('.lang').addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();setLang(lang==='en'?'es':'en');try{localStorage.tkLang=lang}catch(_){}});
@@ -1137,9 +1155,14 @@ if(LIVE){
   withFont(()=>{pageParts={};if(book){book.dropPages();book.setCover(T('cover_line'))}kick()});
   if(/\bintro\b/.test(root.className))startIntro();else{ask();setTimeout(warm,500)}
   addEventListener('pageshow',()=>{measure()});
+  /* a phone short of memory can take every drawing away and hand back empty ones: make them all again. Some never say so, so look at one dot when they come back */
+  const anew=()=>{freshArt();pageParts={};redraw();rooms.forEach(r=>{r.lp=-9});if(book)book.setCover(T('cover_line'));kick()},peek=()=>{const a=coverCache.col;if(a&&a.width>1&&!a.getContext('2d').getImageData(a.width>>1,9,1,1).data[3])anew()};
+  addEventListener('contextrestored',anew,true);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(peek,80)});
 }else{ /* still page: the finished cover, then the photos */
-  const cv=$('#book canvas.art'),draw=()=>{W=root.clientWidth;H=SH=psv.offsetHeight||innerHeight;PORT=W/SH<.95;DP=Math.min(window.devicePixelRatio||1,2);A=layout(W,H,SH);cv.width=W*DP;cv.height=H*DP;const c=cv.getContext('2d');c.scale(DP,DP);drawCover(c,A,DP,{pose:{}})};
-  try{bars();draw();withFont(draw);let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(draw,120)})}catch(e){}
+  const cv=$('#book canvas.art'),draw=()=>{W=root.clientWidth;H=SH=psv.offsetHeight||innerHeight;PORT=W/SH<.95;DP=Math.min(window.devicePixelRatio||1,2);root.classList.toggle('short',PORT&&SH<600);A=layout(W,H,SH,words());cv.width=W*DP;cv.height=H*DP;const c=cv.getContext('2d');c.scale(DP,DP);drawCover(c,A,DP,{pose:{}})};
+  /* a phone can drop a picture drawn this way, so draw it again once the page has settled and whenever they come back to it */
+  let rt;const again=()=>{clearTimeout(rt);rt=setTimeout(()=>{freshArt();draw()},120)};
+  try{bars();draw();withFont(draw);['resize','load','pageshow'].forEach(n=>addEventListener(n,again));cv.addEventListener('contextrestored',again);document.addEventListener('visibilitychange',()=>{if(!document.hidden)again()})}catch(e){console.warn(e)}
 }
 function settle(){ask()}
 /* a phone set to Spanish starts in Spanish; whatever they pick last is remembered */
