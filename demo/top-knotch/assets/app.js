@@ -893,7 +893,7 @@ function fit(cv,w=W,h=H){const a=Math.round(w*DP),b=Math.round(h*DP);if(cv.width
 const noBars=!(window.CSS&&CSS.supports&&CSS.supports('height','100svh'));let barsAt=0;
 function bars(){if(!noBars||barsAt===root.clientWidth)return;barsAt=root.clientWidth;const h=plv.offsetHeight,v=Math.min(h,window.innerHeight);root.style.setProperty('--sv',v+'px');root.style.setProperty('--bar',h-v+'px')}
 /* the headline is always two lines, so this holds before its font has landed too */
-const words=()=>{const h=$('h1',coverText);return coverText.offsetHeight-h.offsetHeight+2*parseFloat(getComputedStyle(h).fontSize)+30};
+const words=()=>{const h=$('h1',coverText);return coverText.offsetHeight-h.offsetHeight+3*parseFloat(getComputedStyle(h).fontSize)+30};
 const density=()=>{DP=Math.max(1,Math.min(window.devicePixelRatio||1,QUAL.dpr,Math.sqrt(QUAL.px/(W*H))))};
 const resized=()=>{clearTimeout(sizing);sizing=setTimeout(measure,60)},misfit=()=>root.clientWidth!==W||(plv.offsetHeight||innerHeight)!==H;
 function measure(){

@@ -60,7 +60,7 @@ a{color:inherit}button,input,textarea{font:inherit;color:inherit}
 
 /* first screen */
 .cover-text{position:absolute;left:16px;right:16px;bottom:calc(var(--bar) + 16px + var(--safe));color:#fff;z-index:2}
-.cover-text h1{font-size:1.75rem;font-size:clamp(1.5rem,7.2vw,2.1rem)}
+.cover-text h1{white-space:pre-line;font-size:1.55rem;font-size:clamp(1.2rem,6.4vw,2rem)}
 .cover-text .lead{display:none}
 .cover-text .act{margin-top:12px;flex-wrap:nowrap}.cover-text .btn{flex:1 1 0;min-height:54px;padding:.4rem .35rem;font-size:1rem;border-color:#fff}.cover-text .btn.go{border-color:var(--amber)}.btn[href^="tel"]{white-space:nowrap}
 .facts{list-style:none;padding:0;margin-top:11px;display:flex;flex-wrap:wrap;gap:2px 15px;font-size:.85rem;font-weight:600;line-height:1.35}
@@ -141,7 +141,7 @@ a{color:inherit}button,input,textarea{font:inherit;color:inherit}
 .note{font-size:1rem;margin-top:.8rem;max-width:36em}.note:empty{display:none}#copied{font-weight:700}
 
 /* a folding phone, or half a screen: he stands on the right, so the words keep to the left */
-@media(min-width:560px) and (max-width:799px) and (min-height:481px) and (min-aspect-ratio:19/20){.cover-text{right:auto;max-width:53vw}}
+@media(min-width:560px) and (max-width:799px) and (min-height:481px) and (min-aspect-ratio:19/20){.cover-text{right:auto;max-width:53vw}.cover-text h1{font-size:3.9vw}}
 @media(max-width:799px){.est-r .act .btn{flex:1 1 100%}#lights .cap.big{max-width:7.4em}}
 /* footer */
 .foot{position:relative;background:var(--bpd);color:#fff;padding:3.4rem 16px 7rem;padding-bottom:calc(7rem + var(--safe));z-index:2}
@@ -187,7 +187,7 @@ dialog{position:fixed;left:0;top:0;right:0;bottom:0;border:0;padding:0;margin:0;
  body{font-size:1.125rem}.chip{min-height:44px;padding:.35rem 1rem;font-size:1.0625rem}.chip.num{display:inline-flex;background:var(--amber);color:var(--ink);font-weight:700}
  .top{padding:16px 24px 0}.mark svg{height:26px}.menu{right:24px;top:68px}
  .dock{display:none}
- .cover-text{left:48px;right:auto;max-width:56vw;bottom:calc(var(--bar) + 32px)}.cover-text h1{font-size:2.6rem;font-size:clamp(2.1rem,3.3vw,3.1rem)}.facts{font-size:.95rem;gap:2px 20px}.cover-text .lead{display:block;margin-top:.7rem}.cover-text .btn{flex:0 0 auto;padding:.6rem 1.5rem;font-size:1.125rem}.cover-text .btn.go{flex-grow:0}
+ .cover-text{left:48px;right:auto;max-width:56vw;bottom:calc(var(--bar) + 32px)}.cover-text h1{font-size:2.3rem;font-size:clamp(1.8rem,2.8vw,2.7rem)}.facts{font-size:.95rem;gap:2px 20px}.cover-text .lead{display:block;margin-top:.7rem}.cover-text .btn{flex:0 0 auto;padding:.6rem 1.5rem;font-size:1.125rem}.cover-text .btn.go{flex-grow:0}
  .cap{left:48px;bottom:calc(var(--bar) + 48px);max-width:440px;font-size:1.25rem;padding:.8rem 1.1rem}.cap.big{font-size:3.6rem;font-size:clamp(3rem,5vw,4.6rem);max-width:11em;padding:1rem 1.3rem 1.1rem}
  .band{height:calc(var(--lv)*.52)}.band p{left:48px;font-size:1.3rem}
  .rate{min-height:52px;margin-top:9px;font-size:1.2rem}.rate i{width:40px;height:40px}.rate b{font-size:2.5rem;margin:.1em .8rem 0 .65rem}.est .rate i{width:32px;height:32px}.est .rate b{font-size:2rem}
@@ -226,8 +226,8 @@ dialog{position:fixed;left:0;top:0;right:0;bottom:0;border:0;padding:0;margin:0;
  [data-view=house] .plan.on{display:block}.hint{display:none!important}}
 @media(max-height:330px) and (orientation:landscape){[data-view=house] .hud-n{font-size:1.25rem}[data-view=house] .hud-s{margin-top:2px}[data-view=house] .hud-s button{font-size:.9rem;padding:.22rem .5rem}[data-view=house] .hud-c{font-size:.9rem;line-height:1.2}[data-view=house] .hud-nav{gap:6px}[data-view=house] .hud-nav .btn{min-height:44px}}
 @media(max-width:640px) and (max-height:330px) and (min-aspect-ratio:1/1){[data-view=house] .hud-c{display:none}}@media(max-height:290px) and (orientation:landscape){[data-view=house] .hud-nav .closer:not(.go){display:none}}
-@media(max-height:480px){.rev-q,.live .revs+.revs{display:none}.rev-in{top:56px;bottom:calc(var(--bar) + 74px + var(--safe))}.rev-n b{font-size:3rem}.five{width:180px}.revs li{min-height:92px;padding:.4rem .7rem}.revs i{height:14px;background-size:14px 14px;width:70px}.rate{min-height:32px;margin-top:2px}.rate i{width:22px;height:22px}.rate b{font-size:1.4rem}.top{padding-top:4px}.cover-text h1{font-size:1.6rem}.hud-nav .closer{padding-left:.4rem;padding-right:.4rem;white-space:nowrap}}
-@media(max-height:480px) and (orientation:landscape){.cover-text{right:auto;max-width:56vw}.cover-text h1{font-size:1.2rem}.cover-text .btn{flex:0 1 auto;min-height:48px;padding:.4rem .8rem;font-size:.95rem}.hud-t{right:auto;top:56px;bottom:auto;width:30vw}.hud-n{font-size:1.45rem}.hud-s{margin-top:6px}.hud-s button{font-size:1rem}.hud-b{right:auto;top:auto;bottom:calc(var(--bar) + 12px + var(--safe));width:31vw;min-width:0}.hud-c{min-height:0;font-size:1rem}.hud-nav .btn{min-width:42px;padding:0 .3rem;font-size:.88rem}.rev-in{bottom:calc(var(--bar) + 12px + var(--safe))}.again-t{right:auto;width:30vw;top:56px}.again-t b{font-size:1.45rem}.dock{display:none}.chip.num{display:inline-flex;background:var(--amber);color:var(--ink);font-weight:700}.cap{bottom:calc(var(--bar) + 16px + var(--safe));max-width:calc(33vw - 28px);font-size:1rem;padding:.5rem .7rem}.cap.big{font-size:2rem;max-width:none;padding:.6rem .8rem}#reviews .cap{max-width:440px}.rev-t{top:60px;font-size:1.7rem}}
+@media(max-height:480px){.rev-q,.live .revs+.revs{display:none}.rev-in{top:56px;bottom:calc(var(--bar) + 74px + var(--safe))}.rev-n b{font-size:3rem}.five{width:180px}.revs li{min-height:92px;padding:.4rem .7rem}.revs i{height:14px;background-size:14px 14px;width:70px}.rate{min-height:32px;margin-top:2px}.rate i{width:22px;height:22px}.rate b{font-size:1.4rem}.top{padding-top:4px}.cover-text h1{font-size:1.3rem}.hud-nav .closer{padding-left:.4rem;padding-right:.4rem;white-space:nowrap}}
+@media(max-height:480px) and (orientation:landscape){.cover-text{right:auto;max-width:56vw}.cover-text h1{white-space:normal;text-wrap:wrap;max-width:22em;font-size:1.05rem;font-size:clamp(1rem,2.6vw,1.25rem)}.cover-text .btn{flex:0 1 auto;min-height:48px;padding:.4rem .8rem;font-size:.95rem}.hud-t{right:auto;top:56px;bottom:auto;width:30vw}.hud-n{font-size:1.45rem}.hud-s{margin-top:6px}.hud-s button{font-size:1rem}.hud-b{right:auto;top:auto;bottom:calc(var(--bar) + 12px + var(--safe));width:31vw;min-width:0}.hud-c{min-height:0;font-size:1rem}.hud-nav .btn{min-width:42px;padding:0 .3rem;font-size:.88rem}.rev-in{bottom:calc(var(--bar) + 12px + var(--safe))}.again-t{right:auto;width:30vw;top:56px}.again-t b{font-size:1.45rem}.dock{display:none}.chip.num{display:inline-flex;background:var(--amber);color:var(--ink);font-weight:700}.cap{bottom:calc(var(--bar) + 16px + var(--safe));max-width:calc(33vw - 28px);font-size:1rem;padding:.5rem .7rem}.cap.big{font-size:2rem;max-width:none;padding:.6rem .8rem}#reviews .cap{max-width:440px}.rev-t{top:60px;font-size:1.7rem}}
 @media(min-width:800px) and (max-height:480px) and (orientation:landscape){.cap{max-width:calc(33vw - 62px)}}
 /* on a low screen, and on a phone held sideways, the words need all the room above the buttons, so the switch goes up beside the logo */
 @media(min-width:800px) and (min-height:481px) and (max-height:639px){#book .hud-t{top:16px;justify-content:flex-end}#book .ways{position:absolute;left:236px;top:0;margin:0;white-space:nowrap}}
@@ -238,3 +238,5 @@ dialog{position:fixed;left:0;top:0;right:0;bottom:0;border:0;padding:0;margin:0;
 @media(max-width:619px) and (max-height:480px) and (orientation:landscape){.mark svg{height:18px}.ways,[data-view=house] .ways{left:180px}#book:not([data-view=house]) .hud-nav{gap:6px}#book:not([data-view=house]) .hud-nav .btn{min-width:36px;padding:0 .1rem;font-size:.82rem}}
 /* where the wide button is short of room, its little house stays away */
 @media(min-width:800px) and (max-width:1199px){.closer[data-do=house] svg{display:none}.hud-nav .closer{padding-left:.4rem;padding-right:.4rem}}
+/* a small phone held sideways: the headline takes two lines, so the small print under the buttons makes way */
+@media(max-height:360px) and (orientation:landscape){.cover-text .facts{display:none}}
