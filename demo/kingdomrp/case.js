@@ -1,4 +1,4 @@
-// The game in its case, new from the factory, and the Ultimate Edition beside it. One may turn both.
+// The game in its case, new from the factory, and KingdomRP Legacy beside it. One may turn both.
 // City.load fetches this file when somebody comes near <section data-part="case">. No library: the shapes are built here, plastic,
 // film, foil and the shelf are worked out on the graphics card. One hidden canvas draws both and each stand gets its copy, so the
 // page needs one context and not two. Without WebGL 2, with "less motion" or after a lost context the stills stay where they are.
@@ -254,9 +254,19 @@
     return new Promise(function (yes, no) { var i = new Image(); i.onload = function () { yes(i); }; i.onerror = no; i.src = here + "img/" + name + ".webp"; });
   }
   function paper(w, h) { var c = document.createElement("canvas"); c.width = w; c.height = h; return c.getContext("2d"); }
-  function insert(back, spine, front) {
+  function insert(back, spine, front, logos) {
     var pen = paper(1766, 1174);
     pen.drawImage(back, 0, 0, 840, 1174); pen.drawImage(spine, 840, 0, 86, 1174); pen.drawImage(front, 926, 0, 840, 1174);
+    // Use the intro's three base layers on the front and spine of the free case.
+    function title(x, y, width) {
+      logos.forEach(function (layer) { pen.drawImage(layer, x, y, width, width * layer.height / layer.width); });
+    }
+    pen.fillStyle = "#07070a";
+    pen.fillRect(840, 150, 86, 455);
+    pen.save(); pen.translate(926, 214); pen.rotate(Math.PI / 2);
+    title(0, 0, 320); pen.restore();
+    pen.shadowColor = "#000"; pen.shadowBlur = 16;
+    title(956, 480, 780);
     return pen.canvas;
   }
   // The four sides of the slip box, unrolled. Red: gold. Green: how high it stands. Blue: here the printed crowd steps back.
@@ -272,12 +282,12 @@
     function frame(x, w, gap, line) { pen.strokeStyle = GOLD; pen.lineWidth = line; pen.strokeRect(x + gap, gap, w - 2 * gap, h - 2 * gap); }
     // front
     frame(front, wide, 3, 7); frame(front, wide, 24, 2.5);
-    crown(front + wide / 2, h * 0.265, 210); word(front + wide / 2, h * 0.475, wide * 0.86);
-    say("ULTIMATE EDITION", front + wide / 2, h * 0.655, 74, 5);
+    crown(front + wide / 2, h * 0.23, 194); word(front + wide / 2, h * 0.52, wide * 0.86);
+    say("KINGDOMRP", front + wide / 2, h * 0.355, 65, 5);
     // spine and open side
     [2 * BW + BD, 0].forEach(function (x, i) {
       x *= K; var deep = 2 * BD * K;
-      if (!i) { frame(x, deep, 3, 6); pen.save(); pen.translate(x + deep / 2, h * 0.27); pen.rotate(Math.PI / 2); word(0, 0, 176); say("ULTIMATE EDITION", 372, 3, 44, 4); pen.restore(); crown(x + deep / 2, h * 0.115, 78); }
+      if (!i) { frame(x, deep, 3, 6); pen.save(); pen.translate(x + deep / 2, h * 0.27); pen.rotate(Math.PI / 2); say("KINGDOMRP", 120, 3, 55, 4); word(448, 0, 176); pen.restore(); crown(x + deep / 2, h * 0.115, 78); }
     });
     [0, 4 * BW + 3 * BD].forEach(function (x) { pen.strokeStyle = GOLD; pen.lineWidth = 6; pen.strokeRect(x * K + (x ? 3 : -9), 3, BD * K + 6, h - 6); });
     // back
@@ -374,7 +384,7 @@
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(mesh.i), gl.STATIC_DRAW);
     gl.bindVertexArray(G.none);
     // Drawn anew each time: when the graphics card has lost everything, it has lost what was drawn on these too.
-    sheet(0, insert(art[0], art[1], art[2])); sheet(1, pressed(art[3])); sheet(2, art[4]); sheet(3, seals(art[5]), 0, 0, true);
+    sheet(0, insert(art[0], art[1], art[2], art.slice(7))); sheet(1, pressed(art[3])); sheet(2, art[4]); sheet(3, seals(art[5]), 0, 0, true);
     var t = sheet(4, null, 896, 1254);
     target(t); gl.viewport(0, 0, 896, 1254); use("folds", {}); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.activeTexture(gl.TEXTURE4); gl.generateMipmap(gl.TEXTURE_2D);
     ready = true; size(); stands.forEach(function (s) { s.stale = true; }); wake();
@@ -592,7 +602,7 @@
   canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); ready = false; stands.forEach(function (s) { s.live = false; s.stage.classList.remove("live"); }); });
   canvas.addEventListener("webglcontextrestored", function () { if (!gone) build(); });
   var faces = document.fonts ? Promise.all(["900 60px " + City.face("loud"), "700 40px " + City.face("text"), "400 40px " + City.face("text"), "600 30px " + City.face("label")].map(function (f) { return document.fonts.load(f, "M"); })).catch(function () { }) : null;
-  Promise.all([picture("box-back"), picture("box-spine"), picture("box-front"), picture("case-foil"), picture("pack-legacy-tall"), picture("mark-crown"), faces]).then(function (got) {
+  Promise.all([picture("box-back"), picture("box-spine"), picture("box-front"), picture("case-foil"), picture("pack-legacy-tall"), picture("mark-crown"), faces, picture("start/logo-kingdom-700"), picture("start/logo-rp-700"), picture("start/logo-crown-700")]).then(function (got) {
     art = got;
     mesh = shapes();
     open(); build();

@@ -40,7 +40,7 @@
     } else {
       details.append(KRP.el("p", { text: "We’ll announce what’s inside before orders open." }));
     }
-    if (released) goods.ultimate = { name: "Ultimate Edition", price: best.price };
+    if (released) goods.ultimate = { name: "KingdomRP Legacy", price: best.price };
     if (location.hash === "#ultimate") document.getElementById("ultimate").scrollIntoView();
   }
 
