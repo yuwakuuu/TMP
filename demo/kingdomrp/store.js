@@ -24,23 +24,15 @@
     gil.addEventListener("click", function () { he.hit(); });
   }
 
-  // Preview the case before launch. Only a released edition participates in checkout.
+  // Render the preview in the normal pricing loop. Skip the package lookup until delivery is verified.
   var best = site.ultimate || {};
   if (best.price) {
     var contents = Array.isArray(best.inside) ? best.inside : [];
-    var released = best.ready === true && !best.proposal && contents.length > 0;
     var details = document.querySelector("[data-edition-details]");
     document.getElementById("ultimate").hidden = false;
-    document.querySelector('[data-price="ultimate"]').textContent = best.price;
-    if (released || best.proposal) {
-      if (best.proposal) details.append(KRP.el("p", { text: "Proposed contents" }));
-      var list = KRP.el("ul");
-      contents.forEach(function (line) { list.append(KRP.el("li", { text: line })); });
-      details.append(list);
-    } else {
-      details.append(KRP.el("p", { text: "We’ll announce what’s inside before orders open." }));
-    }
-    if (released) goods.ultimate = { name: "KingdomRP Legacy", price: best.price };
+    document.querySelector('[data-coins="ultimate"]').textContent = best.coins;
+    contents.forEach(function (line) { details.append(KRP.el("li", { text: line })); });
+    goods.ultimate = { name: "Ultimate Edition", price: best.price, preview: best.ready !== true || !contents.length };
     if (location.hash === "#ultimate") document.getElementById("ultimate").scrollIntoView();
   }
 
@@ -77,14 +69,14 @@
       KRP.each('[data-buy="' + id + '"]', function (button) { button.hidden = !one.ident; });
       KRP.each('[data-soon="' + id + '"]', function (node) {
         node.hidden = !!one.ident;
-        node.textContent = KRP.phase() === "before" ? "From Christmas Day" : "Not on sale yet";
+        node.textContent = id === "ultimate" ? "Coming soon" : KRP.phase() === "before" ? "From Christmas Day" : "Not on sale yet";
       });
     });
     var hand = site.songsAndBuilds || {}, less = offer && offer.songsAndBuilds || {}, count = less.first;
     KRP.each("[data-hand]", function (node) { var id = node.dataset.hand; if (hand[id]) put(node, less[id] || hand[id], less[id] ? hand[id] : ""); });
     KRP.each("[data-offer-hand]", function (node) { node.hidden = !less.song; node.textContent = "Launch offer until " + until + (count ? ". For buildings it counts for the first " + count + " orders." : "."); });
     KRP.each("[data-offer]", function (node) { node.hidden = !some; });
-    KRP.each("[data-offer-says]", function (node) { if (some) node.textContent = "Through " + until + " at noon in Arizona, get double coins on discounted packs and the first month of Gil+."; });
+    KRP.each("[data-offer-says]", function (node) { if (some) node.textContent = "Through " + until + " at noon in Arizona, get double coins on qualifying purchases, including the first month of Gil+."; });
     clearInterval(ticking);
     if (some) { ticking = setInterval(tick, 1000); tick(); }
   }
@@ -120,6 +112,7 @@
       var found = 0;
       each(function (id, one) {
         // Only what we name in site.js: an older package that is still at Tebex never shows up here.
+        if (one.preview) return;
         var there = all.filter(function (pack) { return one.id ? String(pack.id) === String(one.id) || pack.ident === one.id : same(pack.name) === same(one.name); })[0];
         if (!there) return;
         one.ident = String(there.ident || there.id);
@@ -163,7 +156,7 @@
       var less = off(button.dataset.buy);
       find("price").textContent = now.now + (now.monthly ? (less ? " the first month" : " a month") : "");
       find("offer").hidden = !less;
-      if (less) find("offer").textContent = "Launch offer: " + (less.coins || "") + (now.monthly ? " in the first month. After that " + now.then + " a month." : " instead of " + now.name + ".");
+      if (less) find("offer").textContent = "Launch offer: " + (less.coins || "") + (now.monthly ? " in the first month. After that " + now.then + " a month." : " instead of " + (button.dataset.buy === "ultimate" ? best.coins : now.name) + ".");
       KRP.each("[data-order-renews]", function (node) { node.hidden = !now.monthly; });
       order.showModal();
       step("name");
@@ -269,5 +262,7 @@
     form.elements.edition.value = me.player.bedrock ? "bedrock" : "java";
   });
   prices();
+  var untilLaunch = Date.parse(site.offer && site.offer.from) - Date.now();
+  if (untilLaunch > 0 && untilLaunch < 20 * 86400000) setTimeout(prices, untilLaunch + 60);
   if (token) open(); else closed("Checkout is off for this preview.");
 })();

@@ -50,6 +50,7 @@
   // The one line about it on the start page. It goes by itself when the offer ends.
   function offered() {
     var one = offer(), to = Date.parse(site.offer && site.offer.from || "") - Date.now(), left = one ? one.until - Date.now() : to;
+    edition(one);
     each("[data-offer-line]", function (a) {
       a.hidden = !one;
       var gil = one && one.goods["gil-plus"];
@@ -187,18 +188,22 @@
   window.KRP = { el: el, each: each, ask: ask, phase: phase, clock: clock, day: day, ago: ago, when: when, until: until, gate: gate, many: many, person: person, offer: offer,
     onStatus: function (fn) { listeners.push(fn); }, redraw: function () { light(); } };
 
-  // The Ultimate Edition beside the box, as far as site.js has it. "proposal" is only said by the example city.
-  var best = site.ultimate || {}, sold = !!(best.ready && best.inside && best.inside.length);
-  each("[data-ultimate]", function (node) {
-    var what = node.dataset.ultimate;
-    if (what === "price" && best.price) node.textContent = best.price;
-    if (what === "soon") node.hidden = sold || !!best.proposal;
-    if (what !== "inside" || !(sold || best.proposal)) return;
-    node.hidden = false;
-    node.replaceChildren(el.apply(null, ["ul", null].concat(best.inside.map(function (line) { return el("li", { text: line }); }))));
-    if (sold) node.append(el("p", null, el("a", { "class": "key key-hot", href: "store.html#ultimate", text: "Get the upgrade" })));
-    else node.prepend(el("p", null, el("b", { text: "Proposal" })));
-  });
+  // The homepage and the preview card share the same launch window.
+  function edition(one) {
+    var best = site.ultimate, promo = site.offer && site.offer.goods && site.offer.goods.ultimate;
+    if (!best) return;
+    var price = one && one.goods.ultimate || best;
+    each('[data-ultimate="price"]', function (node) { node.textContent = price.price; });
+    each('[data-ultimate="coins"]', function (node) { node.textContent = price.coins; });
+    each('[data-ultimate="soon"]', function (node) { node.hidden = best.ready === true && best.inside.length > 0; });
+    each('[data-ultimate="offer"]', function (node) {
+      node.hidden = !promo || Date.now() >= Date.parse(site.offer.until);
+      if (node.hidden) return;
+      var date = function (when) { return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "America/Phoenix" }).format(new Date(when)); };
+      node.textContent = "Launch offer · " + promo.price + " with " + promo.coins + " from noon " + date(site.offer.from) +
+        " to noon " + date(site.offer.until) + " Arizona time." + (best.ready ? "" : " Applies only if orders open during that window.");
+    });
+  }
 
   if (site.demo) {
     document.body.append(el("p", { "class": "example", text: "Example: a made-up city, " + ({ before: "the day before the beta", beta: "in the beta", first: "on the first night", open: "open", house: "on an open house evening", everybody: "open to everybody", asleep: "asleep", turn: "a minute before the next season" }[site.demo]) + ". Nobody in it is real." }));
