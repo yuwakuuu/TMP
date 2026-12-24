@@ -11,7 +11,7 @@ window.City.band = function (ctx, out, here) {
   // What comes when, so that nobody loads what they won't hear: the menu's three with the first press, right after them what the start and the
   // wall of panels say, the rest with the part of the page that needs it (City.need). What isn't here when it is wanted is fetched then.
   var PARTS = {
-    menu: "press point back", start: "tv-on console shot boom siren door crowd slam stamp gold air lock", panels: "shot chirp skid lock door bell crowd dice splash slam",
+    menu: "press point back level", start: "tv-on console shot boom siren door crowd slam stamp gold air lock", panels: "shot chirp skid lock door bell crowd dice splash slam",
     jobs: "till pump reel door alarm punch crash lock slam star squelch cash siren chirp stamp", showroom: "door slam horn lock stamp cash engine skid",
     fish: "spray splash reel slam punch cash", wall: "can spray slam stamp door lock splash", game: "engine skid siren horn crash punch till star squelch cash chirp splash door",
     today: "stamp", radio: "squelch", shots: "shot",
@@ -41,6 +41,9 @@ window.City.band = function (ctx, out, here) {
       files[name] = [b];
       for (var i = 2; i <= (TAKES[name] || 1); i++) line.push(name + "-" + i);
       next();
+    }, function (err) {
+      delete asked[name]; // A temporary network failure must not silence later taps.
+      throw err;
     });
     return asked[name];
   }

@@ -605,7 +605,7 @@
     function tell() { loud.textContent = hears ? "Sound off" : "Sound on"; }
     // yes: somebody wants it. Without it: the press allows it, unless the page's switch is off.
     function listen(yes) {
-      if (window.City && City.listen) { if (yes) City.listen(true); }
+      if (window.City && City.listen) { if (yes || City.loud) City.listen(true); }
       else if (!own) {
         var Kind = window.AudioContext || window.webkitAudioContext;
         if (!Kind) return;

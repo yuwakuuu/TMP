@@ -274,6 +274,13 @@ window.City = (function () {
 
   var ctx = null, out = null, band = null, early = [];
   function nothing() { }
+  // Request media volume when the visitor chooses sound. Some mobile browsers
+  // otherwise treat Web Audio as an alert and silence it with the ringer.
+  function mediaMode(on) {
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = on ? "playback" : "auto";
+    } catch (e) { /* the browser controls its own audio route */ }
+  }
   function audio() {
     if (my.quiet) return null;
     if (!ctx) {
@@ -287,7 +294,7 @@ window.City = (function () {
         early.splice(0).forEach(function (one) { band.need(one[0], one[1]); });
       });
     }
-    if (ctx.state !== "running") ctx.resume();
+    if (ctx.state !== "running") ctx.resume().catch(nothing);
     return { ctx: ctx, out: out };
   }
   // What was asked for before its file was here is still played if that takes no longer than somebody would expect.
@@ -296,7 +303,10 @@ window.City = (function () {
     var one = null, over = false, asked = Date.now();
     // Before the first touch nothing is lined up: it would all come out at once later.
     if (!audio() || document.hidden || (ctx.state !== "running" && !(navigator.userActivation || { isActive: true }).isActive)) over = true;
-    function go() { if (!over && !my.quiet && Date.now() - asked < (how.hold ? 4000 : /^(press|back|point)$/.test(name) ? 300 : 700)) one = band.play(name, how); }
+    var limit = how.hold || how.confirm ? 4000 : /^(press|back|point)$/.test(name) ? 300 : 700;
+    function go() {
+      if (!over && !my.quiet && !document.hidden && Date.now() - asked < limit) one = band.play(name, how);
+    }
     if (!over) { if (band) band.need(name, go); else early.push([name, go]); }
     return {
       stop: function () { over = true; if (one) one.stop(); },
@@ -310,6 +320,7 @@ window.City = (function () {
   function listen(yes) {
     my.quiet = !yes;
     save();
+    mediaMode(yes);
     if (yes) audio(); else if (ctx) ctx.suspend();
     if (knob) knob.setAttribute("aria-checked", String(!my.quiet));
     tell("loud", !my.quiet);
@@ -322,12 +333,17 @@ window.City = (function () {
     knob.setAttribute("data-quiet", "");
     knob.setAttribute("aria-label", "Sound");
     if (!head) knob.append("Sound");
-    knob.addEventListener("click", function () { listen(my.quiet); sound("level"); });
+    var confirmation;
+    knob.addEventListener("click", function () {
+      if (confirmation) confirmation.stop();
+      listen(my.quiet);
+      if (!my.quiet) confirmation = sound("level", { confirm: true });
+    });
     var beside = head && (head.querySelector(".hud-phone") || head.querySelector(".hud-nav"));
     if (beside) beside.after(knob); else shelf.appendChild(knob);
   }
   // Browsers only let a sound out after a touch; phones go quiet again when the page was away.
-  ["pointerdown", "pointerup", "click", "keydown"].forEach(function (what) { window.addEventListener(what, audio, true); });
+  ["pointerdown", "pointerup", "touchend", "click", "keydown"].forEach(function (what) { window.addEventListener(what, audio, true); });
   document.addEventListener("visibilitychange", function () { if (ctx) { if (document.hidden) ctx.suspend(); else if (!my.quiet) ctx.resume(); } });
 
   // Everything that can be pressed says so, and what closes something says that.
